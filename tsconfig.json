@@ -17,8 +17,7 @@
         "noFallthroughCasesInSwitch": true,
         "forceConsistentCasingInFileNames": true,
         "esModuleInterop": true,
-        "allowJs": true,
-        "checkJs": false,
+        "allowJs": false,
         "skipLibCheck": true,
         "baseUrl": ".",
         "paths": {
