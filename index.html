@@ -10,15 +10,92 @@
             name="description"
             content="DevStack is an interactive programming education platform with lessons and a live code editor."
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
-            rel="stylesheet"
+        <meta name="theme-color" content="#3b82f6" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="DevStack" />
+        <meta property="og:title" content="DevStack | Learn to Code" />
+        <meta
+            property="og:description"
+            content="Short lessons in Python, JavaScript, TypeScript, Java and CSS, with a code editor that runs in your browser."
         />
+        <meta property="og:url" content="https://dev-stack-mocha.vercel.app/" />
+        <meta property="og:image" content="https://dev-stack-mocha.vercel.app/favicon.svg" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="DevStack | Learn to Code" />
+        <meta
+            name="twitter:description"
+            content="Short lessons in Python, JavaScript, TypeScript, Java and CSS, with a code editor that runs in your browser."
+        />
+        <meta name="twitter:image" content="https://dev-stack-mocha.vercel.app/favicon.svg" />
+
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "Course",
+                "name": "DevStack",
+                "description": "Short programming lessons with a browser code editor: Python, JavaScript, TypeScript, Java and CSS.",
+                "url": "https://dev-stack-mocha.vercel.app/",
+                "inLanguage": "en",
+                "isAccessibleForFree": true,
+                "numberOfLessons": 17,
+                "hasCourseInstance": {
+                    "@type": "CourseInstance",
+                    "courseMode": "online",
+                    "courseWorkload": "PT1H"
+                },
+                "provider": {
+                    "@type": "Organization",
+                    "name": "DevStack",
+                    "url": "https://dev-stack-mocha.vercel.app/"
+                }
+            }
+        </script>
     </head>
 
     <body>
+        <!-- Static, no-JS readable summary. Lives outside #root so React never
+             replaces it; the app mounts alongside it and CSS hides it once the
+             app shell is interactive (html[data-app-ready]). -->
+        <div id="static-fallback" class="static-fallback">
+            <header>
+                <p class="static-brand">DevStack</p>
+                <p class="static-tagline">Short programming lessons you can run in the browser.</p>
+            </header>
+            <main>
+                <h1>Learn Python, JavaScript, TypeScript, Java and CSS one small lesson at a time</h1>
+                <p>
+                    Each lesson explains one idea, shows a worked example, and gives you a task to
+                    try. The editor runs JavaScript and TypeScript in your browser, runs Python with
+                    a bundled runtime, and previews CSS as you type. Java lessons are read-only,
+                    because Java does not run in the browser.
+                </p>
+                <h2>Courses</h2>
+                <ul>
+                    <li>
+                        Python, 7 lessons: print, variables, functions, loops, lists, dictionaries,
+                        classes
+                    </li>
+                    <li>
+                        JavaScript, 5 lessons: introduction, variables, functions, arrays, objects
+                    </li>
+                    <li>TypeScript, 2 lessons: introduction, interfaces</li>
+                    <li>Java, 1 lesson: introduction</li>
+                    <li>CSS, 2 lessons: introduction, flexbox</li>
+                </ul>
+                <p>
+                    Progress and code drafts are saved in your browser with localStorage. There is
+                    no account and nothing is sent to a server.
+                </p>
+                <noscript>
+                    <p>
+                        JavaScript is turned off, so the interactive editor is unavailable. This
+                        page still lists every course and lesson so you can read what DevStack
+                        covers.
+                    </p>
+                </noscript>
+            </main>
+        </div>
         <div id="root"></div>
         <script type="module" src="/src/main.tsx"></script>
     </body>

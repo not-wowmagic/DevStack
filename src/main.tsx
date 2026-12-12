@@ -8,14 +8,15 @@ if (!rootElement) {
     throw new Error('Missing #root element');
 }
 
-// If a prerendered snapshot is present, let React own a clean container.
-// (Prerender removal is PR6; this interaction is unchanged.)
-if (rootElement.hasChildNodes()) {
-    rootElement.replaceChildren();
-}
-
+// Plain mount (PR6/T61): the prerender snapshot hack is gone. The
+// no-JS static block lives outside #root, so React never fights it; the
+// data-app-ready flag lets CSS hide that block once the app has rendered.
 ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
         <App />
     </React.StrictMode>,
 );
+
+requestAnimationFrame(() => {
+    document.documentElement.dataset.appReady = 'true';
+});
