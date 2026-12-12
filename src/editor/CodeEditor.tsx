@@ -1,37 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LanguageId } from '@/data/schema';
 import { languageLoaders } from './extensions';
-import { DARK_THEME_SPEC, LIGHT_THEME_SPEC, type EditorThemeName } from './themes';
+import { EDITOR_THEME_SPEC, SYNTAX_COLORS, type EditorThemeName } from './themes';
 
-/** Build the theme extension lazily (all CM imports inside the boundary). */
+/**
+ * Build the theme extension lazily (all CM imports inside the boundary).
+ * Colours are CSS variable references, so switching [data-theme] restyles the
+ * syntax too; only the `dark` flag (scrollbar/selection defaults) is per-name.
+ */
 async function buildThemeExtension(name: EditorThemeName) {
-    const [{ EditorView }, langPkg] = await Promise.all([
+    const [{ EditorView }, langPkg, { tags }] = await Promise.all([
         import('@codemirror/view'),
         import('@codemirror/language'),
+        import('@lezer/highlight'),
     ]);
-    const { HighlightStyle, syntaxHighlighting, defaultHighlightStyle } = langPkg;
-    if (name === 'dark') {
-        const { tags } = await import('@lezer/highlight');
-        const darkHighlight = HighlightStyle.define([
-            { tag: tags.keyword, color: '#c792ea' },
-            { tag: tags.comment, color: '#7c8a9e', fontStyle: 'italic' },
-            { tag: tags.string, color: '#9ccc65' },
-            { tag: tags.number, color: '#f78c6c' },
-            { tag: tags.typeName, color: '#ffcb6b' },
-            { tag: tags.propertyName, color: '#82aaff' },
-            { tag: tags.function(tags.variableName), color: '#82aaff' },
-            { tag: tags.variableName, color: '#d6deeb' },
-            { tag: tags.operator, color: '#89ddff' },
-            { tag: tags.punctuation, color: '#d6deeb' },
-        ]);
-        return [
-            EditorView.theme(DARK_THEME_SPEC, { dark: true }),
-            syntaxHighlighting(darkHighlight),
-        ];
-    }
+    const { HighlightStyle, syntaxHighlighting } = langPkg;
+    const highlight = HighlightStyle.define([
+        { tag: tags.keyword, color: SYNTAX_COLORS.keyword },
+        { tag: tags.comment, color: SYNTAX_COLORS.comment, fontStyle: 'italic' },
+        { tag: tags.string, color: SYNTAX_COLORS.string },
+        { tag: tags.number, color: SYNTAX_COLORS.number },
+        { tag: tags.typeName, color: SYNTAX_COLORS.typeName },
+        { tag: tags.propertyName, color: SYNTAX_COLORS.propertyName },
+        { tag: tags.function(tags.variableName), color: SYNTAX_COLORS.function },
+        { tag: tags.variableName, color: SYNTAX_COLORS.variableName },
+        { tag: tags.operator, color: SYNTAX_COLORS.operator },
+        { tag: tags.punctuation, color: SYNTAX_COLORS.punctuation },
+    ]);
     return [
-        EditorView.theme(LIGHT_THEME_SPEC, { dark: false }),
-        syntaxHighlighting(defaultHighlightStyle),
+        EditorView.theme(EDITOR_THEME_SPEC, { dark: name === 'dark' }),
+        syntaxHighlighting(highlight),
     ];
 }
 

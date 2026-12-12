@@ -40,6 +40,8 @@ export interface LessonContent {
 }
 
 export type IconName =
+    | 'sun'
+    | 'moon'
     | 'book'
     | 'box'
     | 'gear'

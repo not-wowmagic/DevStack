@@ -213,6 +213,13 @@ function App() {
                 languages={languages}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
+                theme={persisted.theme}
+                onThemeToggle={() =>
+                    updatePersisted(prev => ({
+                        ...prev,
+                        theme: prev.theme === 'dark' ? 'light' : 'dark',
+                    }))
+                }
             />
 
             <div className="app-body">
