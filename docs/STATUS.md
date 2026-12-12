@@ -116,6 +116,15 @@ devDeps 19 · audit 2 (dompurify/monaco pair — owner **PR5**) · tests 39 pass
 - 1 todo (§2#2 fake-runner, PR4) · Playwright 20/20 (smoke + routing/
   persistence) · validator PASS · typecheck green.
 
+After PR4 (measured in-branch): initial JS gzip 80,880 B (PR3 79,350 →
++1,530 runner wiring; JS worker chunk 206,484 B raw / 47,871 B gzip incl.
+Sucrase, loads only on Run; python-worker chunk 1,532 B raw — Pyodide assets
+same-origin in dist/pyodide, loaded on first Python run only) · CSS gzip
+2,902 B · runtime deps 5 (+sucrase, +pyodide pinned 314.0.8, both lazy
+worker-only) · devDeps 19 · audit 2 (dompurify/monaco pair, owner PR5) ·
+tests 54 passed + 0 todo (§2#2 flipped by PR4 grep gates + e2e) · Playwright
+32/32 · grep gates 0 hits (new Function / eval / python-hack).
+
 ## Push auth — resolved (2026-12-13)
 
 The first push was rejected because the gh token lacked the `workflow`

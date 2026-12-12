@@ -21,9 +21,6 @@ describe('progressPercent (maths, given its inputs)', () => {
     });
 });
 
-// Cannot flip in PR3: the fake-runner bug needs the PR4 runner replacement.
-// Kept as an explicit .todo (never silently deleted) — flip in PR4.
-it.todo(
-    '§2#2/PR4: only JavaScript is executed as JS; other languages are not fake-run ' +
-        '(today CodeSandbox runs every language through the JS Function constructor)',
-);
+// §2#2 FLIPPED in PR4: the fake main-thread runner is deleted. Coverage now
+// lives in the grep gates (0 new Function / 0 eval / 0 python-hack) and
+// e2e/honest-execution.spec.js (real per-mode execution), not a unit todo.
