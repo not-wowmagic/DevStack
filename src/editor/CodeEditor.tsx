@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from 'react';
+import type { LanguageId } from '@/data/schema';
+import { languageLoaders } from './extensions';
+import { editorTheme, type EditorThemeName } from './themes';
+
+// PR5/T50+T53: lazy CodeMirror 6 wrapper.
+// - Core + language extensions load via dynamic import() (off initial path).
+// - Controlled value with a doc-sync guard: user edits emit onChange and
+//   record lastEmitted; external value changes replace the doc only when
+//   they did not originate from the view itself (cursor preserved).
+// - Compartments reconfigure language/readOnly/theme without recreating
+//   the editor. Mod-Enter runs via onRun (highest-priority keymap).
+// - If the CM import fails, a labelled plain textarea fallback renders
+//   (visible + console.warn) — never a blank editor.
+
+export interface CodeEditorProps {
+    value: string;
+    onChange: (value: string) => void;
+    language: LanguageId;
+    readOnly?: boolean;
+    theme?: EditorThemeName;
+    /** Accessible name, e.g. "JavaScript code editor". */
+    ariaLabel: string;
+    onRun?: () => void;
+}
+
+export function CodeEditor({
+    value,
+    onChange,
+    language,
+    readOnly = false,
+    theme = 'light',
+    ariaLabel,
+    onRun,
+}: CodeEditorProps) {
+    const hostRef = useRef<HTMLDivElement>(null);
+    const viewRef = useRef<unknown>(null);
+    const langCompartmentRef = useRef<unknown>(null);
+    const readOnlyCompartmentRef = useRef<unknown>(null);
+    const themeCompartmentRef = useRef<unknown>(null);
+    const lastEmittedRef = useRef(value);
+    const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+
+    const valueRef = useRef(value);
+    const languageRef = useRef(language);
+    const readOnlyRef = useRef(readOnly);
+    const themeRef = useRef(theme);
+    const ariaLabelRef = useRef(ariaLabel);
+    const onChangeRef = useRef(onChange);
+    const onRunRef = useRef(onRun);
+    useEffect(() => {
+        valueRef.current = value;
+        languageRef.current = language;
+        readOnlyRef.current = readOnly;
+        themeRef.current = theme;
+        ariaLabelRef.current = ariaLabel;
+        onChangeRef.current = onChange;
+        onRunRef.current = onRun;
+    });
+
+    // Create the editor once (lazy imports).
+    useEffect(() => {
+        let disposed = false;
+        let view: { destroy: () => void } | undefined;
+        (async () => {
+            try {
+                const [statePkg, viewPkg, langPkg, cmdPkg] = await Promise.all([
+                    import('@codemirror/state'),
+                    import('@codemirror/view'),
+                    import('@codemirror/language'),
+                    import('@codemirror/commands'),
+                ]);
+                const { EditorState, Compartment, Prec } = statePkg;
+                const { EditorView, lineNumbers, highlightActiveLine, keymap } = viewPkg;
+                const { defaultHighlightStyle, syntaxHighlighting } = langPkg;
+                const { history, defaultKeymap, historyKeymap, indentWithTab } = cmdPkg;
+
+                const langCompartment = new Compartment();
+                const readOnlyCompartment = new Compartment();
+                const themeCompartment = new Compartment();
+                langCompartmentRef.current = langCompartment;
+                readOnlyCompartmentRef.current = readOnlyCompartment;
+                themeCompartmentRef.current = themeCompartment;
+
+                const languageExt = await languageLoaders[languageRef.current]();
+                if (disposed || !hostRef.current) return;
+
+                const state = EditorState.create({
+                    doc: valueRef.current,
+                    extensions: [
+                        lineNumbers(),
+                        highlightActiveLine(),
+                        history(),
+                        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+                        Prec.highest(
+                            keymap.of([
+                                {
+                                    key: 'Mod-Enter',
+                                    run: () => {
+                                        onRunRef.current?.();
+                                        return true;
+                                    },
+                                },
+                            ]),
+                        ),
+                        syntaxHighlighting(defaultHighlightStyle),
+                        langCompartment.of(languageExt),
+                        readOnlyCompartment.of([
+                            EditorState.readOnly.of(readOnlyRef.current),
+                            EditorView.editable.of(!readOnlyRef.current),
+                        ]),
+                        themeCompartment.of(editorTheme(themeRef.current)),
+                        EditorView.contentAttributes.of({ 'aria-label': ariaLabelRef.current }),
+                        EditorView.updateListener.of(update => {
+                            if (update.docChanged) {
+                                const next = update.state.doc.toString();
+                                lastEmittedRef.current = next;
+                                onChangeRef.current(next);
+                            }
+                        }),
+                    ],
+                });
+                view = new EditorView({ state, parent: hostRef.current }) as unknown as {
+                    destroy: () => void;
+                };
+                viewRef.current = view;
+                setLoading(false);
+            } catch (err) {
+                console.warn('devstack: code editor failed to load, using textarea fallback', err);
+                if (!disposed) {
+                    setFailed(true);
+                    setLoading(false);
+                }
+            }
+        })();
+        return () => {
+            disposed = true;
+            view?.destroy();
+            viewRef.current = null;
+        };
+    }, []);
+
+    // External value sync (guarded against our own emissions).
+    useEffect(() => {
+        const view = viewRef.current as {
+            state: { doc: { toString(): string; length: number } };
+            dispatch: (trs: unknown) => void;
+        } | null;
+        if (!view) return;
+        const current = view.state.doc.toString();
+        if (current !== value && lastEmittedRef.current !== value) {
+            view.dispatch({
+                changes: { from: 0, to: current.length, insert: value },
+            });
+            lastEmittedRef.current = value;
+        }
+    }, [value]);
+
+    // Language compartment reconfigure.
+    useEffect(() => {
+        const view = viewRef.current as { dispatch: (trs: unknown) => void } | null;
+        const compartment = langCompartmentRef.current as {
+            reconfigure: (ext: unknown) => unknown;
+        } | null;
+        if (!view || !compartment) return;
+        let live = true;
+        languageLoaders[language]()
+            .then(ext => {
+                if (live) view.dispatch({ effects: compartment.reconfigure(ext) });
+            })
+            .catch(() => {
+                // Initial load already succeeded via the same loader; a later
+                // language failure leaves the previous language in place.
+            });
+        return () => {
+            live = false;
+        };
+    }, [language]);
+
+    // ReadOnly compartment reconfigure.
+    useEffect(() => {
+        const view = viewRef.current as { dispatch: (trs: unknown) => void } | null;
+        const compartment = readOnlyCompartmentRef.current as {
+            reconfigure: (ext: unknown) => unknown;
+        } | null;
+        if (!view || !compartment) return;
+        void import('@codemirror/state').then(statePkg => {
+            void import('@codemirror/view').then(viewPkg => {
+                view.dispatch({
+                    effects: compartment.reconfigure([
+                        statePkg.EditorState.readOnly.of(readOnly),
+                        viewPkg.EditorView.editable.of(!readOnly),
+                    ]),
+                });
+            });
+        });
+    }, [readOnly]);
+
+    // Theme compartment reconfigure.
+    useEffect(() => {
+        const view = viewRef.current as { dispatch: (trs: unknown) => void } | null;
+        const compartment = themeCompartmentRef.current as {
+            reconfigure: (ext: unknown) => unknown;
+        } | null;
+        if (!view || !compartment) return;
+        view.dispatch({ effects: compartment.reconfigure(editorTheme(theme)) });
+    }, [theme]);
+
+    if (failed) {
+        return (
+            <div className="editor-host editor-fallback">
+                <label htmlFor="code-fallback">Code editor (plain text fallback)</label>
+                <textarea
+                    id="code-fallback"
+                    aria-label={ariaLabel}
+                    value={value}
+                    readOnly={readOnly}
+                    onChange={e => {
+                        lastEmittedRef.current = e.target.value;
+                        onChange(e.target.value);
+                    }}
+                    onKeyDown={e => {
+                        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                            e.preventDefault();
+                            onRun?.();
+                        }
+                    }}
+                />
+            </div>
+        );
+    }
+
+    return (
+        <div className="editor-host" ref={hostRef} aria-busy={loading || undefined}>
+            {loading && (
+                <div className="editor-loading" role="status">
+                    Loading editor…
+                </div>
+            )}
+        </div>
+    );
+}
