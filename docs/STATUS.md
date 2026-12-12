@@ -84,6 +84,26 @@ Branch: `feat/pr04-honest-execution` off `origin/main` @ `c8aeaa7` (PR3 merge).
 | T47 | done  | Mode-aware header (Run+TS note / Live preview badge / readonly badge+copy); sandbox strings in one COPY constants block                    |
 | T48 | done  | E2E per mode incl. timeout/respawn, zero page console errors (sandboxed-srcdoc Chromium notice filtered in CSS test only)                  |
 
+## PR5 — CodeMirror editor (Monaco removal)
+
+Branch: `feat/pr05-codemirror-editor` off `origin/main` @ `f2917a0` (PR4 merge).
+Antislop note: no antislop settings file exists on this machine (mode
+unresolved); per §4 the during-rules were applied to microcopy/loading only,
+no redesign, no asking.
+
+| ID  | State | Evidence                                                                                                                                                                                             |
+| --- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T49 | done  | Spike ADR (DECISIONS.md): basicSetup 262,945 B gzip rejected; minimal core 98,389 B + per-lang increments js/ts 59,581 / python 45,251 / java 36,193 / css 34,416; session core+one-lang ≤158k ≤250k |
+| T50 | done  | `src/editor/CodeEditor.tsx` lazy wrapper: compartments, doc-sync guard, sized loading state                                                                                                          |
+| T51 | done  | `src/editor/extensions.ts` per-language dynamic loaders (TS via javascript typescript:true)                                                                                                          |
+| T52 | done  | `src/editor/themes.ts` CSS-var themes; dark spec defined now (PR7 redefines vars)                                                                                                                    |
+| T53 | done  | Mod-Enter run, indentWithTab, aria-labels, labelled textarea fallback on import failure (+console.warn)                                                                                              |
+| T54 | done  | Copy (all modes), Download (lessonId.ext), Reset with inline 5s Undo (no confirm/toast); Reset hidden in readonly                                                                                    |
+| T55 | done  | CodeSandbox on CodeEditor; all PR4 modes/console behaviour preserved; e2e selectors Monaco→CM                                                                                                        |
+| T56 | done  | `@monaco-editor/react` uninstalled; grep monaco in src+package.json = 0 (field renamed editorLang); audit 2 → **0**                                                                                  |
+| T57 | done  | `--budget` HARD gate initial JS ≤120k / CSS ≤20k in ci:local + CI build; initial assets list proves CM chunks absent from initial HTML                                                               |
+| T58 | done  | Screenshots 1440×900 + 390×844 (light) in `docs/pr5-screenshots/`; chunk table in PR body                                                                                                            |
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
@@ -124,6 +144,14 @@ same-origin in dist/pyodide, loaded on first Python run only) · CSS gzip
 worker-only) · devDeps 19 · audit 2 (dompurify/monaco pair, owner PR5) ·
 tests 57 passed + 0 todo (§2#2 flipped by PR4 grep gates + e2e) · Playwright
 32/32 · grep gates 0 hits (new Function / eval / python-hack).
+
+After PR5 (measured in-branch): initial JS gzip 78,618 B (PR4 80,934 →
+−2,320 with Monaco gone from initial; CM core+language chunks lazy off
+initial path, initial assets = entry JS + CSS only) · CSS gzip 3,027 B ·
+runtime deps 13 (CM 8 packages replace @monaco-editor/react; sucrase +
+pyodide remain lazy) · audit **0 vulnerabilities** (dompurify/monaco pair
+dead) · tests 57 passed · Playwright 32/32 · budget HARD gate PASS
+(initial JS ≤120,000 / CSS ≤20,000).
 
 ## Push auth — resolved (2026-12-13)
 
