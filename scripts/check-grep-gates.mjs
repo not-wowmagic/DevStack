@@ -23,7 +23,9 @@ const GATES = [
     {
         id: 'python-comment-hack',
         label: 'no #->// comment regex hack (PR4 deleted it)',
-        re: /replace\([^)]*#\/[^)]*\)/,
+        // Matches the deleted forms: .replace(/^(\s*)#/, '$1//') and
+        // .replace(/(\s+)#/, '$1//') — # in the pattern, '//' in the result.
+        re: /\.replace\(.*#.*['"][^'"]*\/\//,
     },
     {
         id: 'cdn-url',

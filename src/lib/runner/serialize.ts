@@ -5,6 +5,16 @@
 // [Function name]; Errors -> "Name: message".
 
 const MAX_DEPTH = 4;
+const MAX_ENTRIES = 50;
+const MAX_LENGTH = 2000;
+
+function safeValue(thunk: () => string): string {
+    try {
+        return thunk();
+    } catch {
+        return '[unserializable]';
+    }
+}
 
 function serializeInner(value: unknown, depth: number, seen: WeakSet<object>): string {
     if (value === undefined) return 'undefined';
@@ -29,12 +39,32 @@ function serializeInner(value: unknown, depth: number, seen: WeakSet<object>): s
             seen.add(value);
             try {
                 if (Array.isArray(value)) {
-                    return `[${value.map(v => serializeInner(v, depth + 1, seen)).join(', ')}]`;
+                    const parts = value
+                        .slice(0, MAX_ENTRIES)
+                        .map(v => safeValue(() => serializeInner(v, depth + 1, seen)));
+                    const extra =
+                        value.length > MAX_ENTRIES
+                            ? `, … (+${value.length - MAX_ENTRIES} more)`
+                            : '';
+                    return `[${parts.join(', ')}${extra}]`;
                 }
-                const entries = Object.entries(value).map(
-                    ([k, v]) => `${k}: ${serializeInner(v, depth + 1, seen)}`,
-                );
-                return `{ ${entries.join(', ')} }`;
+                // Object.keys does not invoke getters; access each value
+                // inside safeValue so one throwing getter degrades one key.
+                const keys = Object.keys(value);
+                const entries = keys.slice(0, MAX_ENTRIES).map(k => {
+                    let v: unknown;
+                    try {
+                        v = (value as Record<string, unknown>)[k];
+                    } catch {
+                        return `${k}: [unserializable]`;
+                    }
+                    return `${k}: ${safeValue(() => serializeInner(v, depth + 1, seen))}`;
+                });
+                const extra =
+                    keys.length > MAX_ENTRIES ? `, … (+${keys.length - MAX_ENTRIES} more)` : '';
+                return `{ ${entries.join(', ')}${extra} }`;
+            } catch {
+                return '[unserializable]';
             } finally {
                 seen.delete(value);
             }
@@ -45,5 +75,6 @@ function serializeInner(value: unknown, depth: number, seen: WeakSet<object>): s
 }
 
 export function serializeValue(value: unknown): string {
-    return serializeInner(value, 0, new WeakSet());
+    const out = safeValue(() => serializeInner(value, 0, new WeakSet()));
+    return out.length > MAX_LENGTH ? `${out.slice(0, MAX_LENGTH)}…` : out;
 }

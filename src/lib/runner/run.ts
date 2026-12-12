@@ -13,6 +13,8 @@ export interface RunResult {
     lines: RunLine[];
     error?: { name: string; message: string };
     timedOut?: boolean;
+    /** Python only: runtime load itself timed out (code never ran). */
+    loadTimedOut?: boolean;
 }
 
 export interface RunOptions {
@@ -37,6 +39,11 @@ function settle(result: RunResult) {
     window.clearTimeout(pending.timer);
     const resolve = pending.resolve;
     pending = null;
+    // Respawn-per-run (sol-loop S8): terminating kills leftover timers/async
+    // work and globals mutations from the finished run. Completion is
+    // therefore synchronous-import resolution; late async logs are dropped.
+    worker?.terminate();
+    worker = null;
     resolve(result);
 }
 
@@ -61,7 +68,11 @@ function ensureWorker(): Worker {
         }
     };
     created.onerror = () => {
+        // Guard (sol-loop S10): a stale worker's error must not null the
+        // live worker reference or settle the new run.
+        if (worker !== created) return;
         worker = null;
+        created.terminate();
         settle({
             lines: pending?.lines ?? [],
             error: { name: 'Error', message: 'Worker crashed while running code' },
@@ -72,12 +83,15 @@ function ensureWorker(): Worker {
 }
 
 export function run(code: string, options: RunOptions): Promise<RunResult> {
-    // Supersede any in-flight run: its worker is terminated and replaced.
+    // Supersede any in-flight run: resolve it (never leave it hanging, S4),
+    // terminate its worker, then start fresh.
     if (pending) {
-        window.clearTimeout(pending.timer);
+        const superseded = pending;
         pending = null;
+        window.clearTimeout(superseded.timer);
         worker?.terminate();
         worker = null;
+        superseded.resolve({ lines: superseded.lines, timedOut: true });
     }
     const active = ensureWorker();
     const id = ++sequence;

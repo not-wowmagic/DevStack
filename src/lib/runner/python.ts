@@ -90,10 +90,12 @@ function finish(result: RunResult) {
 
 export function runPython(code: string, options: PythonRunOptions = {}): Promise<RunResult> {
     if (pending) {
-        clearPendingTimer();
+        const superseded = pending;
         pending = null;
+        window.clearTimeout(superseded.timer);
         worker?.terminate();
         worker = null;
+        superseded.resolve({ lines: superseded.lines, timedOut: true });
     }
     const active = ensureWorker();
     const id = ++sequence;
@@ -103,7 +105,12 @@ export function runPython(code: string, options: PythonRunOptions = {}): Promise
             pending = null;
             active.terminate();
             if (worker === active) worker = null;
-            resolve({ lines, timedOut: true });
+            // Distinct from a run timeout: the code never ran (S7).
+            resolve({
+                lines,
+                loadTimedOut: true,
+                error: { name: 'Error', message: 'Python runtime took too long to load' },
+            });
         }, LOAD_TIMEOUT_MS);
         pending = {
             id,

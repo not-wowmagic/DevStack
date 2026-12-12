@@ -47,6 +47,26 @@ describe('serializeValue', () => {
         expect(serializeValue(new TypeError('bad type'))).toBe('TypeError: bad type');
     });
 
+    it('never throws on throwing getters', () => {
+        const evil = {};
+        Object.defineProperty(evil, 'boom', {
+            enumerable: true,
+            get() {
+                throw new Error('nope');
+            },
+        });
+        expect(serializeValue(evil)).toBe('{ boom: [unserializable] }');
+        expect(serializeValue({ ok: 1, evil })).toContain('[unserializable]');
+    });
+
+    it('caps breadth and total length', () => {
+        const huge = Array.from({ length: 200 }, (_, i) => i);
+        const out = serializeValue(huge);
+        expect(out).toContain('(+150 more)');
+        expect(out.length).toBeLessThan(300);
+        expect(serializeValue('x'.repeat(5000)).length).toBeLessThanOrEqual(2001);
+    });
+
     it('renders nested undefined/null inside structures', () => {
         expect(serializeValue([undefined, null])).toBe('[undefined, null]');
         expect(serializeValue({ x: undefined })).toBe('{ x: undefined }');

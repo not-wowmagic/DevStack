@@ -119,7 +119,12 @@ function CodeSandbox({
                 type: line.kind,
                 text: line.text,
             }));
-            if (result.timedOut) {
+            if (result.loadTimedOut) {
+                logs.push({
+                    type: 'error',
+                    text: 'Error: Python runtime took too long to load',
+                });
+            } else if (result.timedOut) {
                 logs.push({ type: 'error', text: COPY.timedOut });
             } else if (result.error) {
                 logs.push({

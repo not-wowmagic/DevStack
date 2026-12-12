@@ -32,6 +32,8 @@ const ctx = self as unknown as {
 
 type Pyodide = PyodideAPI;
 
+const MAX_LINES = 1000;
+
 let pyodide: Pyodide | null = null;
 let loadPromise: Promise<Pyodide> | null = null;
 
@@ -91,12 +93,18 @@ ctx.onmessage = async event => {
     }
 
     let buffer = '';
+    let sent = 0;
+    const sendLine = (text: string) => {
+        if (sent >= MAX_LINES) return;
+        sent += 1;
+        ctx.postMessage({ id, type: 'line', text });
+    };
     py.setStdout({
         batched: (chunk: string) => {
             buffer += chunk;
             let nl = buffer.indexOf('\n');
             while (nl >= 0) {
-                ctx.postMessage({ id, type: 'line', text: buffer.slice(0, nl) });
+                sendLine(buffer.slice(0, nl));
                 buffer = buffer.slice(nl + 1);
                 nl = buffer.indexOf('\n');
             }
@@ -104,7 +112,7 @@ ctx.onmessage = async event => {
     });
     py.setStderr({
         batched: (chunk: string) => {
-            ctx.postMessage({ id, type: 'line', text: chunk });
+            sendLine(chunk);
         },
     });
 
@@ -113,24 +121,40 @@ ctx.onmessage = async event => {
     let pos = 0;
     py.setStdin({ stdin: () => (pos < bytes.length ? bytes[pos++] : null) });
 
+    // Fresh globals per run (sol-loop S1): assignments must not leak into
+    // the next run on this cached instance.
+    const globals = py.toPy({});
+    let runError: { name: string; message: string } | null = null;
     try {
-        await py.runPythonAsync(code);
-        if (buffer.length > 0) {
-            ctx.postMessage({ id, type: 'line', text: buffer });
-            buffer = '';
-        }
-        ctx.postMessage({ id, type: 'done' });
+        await py.runPythonAsync(code, { globals });
     } catch (err) {
-        const { name, message } = lastErrorLine(err);
+        runError = lastErrorLine(err);
+    }
+    // Flush Python-level buffers (print(..., end=""), input(prompt)) on BOTH
+    // paths, then flush the JS partial-line buffer, before done/error (S2).
+    try {
+        await py.runPythonAsync('import sys; sys.stdout.flush(); sys.stderr.flush()');
+    } catch {
+        // Flush is best-effort; the run's own error (if any) is what matters.
+    }
+    if (buffer.length > 0) {
+        sendLine(buffer);
+        buffer = '';
+    }
+    (globals as { destroy?: () => void }).destroy?.();
+
+    if (runError) {
         ctx.postMessage({
             id,
             type: 'error',
             // EOF errors surface from input() — name it for the learner.
-            name: name === 'EOFError' ? 'EOFError' : name,
+            name: runError.name === 'EOFError' ? 'EOFError' : runError.name,
             message:
-                name === 'EOFError'
+                runError.name === 'EOFError'
                     ? 'input() called with no more input lines (add lines in the Input lines box)'
-                    : message,
+                    : runError.message,
         });
+    } else {
+        ctx.postMessage({ id, type: 'done' });
     }
 };

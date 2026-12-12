@@ -243,9 +243,13 @@ function App() {
                         key={`${selectedLanguage}-${activeLessonId}`}
                         starterCode={activeLesson?.content?.starterCode ?? '// Start coding here\n'}
                         initialCode={
-                            persisted.code[draftKey] ??
-                            activeLesson?.content?.starterCode ??
-                            '// Start coding here\n'
+                            // Readonly tracks never restore drafts (sol-loop S6):
+                            // a pre-PR4 persisted draft must not shadow the lesson.
+                            selectedLangMeta?.mode === 'readonly'
+                                ? (activeLesson?.content?.starterCode ?? '// Start coding here\n')
+                                : (persisted.code[draftKey] ??
+                                  activeLesson?.content?.starterCode ??
+                                  '// Start coding here\n')
                         }
                         language={selectedLangMeta?.monacoLang ?? 'javascript'}
                         mode={selectedLangMeta?.mode ?? 'run'}
