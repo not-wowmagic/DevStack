@@ -41,8 +41,7 @@ function shippedFiles() {
     return out.sort();
 }
 
-const allowed = (file, gate) =>
-    ALLOWLIST.find(a => a.file === file && a.gate === gate);
+const allowed = (file, gate) => ALLOWLIST.find(a => a.file === file && a.gate === gate);
 
 let failures = 0;
 const files = shippedFiles();
