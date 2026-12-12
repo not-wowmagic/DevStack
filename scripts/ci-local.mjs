@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 
 // Local CI runner (CD1): same step order as GitHub Actions.
-//   typecheck -> lint -> test -> build -> check-bundle report -> grep gates -> Playwright (full only)
+//   typecheck -> lint -> test -> validate:curriculum -> build -> check-bundle report -> grep gates -> Playwright (full only)
 // --fast skips Playwright (used by the pre-push hook).
 const fast = process.argv.includes('--fast');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -10,6 +10,7 @@ const steps = [
     { name: 'typecheck', cmd: [npm, 'run', 'typecheck'] },
     { name: 'lint', cmd: [npm, 'run', 'lint'] },
     { name: 'test', cmd: [npm, 'run', 'test'] },
+    { name: 'validate:curriculum', cmd: [npm, 'run', 'validate:curriculum'] },
     { name: 'build', cmd: [npm, 'run', 'build'] },
     { name: 'check-bundle (report-only in PR1)', cmd: [npm, 'run', 'check-bundle'] },
     { name: 'grep gates', cmd: [npm, 'run', 'check-grep-gates'] },

@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "validate:curriculum": "node --experimental-strip-types scripts/validate-curriculum.mjs",
     "test:e2e": "playwright test",
     "check-bundle": "node scripts/check-bundle.mjs",
     "check-grep-gates": "node scripts/check-grep-gates.mjs",
