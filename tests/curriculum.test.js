@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curriculum, languages } from '../src/data/curriculum.js';
+import { curriculum, languages } from '../src/data/curriculum';
 
 // Characterises CURRENT curriculum shape (PR1/T05). Counts are the AUDIT.md
 // baseline: python 7, javascript 5, typescript 2, java 1, css 2 (17 total).

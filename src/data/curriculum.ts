@@ -1,6 +1,9 @@
-// All lesson content and syntax reference tables for each language
+// All lesson content and syntax reference tables for each language.
+// Typed monolith until the T20 per-language split; shapes live in ./schema.
 
-export const languages = [
+import type { Curriculum, LanguageMeta } from './schema';
+
+export const languages: LanguageMeta[] = [
     { id: 'javascript', label: 'JavaScript', monacoLang: 'javascript' },
     { id: 'python', label: 'Python', monacoLang: 'python' },
     { id: 'typescript', label: 'TypeScript', monacoLang: 'typescript' },
@@ -8,7 +11,7 @@ export const languages = [
     { id: 'css', label: 'CSS', monacoLang: 'css' },
 ];
 
-export const curriculum = {
+export const curriculum: Curriculum = {
     javascript: {
         lessons: [
             {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curriculum } from '../src/data/curriculum.js';
+import { curriculum } from '../src/data/curriculum';
 import { filterLessons, progressPercent } from '../src/lib/lessonUtils.js';
 
 // Characterises CURRENT search-filter + progress behaviour (PR1/T05).

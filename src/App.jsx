@@ -3,7 +3,7 @@ import TopNav from './components/TopNav.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import LessonPanel from './components/LessonPanel.jsx';
 import CodeSandbox from './components/CodeSandbox.jsx';
-import { languages, curriculum } from './data/curriculum.js';
+import { languages, curriculum } from '@/data/curriculum';
 import { filterLessons } from '@/lib/lessonUtils.js';
 
 function App() {
