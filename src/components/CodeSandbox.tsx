@@ -84,6 +84,14 @@ function CodeSandbox({
     const [showUndo, setShowUndo] = useState(false);
     const preResetRef = useRef('');
     const undoTimerRef = useRef<number | undefined>(undefined);
+    const revokeTimersRef = useRef<number[]>([]);
+
+    useEffect(() => {
+        const timers = revokeTimersRef.current;
+        return () => {
+            timers.forEach(id => window.clearTimeout(id));
+        };
+    }, []);
     const outputRef = useRef<HTMLDivElement>(null);
 
     // Debounced (~300ms) live CSS preview updates (T45).
@@ -212,8 +220,13 @@ function CodeSandbox({
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-        // Revoke after the download has had a chance to start (S5).
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        // Revoke after the download has had a chance to start (S5); the id
+        // is tracked so unmount clears it (S8).
+        const timer = window.setTimeout(() => {
+            URL.revokeObjectURL(url);
+            revokeTimersRef.current = revokeTimersRef.current.filter(t => t !== timer);
+        }, 1000);
+        revokeTimersRef.current.push(timer);
     };
 
     return (

@@ -70,6 +70,7 @@ export function CodeEditor({
     const langCompartmentRef = useRef<unknown>(null);
     const readOnlyCompartmentRef = useRef<unknown>(null);
     const themeCompartmentRef = useRef<unknown>(null);
+    const ariaCompartmentRef = useRef<unknown>(null);
     const lastEmittedRef = useRef(value);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
@@ -109,9 +110,11 @@ export function CodeEditor({
                 const langCompartment = new Compartment();
                 const readOnlyCompartment = new Compartment();
                 const themeCompartment = new Compartment();
+                const ariaCompartment = new Compartment();
                 langCompartmentRef.current = langCompartment;
                 readOnlyCompartmentRef.current = readOnlyCompartment;
                 themeCompartmentRef.current = themeCompartment;
+                ariaCompartmentRef.current = ariaCompartment;
 
                 const languageExt = await languageLoaders[languageRef.current]();
                 if (disposed || !hostRef.current) return;
@@ -140,6 +143,11 @@ export function CodeEditor({
                             EditorView.editable.of(!readOnlyRef.current),
                         ]),
                         themeCompartment.of(await buildThemeExtension(themeRef.current)),
+                        ariaCompartment.of(
+                            EditorView.contentAttributes.of({
+                                'aria-label': ariaLabelRef.current,
+                            }),
+                        ),
                         EditorView.contentAttributes.of({ 'aria-label': ariaLabelRef.current }),
                         EditorView.updateListener.of(update => {
                             if (update.docChanged) {
@@ -154,18 +162,33 @@ export function CodeEditor({
                 const created = new EditorView({ state, parent: hostRef.current });
                 view = created;
                 viewRef.current = created;
-                // Resync props that changed during the awaits (S3): their
+                // Resync props that changed during the awaits (S3/S7): their
                 // effects ran while viewRef was null and were not reapplied.
+                // Covers doc, language, readOnly and theme compartments so a
+                // PR7 live theme switch cannot be stuck at create-time values.
                 if (created.state.doc.toString() !== valueRef.current) {
-                    created.dispatch({
+                    const resynced = created.state.update({
                         changes: {
                             from: 0,
                             to: created.state.doc.length,
                             insert: valueRef.current,
                         },
                     });
+                    created.dispatch(resynced);
                     lastEmittedRef.current = valueRef.current;
                 }
+                const latestLanguage = await languageLoaders[languageRef.current]();
+                if (disposed) return;
+                created.dispatch({
+                    effects: [
+                        langCompartment.reconfigure(latestLanguage),
+                        readOnlyCompartment.reconfigure([
+                            EditorState.readOnly.of(readOnlyRef.current),
+                            EditorView.editable.of(!readOnlyRef.current),
+                        ]),
+                        themeCompartment.reconfigure(await buildThemeExtension(themeRef.current)),
+                    ],
+                });
                 setLoading(false);
             } catch (err) {
                 console.warn('devstack: code editor failed to load, using textarea fallback', err);
@@ -245,6 +268,23 @@ export function CodeEditor({
             live = false;
         };
     }, [readOnly]);
+
+    // Accessible name reconfigure (mode/language text can change).
+    useEffect(() => {
+        const view = viewRef.current as { dispatch: (trs: unknown) => void } | null;
+        const compartment = ariaCompartmentRef.current as {
+            reconfigure: (ext: unknown) => unknown;
+        } | null;
+        if (!view || !compartment) return;
+        void import('@codemirror/view').then(viewPkg => {
+            if (viewRef.current !== view) return;
+            view.dispatch({
+                effects: compartment.reconfigure(
+                    viewPkg.EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
+                ),
+            });
+        });
+    }, [ariaLabel]);
 
     // Theme compartment reconfigure.
     useEffect(() => {
