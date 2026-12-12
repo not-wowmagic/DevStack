@@ -119,6 +119,29 @@ Branch: `feat/pr06-deploy-hardening` off `origin/main` @ `2381772` (PR5 merge).
 | T65     | done  | new grep gate `removed-deploy-stack` (puppeteer/chromium/jsdelivr/monaco); probe line FAILs the gate, clean tree PASSes; wired into ci:local + CI                                                                                                  |
 | T66     | done  | Playwright `webServer` now serves `dist` with the exact header set, so all e2e runs behind CSP; `deploy-hardening.spec.js` asserts headers verbatim, immutable cache, zero violations on an interactive run, no-JS static content, pre-paint theme |
 
+## PR7 — design tokens, dark mode, alignment
+
+Branch: `feat/pr07-design-tokens-dark` off `origin/main` @ `ffd23ea` (PR6 merge).
+
+| ID  | State | Evidence                                                                                                                                                                                                            |
+| --- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T67 | done  | `tokens.css` (colour/space/radius/type/motion/structure) + `themes.css` with light and dark blocks setting the same names; CM tokens included                                                                       |
+| T68 | done  | Every raw colour moved to tokens (`--color-control-border` added); CSS ID selectors removed (`#global-search` -> `.search-input`); new `check-color-tokens` gate wired into ci:local + CI, probe-verified fail/pass |
+| T69 | done  | `index.css` now imports tokens -> themes -> base -> layout -> components; dead `.nav-link`/`.nav-links` deleted (8 flagged, 2 real; `console-*`/`cm-*` are runtime-built)                                           |
+| T70 | done  | One h1 (lesson/product), section titles now h2 (was h3, gap fixed), 68ch measure on the lesson column and intro                                                                                                     |
+| T71 | done  | 56px header baseline, 272px sidebar, 40px rows, 24/16px gutters, 40px console header, 8pt spacing tokens; mobile sandbox floor + grid rows fixed after screenshot review                                            |
+| T72 | done  | `#theme-toggle` (icon button, `aria-pressed`, accessible label) writes the PR3 store theme; `<html data-theme>` drives themes.css; CodeMirror chrome and syntax read `--cm-*` tokens so it re-themes live (e2e)     |
+| T73 | done  | hover/active/disabled/focus-visible for buttons, links, sidebar rows, select, search, console header and editor controls; 2px `--color-focus` ring; transitions <=160ms; global reduced-motion query                |
+| T74 | done  | Contrast table below: 56 pairs computed with the WCAG formula, 0 failing after the success/control-border token changes                                                                                             |
+| T75 | done  | Icon set audited (single stroke language, 16/20px, currentColor); new sun/moon toggle icons; console glyphs are literal output markers, not UI icons, so unchanged                                                  |
+| T76 | done  | Matrix in `docs/pr7-screenshots/` (1440x900 + 390x844, light + dark, plus CSS preview and Python console in dark); self-review defects listed in the PR body                                                        |
+
+Contrast (WCAG 2.x formula, both themes) — highlights, full table in the PR:
+text/bg light 17.85, dark 15.94; muted/bg light 6.38, dark 9.32; on-primary/primary
+light 5.17, dark 8.57; code text/code bg light 11.87, dark 14.46; console text/bg
+light 14.48, dark 15.31; console muted/header light 5.71, dark 7.90; control
+border/bg light 3.65, dark 3.93 (all >= AA minimums).
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
