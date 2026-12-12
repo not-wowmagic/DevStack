@@ -1,0 +1,9 @@
+if [ "$SKIP_CI_LOCAL" = "1" ]; then
+  if grep -q "SKIP_CI_LOCAL" docs/STATUS.md 2>/dev/null; then
+    echo "ci:local bypassed via SKIP_CI_LOCAL=1 (justification line in docs/STATUS.md)"
+    exit 0
+  fi
+  echo "SKIP_CI_LOCAL=1 requires a justification line mentioning SKIP_CI_LOCAL in docs/STATUS.md (CD2)"
+  exit 1
+fi
+npm run ci:local:fast
