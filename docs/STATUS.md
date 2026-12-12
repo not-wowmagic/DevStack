@@ -28,7 +28,7 @@ Branch: `feat/pr02-typescript-modern-deps` off `origin/main` @ `fca906d`.
 
 | ID  | State | Evidence                                                                                                                                                                                            |
 | --- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T11 | done  | vite 8.4.2 / react 19.3.1 / plugin-react 6.3.1 / puppeteer-core 26.1.0 / chromium 158 / vitest 5.1.2; audit 16 -> 2 (dompurify+monaco pair, ADR owner PR4); ADR + gzip before/after in DECISIONS.md |
+| T11 | done  | vite 8.4.2 / react 19.3.1 / plugin-react 6.3.1 / puppeteer-core 26.1.0 / chromium 158 / vitest 5.1.2; audit 16 -> 2 (dompurify+monaco pair, ADR owner PR5); ADR + gzip before/after in DECISIONS.md |
 | T12 | done  | tsconfig strict + noUnusedLocals/Parameters (achieved, no waivers needed), `@/` alias in tsconfig + vite.config (build + dev verified), vite-env.d.ts, typecheck first in ci:local + CI verify      |
 | T13 | done  | `main.tsx` (prerender DOM interaction unchanged)                                                                                                                                                    |
 | T14 | done  | `App.tsx` types-only + typed `lessonUtils.ts`                                                                                                                                                       |
@@ -40,6 +40,28 @@ Branch: `feat/pr02-typescript-modern-deps` off `origin/main` @ `fca906d`.
 | T20 | done  | per-language data files + lazy `loadLessons` seam; monolith deleted; chunk table proves no track in initial bundle                                                                                  |
 | T21 | done  | `icons.tsx` SVG IconName set; 17 lesson icons remapped; before/after screenshots in `docs/pr2-screenshots/` (1440x900 + 390x844, light theme only until PR7)                                        |
 | T22 | done  | zero `.js/.jsx` under `src/` (glob-verified), `allowJs: false`, typecheck green                                                                                                                     |
+
+## PR3 — State core: routing, persistence, honest progress, search
+
+PR2 merged as PR #6, merge commit `85b65e7`. Branch:
+`feat/pr03-state-core-routing-persistence` off `origin/main` @ `85b65e7`.
+Audit-owner correction: the dompurify/monaco pair is owned by **PR5**
+(where Monaco is removed), not PR4 — corrected from PR2's ADR text.
+
+| ID  | State | Evidence                                                                                                                                                                                                     |
+| --- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T23 | done  | `src/lib/router.ts` pure parse/serialize; App hashchange sync, unknown/malformed → replaceState default, no loops (round-trip tests)                                                                         |
+| T24 | done  | `src/lib/persistence.ts` schema v1 exact §9 + `lastLesson`; corrupt/future safe-parse (future raw → `devstack.v1.backup`), hostile-storage tests                                                             |
+| T25 | done  | `src/lib/store.ts` pure helpers; completed = passed ∪ manual; percent always over full-track total arg                                                                                                       |
+| T26 | done  | Drafts/completion/theme/consoleOpen persist (400ms debounce, key `<lang>/<lesson>`); e2e refresh proofs                                                                                                      |
+| T27 | done  | Language switch preserves other tracks; hash → remembered last lesson or first; same-language guard                                                                                                          |
+| T28 | done  | Sidebar denominator = full track count under search; passed ✓ / manual ○ / active dot markers distinct                                                                                                       |
+| T29 | done  | Manual-complete button on every lesson incl. track-final; no dead Course Complete button                                                                                                                     |
+| T30 | done  | `src/lib/search.ts` ranked title>heading>task>rest; count, clear ×, Esc+refocus, real empty state                                                                                                            |
+| T31 | done  | §2#3/#4 todos flipped in store tests; filter suite → search tests (trim flipped); router/persistence/store coverage added; §2#2 stays explicit todo for PR4                                                  |
+| T32 | done  | Notification button/badge deleted (grep-verified); dead `#learn` link removed (router-collision, DECISIONS line)                                                                                             |
+| T33 | done  | Theme persisted, system default, `data-theme` on `<html>`; external blocking `public/theme-init.js` (CSP `script-src 'self'` safe, PR7 tokens later)                                                         |
+| T34 | done  | E2E: deep link, back/forward, per-track memory, refresh persistence (progress/code/theme), search — desktop+mobile, zero console errors (mobile search/sidebar hidden by existing ≤768px CSS, characterised) |
 
 ## Metrics
 
@@ -61,9 +83,17 @@ After PR2 (measured in-branch): initial JS gzip 77,520 B (React 19 growth
 attributed in DECISIONS.md; curriculum now lazy: python 2,350 / javascript
 2,064 / css 1,086 / typescript 871 / java 594 B chunks, none in initial HTML) ·
 CSS gzip 2,640 B · runtime deps 3 · devDeps 19 · audit 2 (1 high dompurify +
-1 moderate monaco-editor, same root — ADR owner PR4) · lessons 17 unchanged ·
+1 moderate monaco-editor, same root — ADR owner PR5) · lessons 17 unchanged ·
 tests 19 passed + 3 todo · validator PASS (5 tracks, 17 lessons) · typecheck
 green with `allowJs: false` · Playwright 6/6, zero console errors.
+
+After PR3 (measured in-branch): initial JS gzip 79,350 B (PR2 77,520 →
++1,830 state core; language chunks unchanged python 2,350 / javascript 2,064 /
+css 1,086 / typescript 871 / java 594) · CSS gzip 2,737 B · runtime deps 3 ·
+devDeps 19 · audit 2 (dompurify/monaco pair — owner **PR5**) · tests 39 passed
+
+- 1 todo (§2#2 fake-runner, PR4) · Playwright 20/20 (smoke + routing/
+  persistence) · validator PASS · typecheck green.
 
 ## Push auth — resolved (2026-12-13)
 
