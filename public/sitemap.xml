@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DevStack uses hash routing (#/<language>/<lesson>). Browsers never send the
+  fragment to the server and sitemaps only index server paths, so only the
+  root URL is listed here. Hash routes are intentionally not listed as if they
+  were indexable URLs.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://dev-stack-mocha.vercel.app/</loc>
-    <lastmod>2026-11-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+    <url>
+        <loc>https://dev-stack-mocha.vercel.app/</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>1.0</priority>
+    </url>
 </urlset>
