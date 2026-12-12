@@ -51,7 +51,14 @@ if (budgetMode) {
         { label: 'initial js gzip', limit: 120_000, match: n => n.endsWith('.js') },
         { label: 'initial css gzip', limit: 20_000, match: n => n.endsWith('.css') },
     ];
-    let failed = initial.length === 0;
+    // Fail closed (S2): a missed JS or CSS ref must not vacuously pass at 0.
+    const hasJs = initial.some(f => f.name.endsWith('.js'));
+    const hasCss = initial.some(f => f.name.endsWith('.css'));
+    let failed = !hasJs || !hasCss;
+    if (!hasJs)
+        console.log('budget FAIL initial js gzip: no initial JS asset matched in index.html');
+    if (!hasCss)
+        console.log('budget FAIL initial css gzip: no initial CSS asset matched in index.html');
     for (const budget of budgets) {
         const actual = initial
             .filter(f => budget.match(f.name))

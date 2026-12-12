@@ -748,6 +748,14 @@ body {
     background: white;
 }
 
+.copy-feedback {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    color: #e2e8f0;
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+}
+
 .console-panel {
     height: 240px;
     background: #0f172a;

@@ -119,6 +119,17 @@ test('css preview renders lesson HTML with live user CSS', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
+test('download saves the lesson file with the right extension', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/#/python/intro');
+    await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
+    const downloadPromise = page.waitForEvent('download');
+    await page.click('#download-code-btn');
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('python-intro.py');
+    expect(errors).toEqual([]);
+});
+
 test('java is readonly with badge and working copy, no run', async ({ page, context }) => {
     const errors = collectErrors(page);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);

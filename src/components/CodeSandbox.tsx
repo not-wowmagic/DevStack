@@ -104,7 +104,7 @@ function CodeSandbox({
     /* eslint-enable react-hooks/set-state-in-effect */
 
     const runCode = useCallback(async () => {
-        if (mode !== 'run') return;
+        if (mode !== 'run' || isRunning) return;
         setIsRunning(true);
         setHasError(false);
         onConsoleOpenChange(true); // Open console when running code
@@ -162,7 +162,7 @@ function CodeSandbox({
                 outputRef.current.scrollTop = outputRef.current.scrollHeight;
             }
         }, 50);
-    }, [code, language, mode, inputText, onConsoleOpenChange]);
+    }, [code, language, mode, inputText, isRunning, onConsoleOpenChange]);
 
     const copyCode = useCallback(async () => {
         try {
@@ -209,8 +209,11 @@ function CodeSandbox({
         const anchor = document.createElement('a');
         anchor.href = url;
         anchor.download = `${lessonId}.${ext}`;
+        document.body.appendChild(anchor);
         anchor.click();
-        URL.revokeObjectURL(url);
+        anchor.remove();
+        // Revoke after the download has had a chance to start (S5).
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     return (
@@ -383,7 +386,14 @@ function CodeSandbox({
                 </div>
                 {consoleOpen &&
                     (mode === 'preview' ? (
-                        <CssPreview previewHtml={previewHtml ?? ''} css={previewCss} />
+                        <>
+                            {output.length > 0 && (
+                                <div className="copy-feedback" role="status">
+                                    {output[output.length - 1].text}
+                                </div>
+                            )}
+                            <CssPreview previewHtml={previewHtml ?? ''} css={previewCss} />
+                        </>
                     ) : (
                         <>
                             {mode === 'run' && language === 'python' && (

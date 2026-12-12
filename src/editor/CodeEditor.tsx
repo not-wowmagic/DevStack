@@ -150,10 +150,22 @@ export function CodeEditor({
                         }),
                     ],
                 });
-                view = new EditorView({ state, parent: hostRef.current }) as unknown as {
-                    destroy: () => void;
-                };
-                viewRef.current = view;
+                if (disposed) return;
+                const created = new EditorView({ state, parent: hostRef.current });
+                view = created;
+                viewRef.current = created;
+                // Resync props that changed during the awaits (S3): their
+                // effects ran while viewRef was null and were not reapplied.
+                if (created.state.doc.toString() !== valueRef.current) {
+                    created.dispatch({
+                        changes: {
+                            from: 0,
+                            to: created.state.doc.length,
+                            insert: valueRef.current,
+                        },
+                    });
+                    lastEmittedRef.current = valueRef.current;
+                }
                 setLoading(false);
             } catch (err) {
                 console.warn('devstack: code editor failed to load, using textarea fallback', err);
@@ -214,16 +226,24 @@ export function CodeEditor({
             reconfigure: (ext: unknown) => unknown;
         } | null;
         if (!view || !compartment) return;
-        void import('@codemirror/state').then(statePkg => {
-            void import('@codemirror/view').then(viewPkg => {
+        let live = true;
+        Promise.all([import('@codemirror/state'), import('@codemirror/view')])
+            .then(([statePkg, viewPkg]) => {
+                if (!live || viewRef.current !== view) return;
                 view.dispatch({
                     effects: compartment.reconfigure([
                         statePkg.EditorState.readOnly.of(readOnly),
                         viewPkg.EditorView.editable.of(!readOnly),
                     ]),
                 });
+            })
+            .catch(() => {
+                // Import already succeeded for the editor itself; a failed
+                // reconfigure leaves the previous mode in place.
             });
-        });
+        return () => {
+            live = false;
+        };
     }, [readOnly]);
 
     // Theme compartment reconfigure.
