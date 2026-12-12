@@ -4,16 +4,20 @@ import { join, relative } from 'node:path';
 // §6 item 5 grep gates over shipped code (src/, index.html). scripts/ is
 // build tooling, not shipped runtime, so prerender.mjs ($eval, jsDelivr
 // strip regexes) is out of scope here — see docs/AUDIT.md finding #12.
+// Entries pin the exact pre-existing occurrences (line text), not just
+// file+gate: any additional hit in those files is a violation (sol-loop S2).
 const ALLOWLIST = [
     {
         file: 'src/components/CodeSandbox.jsx',
         gate: 'new-function',
         reason: 'existing runner, replaced in PR4 (AUDIT #2)',
+        match: /const fn = new Function\('console', 'print', executableCode\);/,
     },
     {
         file: 'index.html',
         gate: 'cdn-url',
         reason: 'existing Google Fonts links (AUDIT #9)',
+        match: /https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)(?=[\s"'/<]|$)/,
     },
 ];
 
@@ -41,7 +45,8 @@ function shippedFiles() {
     return out.sort();
 }
 
-const allowed = (file, gate) => ALLOWLIST.find(a => a.file === file && a.gate === gate);
+const allowed = (file, gate, text) =>
+    ALLOWLIST.find(a => a.file === file && a.gate === gate && a.match.test(text));
 
 let failures = 0;
 const files = shippedFiles();
@@ -52,7 +57,7 @@ for (const gate of GATES) {
         const lines = readFileSync(file, 'utf8').split(/\r?\n/);
         lines.forEach((line, i) => {
             if (!gate.re.test(line)) return;
-            const allow = allowed(rel, gate.id);
+            const allow = allowed(rel, gate.id, line.trim());
             hits.push({ rel, line: i + 1, text: line.trim(), allow });
         });
     }

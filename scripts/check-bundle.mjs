@@ -7,7 +7,8 @@ const assetsDir = join(distDir, 'assets');
 const budgetMode = process.argv.includes('--budget');
 
 // PR1 baseline (docs/AUDIT.md): JS gzip 60,057 B, CSS gzip 2,677 B, HTML gzip 511 B.
-// Report-only in PR1; --budget enforces from PR5. Headroom ~8% over baseline.
+// Report-only in PR1; --budget enforces from PR5. Budgets below sit +8% (JS),
+// +31% (CSS) and +11% (total incl. HTML) over baseline — tighten at PR5.
 const BUDGETS = [
     { label: 'js gzip', match: n => n.endsWith('.js'), limit: 65_000 },
     { label: 'css gzip', match: n => n.endsWith('.css'), limit: 3_500 },

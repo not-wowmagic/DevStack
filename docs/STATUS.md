@@ -43,4 +43,6 @@ lint-only substitute (stated in runner output).
   AUDIT.md/DECISIONS.md instead of being "fixed" (README lesson counts,
   shipped-code `eval(` wording).
 - `SKIP_CI_LOCAL` was never used for any push. If it ever is, CD2 requires a
-  justifying line here in the same PR.
+  dated justification line here in the same PR, matching the pre-push hook
+  pattern: `SKIP_CI_LOCAL=1` then a real `YYYY`-`MM`-`DD` date then the reason
+  (placeholder letters do not satisfy the hook).

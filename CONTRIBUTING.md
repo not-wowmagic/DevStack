@@ -28,8 +28,9 @@ Notes:
 - `node scripts/check-bundle.mjs` prints the per-chunk gzip table;
   `--budget` adds budget PASS/FAIL lines (enforcement starts PR5).
 - The pre-push hook runs `ci:local:fast`. Bypass is only
-  `SKIP_CI_LOCAL=1 git push` **plus** a justifying line in `docs/STATUS.md`
-  in the same PR.
+  `SKIP_CI_LOCAL=1 git push` **plus** a dated justification line in
+  `docs/STATUS.md` in the same PR (`SKIP_CI_LOCAL=1` + date + reason; the
+  hook pattern-matches this, placeholder dates do not count).
 - Format with `npm run format` (Prettier, config in `.prettierrc.json`).
 
 ## Branch protection on `main` (intended)
