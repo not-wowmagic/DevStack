@@ -641,6 +641,59 @@ body {
 
 .editor-body {
     flex: 1;
+    min-height: 0;
+}
+
+.editor-host {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.editor-host .cm-editor {
+    flex: 1;
+    min-height: 0;
+}
+
+.editor-host .cm-scroller {
+    font-family: var(--font-mono);
+    line-height: 1.55;
+}
+
+.editor-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: var(--bg-color);
+    z-index: 2;
+}
+
+.editor-fallback label {
+    padding: 8px 12px 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.editor-fallback textarea {
+    flex: 1;
+    margin: 8px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.55;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px;
+    resize: none;
+    outline: none;
+}
+
+.editor-fallback textarea:focus {
+    border-color: var(--primary);
 }
 
 .run-note {

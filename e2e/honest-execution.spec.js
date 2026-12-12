@@ -16,9 +16,9 @@ function collectErrors(page, ignore = []) {
 }
 
 async function replaceEditorCode(page, readySnippet, code) {
-    await expect(page.locator('.monaco-editor .view-lines')).toContainText(readySnippet);
+    await expect(page.locator('.cm-content')).toContainText(readySnippet);
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.locator('.monaco-editor').click();
+    await page.locator('.cm-content').click();
     await page.keyboard.press('ControlOrMeta+a');
     // Paste instead of typing: Monaco auto-closes brackets/quotes while
     // typing, which mangles code (proven by the CSS live-update failure).

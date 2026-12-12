@@ -1,33 +1,20 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import type { ComponentProps } from 'react';
-import Editor from '@monaco-editor/react';
-import type { RunMode } from '@/data/schema';
+import type { LanguageId, RunMode } from '@/data/schema';
 import { run } from '@/lib/runner/run';
 import { runPython, splitInputLines } from '@/lib/runner/python';
+import { CodeEditor } from '@/editor/CodeEditor';
+import type { EditorThemeName } from '@/editor/themes';
 import { CssPreview } from './CssPreview';
-
-type EditorOptions = NonNullable<ComponentProps<typeof Editor>['options']>;
-
-const MONACO_OPTIONS: EditorOptions = {
-    minimap: { enabled: false },
-    scrollBeyondLastLine: false,
-    fontSize: 14,
-    lineHeight: 22,
-    fontFamily: '"Fira Code", "Courier New", monospace',
-    fontLigatures: true,
-    padding: { top: 16, bottom: 16 },
-    scrollbar: { vertical: 'auto', horizontal: 'auto' },
-    renderLineHighlight: 'line',
-    wordWrap: 'on',
-    tabSize: 2,
-};
 
 export interface CodeSandboxProps {
     starterCode: string;
     /** Draft to restore for this lesson, or the starter code when none. */
     initialCode: string;
-    /** Monaco language id. */
+    /** Monaco language id (run dispatch + filename extension). */
     language: string;
+    /** Curriculum language id (CodeMirror language extension). */
+    langId: LanguageId;
+    theme: EditorThemeName;
     /** Used as key to reset editor on lesson change. */
     lessonId: string;
     /** Honest-execution mode for this track (PR4). */
@@ -59,10 +46,28 @@ interface OutputLine {
  * run modes execute in web workers (PR4); preview mode renders the CSS
  * preview; readonly mode is view-only with copy.
  */
+const EXT_BY_LANGUAGE: Record<string, string> = {
+    javascript: 'js',
+    typescript: 'ts',
+    python: 'py',
+    css: 'css',
+    java: 'java',
+};
+
+const LABEL_BY_LANGUAGE: Record<string, string> = {
+    javascript: 'JavaScript',
+    typescript: 'TypeScript',
+    python: 'Python',
+    css: 'CSS',
+    java: 'Java',
+};
+
 function CodeSandbox({
     starterCode,
     initialCode,
     language,
+    langId,
+    theme,
     lessonId,
     mode,
     previewHtml,
@@ -76,6 +81,9 @@ function CodeSandbox({
     const [hasError, setHasError] = useState(false);
     const [inputText, setInputText] = useState('');
     const [previewCss, setPreviewCss] = useState(initialCode);
+    const [showUndo, setShowUndo] = useState(false);
+    const preResetRef = useRef('');
+    const undoTimerRef = useRef<number | undefined>(undefined);
     const outputRef = useRef<HTMLDivElement>(null);
 
     // Debounced (~300ms) live CSS preview updates (T45).
@@ -176,10 +184,33 @@ function CodeSandbox({
     };
 
     const resetCode = () => {
+        preResetRef.current = code;
         setCode(starterCode);
         onCodeChange(starterCode);
         setOutput([]);
         setHasError(false);
+        // Inline 5s undo window (no toast system, no window.confirm).
+        setShowUndo(true);
+        window.clearTimeout(undoTimerRef.current);
+        undoTimerRef.current = window.setTimeout(() => setShowUndo(false), 5000);
+    };
+
+    const undoReset = () => {
+        setCode(preResetRef.current);
+        onCodeChange(preResetRef.current);
+        setShowUndo(false);
+        window.clearTimeout(undoTimerRef.current);
+    };
+
+    const downloadCode = () => {
+        const ext = EXT_BY_LANGUAGE[language] ?? 'txt';
+        const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `${lessonId}.${ext}`;
+        anchor.click();
+        URL.revokeObjectURL(url);
     };
 
     return (
@@ -235,21 +266,37 @@ function CodeSandbox({
                                 </svg>
                             </button>
                         )}
+                        {showUndo && mode !== 'readonly' && (
+                            <button
+                                className="btn btn-ghost"
+                                onClick={undoReset}
+                                id="undo-reset-btn"
+                                aria-label="Undo reset"
+                            >
+                                Undo reset
+                            </button>
+                        )}
+                        <button
+                            className="btn btn-ghost"
+                            onClick={copyCode}
+                            id="copy-code-btn"
+                            aria-label="Copy code"
+                        >
+                            Copy
+                        </button>
+                        <button
+                            className="btn btn-ghost"
+                            onClick={downloadCode}
+                            id="download-code-btn"
+                            aria-label="Download code"
+                        >
+                            Download
+                        </button>
                         {mode === 'preview' && (
                             <span className="mode-badge">{COPY.previewBadge}</span>
                         )}
                         {mode === 'readonly' && (
-                            <>
-                                <span className="mode-badge">{COPY.readonlyBadge}</span>
-                                <button
-                                    className="btn btn-ghost"
-                                    onClick={copyCode}
-                                    id="copy-code-btn"
-                                    aria-label="Copy code"
-                                >
-                                    Copy code
-                                </button>
-                            </>
+                            <span className="mode-badge">{COPY.readonlyBadge}</span>
                         )}
                         {mode === 'run' && language === 'typescript' && (
                             <span className="run-note">{COPY.tsNote}</span>
@@ -271,21 +318,20 @@ function CodeSandbox({
                     </div>
                 </div>
 
-                {/* Monaco Editor */}
+                {/* CodeMirror editor (lazy, PR5) */}
                 <div className="editor-body">
-                    <Editor
+                    <CodeEditor
                         key={lessonId}
-                        height="100%"
-                        language={language}
-                        theme="vs-dark"
                         value={code}
-                        onChange={val => {
-                            const next = val ?? '';
+                        onChange={next => {
                             setCode(next);
                             onCodeChange(next);
                         }}
-                        options={{ ...MONACO_OPTIONS, readOnly: mode === 'readonly' }}
-                        loading={<div className="editor-loading">Loading editor…</div>}
+                        language={langId}
+                        readOnly={mode === 'readonly'}
+                        theme={theme}
+                        ariaLabel={`${LABEL_BY_LANGUAGE[language] ?? language} code editor${mode === 'readonly' ? ', read-only' : mode === 'preview' ? ', live CSS preview' : ''}`}
+                        onRun={mode === 'run' ? runCode : undefined}
                     />
                 </div>
             </div>

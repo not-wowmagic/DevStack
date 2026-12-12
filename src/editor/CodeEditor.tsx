@@ -1,7 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LanguageId } from '@/data/schema';
 import { languageLoaders } from './extensions';
-import { editorTheme, type EditorThemeName } from './themes';
+import { DARK_THEME_SPEC, LIGHT_THEME_SPEC, type EditorThemeName } from './themes';
+
+/** Build the theme extension lazily (all CM imports inside the boundary). */
+async function buildThemeExtension(name: EditorThemeName) {
+    const [{ EditorView }, langPkg] = await Promise.all([
+        import('@codemirror/view'),
+        import('@codemirror/language'),
+    ]);
+    const { HighlightStyle, syntaxHighlighting, defaultHighlightStyle } = langPkg;
+    if (name === 'dark') {
+        const { tags } = await import('@lezer/highlight');
+        const darkHighlight = HighlightStyle.define([
+            { tag: tags.keyword, color: '#c792ea' },
+            { tag: tags.comment, color: '#7c8a9e', fontStyle: 'italic' },
+            { tag: tags.string, color: '#9ccc65' },
+            { tag: tags.number, color: '#f78c6c' },
+            { tag: tags.typeName, color: '#ffcb6b' },
+            { tag: tags.propertyName, color: '#82aaff' },
+            { tag: tags.function(tags.variableName), color: '#82aaff' },
+            { tag: tags.variableName, color: '#d6deeb' },
+            { tag: tags.operator, color: '#89ddff' },
+            { tag: tags.punctuation, color: '#d6deeb' },
+        ]);
+        return [
+            EditorView.theme(DARK_THEME_SPEC, { dark: true }),
+            syntaxHighlighting(darkHighlight),
+        ];
+    }
+    return [
+        EditorView.theme(LIGHT_THEME_SPEC, { dark: false }),
+        syntaxHighlighting(defaultHighlightStyle),
+    ];
+}
 
 // PR5/T50+T53: lazy CodeMirror 6 wrapper.
 // - Core + language extensions load via dynamic import() (off initial path).
@@ -65,15 +97,13 @@ export function CodeEditor({
         let view: { destroy: () => void } | undefined;
         (async () => {
             try {
-                const [statePkg, viewPkg, langPkg, cmdPkg] = await Promise.all([
+                const [statePkg, viewPkg, cmdPkg] = await Promise.all([
                     import('@codemirror/state'),
                     import('@codemirror/view'),
-                    import('@codemirror/language'),
                     import('@codemirror/commands'),
                 ]);
                 const { EditorState, Compartment, Prec } = statePkg;
                 const { EditorView, lineNumbers, highlightActiveLine, keymap } = viewPkg;
-                const { defaultHighlightStyle, syntaxHighlighting } = langPkg;
                 const { history, defaultKeymap, historyKeymap, indentWithTab } = cmdPkg;
 
                 const langCompartment = new Compartment();
@@ -104,13 +134,12 @@ export function CodeEditor({
                                 },
                             ]),
                         ),
-                        syntaxHighlighting(defaultHighlightStyle),
                         langCompartment.of(languageExt),
                         readOnlyCompartment.of([
                             EditorState.readOnly.of(readOnlyRef.current),
                             EditorView.editable.of(!readOnlyRef.current),
                         ]),
-                        themeCompartment.of(editorTheme(themeRef.current)),
+                        themeCompartment.of(await buildThemeExtension(themeRef.current)),
                         EditorView.contentAttributes.of({ 'aria-label': ariaLabelRef.current }),
                         EditorView.updateListener.of(update => {
                             if (update.docChanged) {
@@ -204,7 +233,15 @@ export function CodeEditor({
             reconfigure: (ext: unknown) => unknown;
         } | null;
         if (!view || !compartment) return;
-        view.dispatch({ effects: compartment.reconfigure(editorTheme(theme)) });
+        let live = true;
+        buildThemeExtension(theme)
+            .then(ext => {
+                if (live) view.dispatch({ effects: compartment.reconfigure(ext) });
+            })
+            .catch(() => {});
+        return () => {
+            live = false;
+        };
     }, [theme]);
 
     if (failed) {

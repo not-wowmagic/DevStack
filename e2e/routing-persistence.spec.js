@@ -76,18 +76,16 @@ test('code draft survives refresh', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
-    // Wait for the Monaco CDN editor to actually render before typing —
+    // Wait for the lazy CodeMirror editor to actually render before typing —
     // keystrokes sent during load are partially lost.
-    await expect(page.locator('.monaco-editor .view-lines')).toContainText(
-        'Write your first Python program',
-    );
-    await page.locator('.monaco-editor').click();
+    await expect(page.locator('.cm-content')).toContainText('Write your first Python program');
+    await page.locator('.cm-content').click();
     await page.keyboard.type(' # draft-marker-42', { delay: 20 });
     await page.waitForTimeout(700);
     const saved = await readPersisted(page);
     expect(saved.code['python/intro']).toContain('draft-marker-42');
     await page.reload();
-    await expect(page.locator('.monaco-editor .view-lines')).toContainText('draft-marker-42');
+    await expect(page.locator('.cm-content')).toContainText('draft-marker-42');
     expect(errors).toEqual([]);
 });
 
