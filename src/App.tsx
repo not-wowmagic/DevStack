@@ -1,10 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import TopNav from './components/TopNav';
 import Sidebar from './components/Sidebar';
 import LessonPanel from './components/LessonPanel';
 import CodeSandbox from './components/CodeSandbox';
-import { languages, curriculum } from '@/data/curriculum';
-import type { LanguageId } from '@/data/schema';
+import { languages, loadLessons } from '@/data/index';
+import type { LanguageId, Lesson } from '@/data/schema';
 import { filterLessons } from '@/lib/lessonUtils';
 
 function App() {
@@ -12,8 +12,25 @@ function App() {
     const [activeLessonId, setActiveLessonId] = useState<string>('intro');
     const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
     const [searchQuery, setSearchQuery] = useState('');
+    const [lessons, setLessons] = useState<Lesson[]>([]);
 
-    const lessons = useMemo(() => curriculum[selectedLanguage]?.lessons ?? [], [selectedLanguage]);
+    // Lazy per-language load (T20). On switch the handler resets to 'intro'
+    // optimistically (every track starts there today); this effect corrects
+    // to the loaded track's first lesson if that id is absent (PR3 routing
+    // will own this properly).
+    useEffect(() => {
+        let live = true;
+        loadLessons(selectedLanguage).then(loaded => {
+            if (!live) return;
+            setLessons(loaded);
+            setActiveLessonId(prev =>
+                loaded.some(l => l.id === prev) ? prev : (loaded[0]?.id ?? 'intro'),
+            );
+        });
+        return () => {
+            live = false;
+        };
+    }, [selectedLanguage]);
 
     const filteredLessons = useMemo(
         () => filterLessons(lessons, searchQuery),
@@ -31,8 +48,7 @@ function App() {
 
     const handleLanguageChange = (langId: LanguageId) => {
         setSelectedLanguage(langId);
-        const firstLesson = curriculum[langId]?.lessons?.[0];
-        setActiveLessonId(firstLesson?.id ?? 'intro');
+        setActiveLessonId('intro');
         setCompletedLessons(new Set());
         setSearchQuery('');
     };

@@ -74,8 +74,14 @@ export function validateCurriculum({ languages, curriculum }) {
 }
 
 async function main() {
-    const dataUrl = new URL('../src/data/curriculum.ts', import.meta.url);
-    const { languages, curriculum } = await import(dataUrl.href);
+    // Load through the same lazy seam the app uses (PR2/T20 split).
+    const { languages, loadLessons } = await import(
+        new URL('../src/data/index.ts', import.meta.url).href
+    );
+    const curriculum = {};
+    for (const lang of languages) {
+        curriculum[lang.id] = { lessons: await loadLessons(lang.id) };
+    }
     const errors = validateCurriculum({ languages, curriculum });
     if (errors.length > 0) {
         console.log(`validate:curriculum FAIL (${errors.length} error(s))`);

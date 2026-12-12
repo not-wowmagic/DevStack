@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curriculum } from '../src/data/curriculum';
+import { loadLessons } from '../src/data/index';
 import { filterLessons, progressPercent } from '../src/lib/lessonUtils';
 
 // Characterises CURRENT search-filter + progress behaviour (PR1/T05).
@@ -7,7 +7,7 @@ import { filterLessons, progressPercent } from '../src/lib/lessonUtils';
 // AUDIT.md findings #3 (search-filtered progress denominator),
 // #4 (final lesson never completes) — PR3; #2 (fake-runner) — PR4.
 
-const python = curriculum.python.lessons;
+const python = await loadLessons('python');
 
 describe('filterLessons (current behaviour)', () => {
     it('returns the same list untouched for an empty query', () => {

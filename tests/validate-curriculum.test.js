@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { validateCurriculum } from '../scripts/validate-curriculum.mjs';
-import { curriculum, languages } from '../src/data/curriculum';
+import { languages, loadLessons } from '../src/data/index';
+
+const curriculum = {};
+for (const lang of languages) {
+    curriculum[lang.id] = { lessons: await loadLessons(lang.id) };
+}
 
 // PR2/T19 validator seam: validateCurriculum({ languages, curriculum })
 // returns string[] of human-readable errors ([] = valid). Red-first:
