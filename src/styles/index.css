@@ -179,6 +179,24 @@ body {
     color: var(--text-muted);
 }
 
+.search-clear {
+    position: absolute;
+    right: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.search-clear:hover {
+    color: var(--text-main);
+    background: white;
+}
+
 .nav-right {
     display: flex;
     align-items: center;
@@ -281,6 +299,18 @@ body {
     color: var(--text-muted);
 }
 
+.sidebar-search-count {
+    font-size: 0.75rem;
+    color: var(--primary);
+    margin-top: 2px;
+}
+
+.sidebar-empty {
+    padding: 1rem 1.5rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
 .sidebar-nav {
     flex: 1;
     padding: 1rem 0;
@@ -317,6 +347,11 @@ body {
     background: var(--success-bg);
     color: var(--success);
     border-color: var(--success);
+}
+
+.sidebar-item.manual .sidebar-item-icon {
+    color: var(--primary);
+    border-color: var(--primary);
 }
 
 .sidebar-item-icon {
@@ -513,6 +548,15 @@ body {
     border-top: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
+    align-items: center;
+}
+
+.lesson-complete-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--success);
+    font-weight: 600;
 }
 
 /* Sandbox */

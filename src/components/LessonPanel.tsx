@@ -6,12 +6,22 @@ export interface LessonPanelProps {
     lesson: Lesson | null;
     onNext: () => void;
     onPrev: () => void;
+    onManualComplete: () => void;
+    isCompleted: boolean;
     hasNext: boolean;
     hasPrev: boolean;
 }
 
 /** LessonPanel – Reusable lesson content display component. */
-function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }: LessonPanelProps) {
+function LessonPanel({
+    lesson,
+    onNext,
+    onPrev,
+    onManualComplete,
+    isCompleted,
+    hasNext,
+    hasPrev,
+}: LessonPanelProps) {
     if (!lesson) return null;
     const { content } = lesson;
 
@@ -91,20 +101,28 @@ function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }: LessonPanelPr
                         ← Previous
                     </button>
                     <button
-                        className={`btn ${hasNext ? 'btn-primary' : 'btn-success'}`}
-                        onClick={onNext}
-                        disabled={!hasNext}
-                        id="next-lesson-btn"
-                        aria-label="Next lesson"
+                        className={`btn ${isCompleted ? 'btn-success' : 'btn-ghost'}`}
+                        onClick={onManualComplete}
+                        disabled={isCompleted}
+                        id="manual-complete-btn"
+                        aria-label="Mark lesson complete"
                     >
-                        {hasNext ? (
-                            'Next Lesson →'
-                        ) : (
-                            <>
-                                <LessonIcon name="trophy" size={20} /> Course Complete!
-                            </>
-                        )}
+                        {isCompleted ? 'Completed' : 'Mark complete'}
                     </button>
+                    {hasNext ? (
+                        <button
+                            className="btn btn-primary"
+                            onClick={onNext}
+                            id="next-lesson-btn"
+                            aria-label="Next lesson"
+                        >
+                            Next Lesson →
+                        </button>
+                    ) : isCompleted ? (
+                        <span className="lesson-complete-note">
+                            <LessonIcon name="trophy" size={20} /> Course complete
+                        </span>
+                    ) : null}
                 </div>
             </div>
         </section>

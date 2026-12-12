@@ -55,6 +55,12 @@ export default tseslint.config(
         rules: { 'no-console': 'off' },
     },
     {
+        // Browser-context classic scripts (pre-paint theme init) and
+        // Playwright evaluate callbacks reference window/document.
+        files: ['public/**/*.js', 'e2e/**/*.js'],
+        languageOptions: { globals: globals.browser },
+    },
+    {
         // TS files: typescript-eslint owns unused-var analysis (core rule
         // false-positives on interface parameter names).
         files: ['**/*.{ts,tsx}'],

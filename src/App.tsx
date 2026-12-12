@@ -1,32 +1,110 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import TopNav from './components/TopNav';
 import Sidebar from './components/Sidebar';
 import LessonPanel from './components/LessonPanel';
 import CodeSandbox from './components/CodeSandbox';
 import { languages, loadLessons } from '@/data/index';
 import type { LanguageId, Lesson } from '@/data/schema';
-import { filterLessons } from '@/lib/lessonUtils';
+import {
+    loadPersisted,
+    savePersisted,
+    type PersistedState,
+    type ProgressEntry,
+} from '@/lib/persistence';
+import { DEFAULT_ROUTE, isSameRoute, parseHash, serializeRoute, type Route } from '@/lib/router';
+import { searchLessons } from '@/lib/search';
+import { deriveCompletedIds, emptyProgressEntry, markManuallyCompleted } from '@/lib/store';
+
+const EMPTY_ENTRY: ProgressEntry = emptyProgressEntry();
+const SAVE_DEBOUNCE_MS = 400;
+
+function initialRoute(): Route {
+    return parseHash(window.location.hash) ?? DEFAULT_ROUTE;
+}
 
 function App() {
-    const [selectedLanguage, setSelectedLanguage] = useState<LanguageId>('python');
-    const [activeLessonId, setActiveLessonId] = useState<string>('intro');
-    const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
+    const [route, setRoute] = useState<Route>(initialRoute);
+    const routeRef = useRef(route);
     const [searchQuery, setSearchQuery] = useState('');
     const [lessons, setLessons] = useState<Lesson[]>([]);
+    const [persisted, setPersisted] = useState<PersistedState>(() => loadPersisted());
 
-    // Lazy per-language load (T20). On switch the handler resets to 'intro'
-    // optimistically (every track starts there today); this effect corrects
-    // to the loaded track's first lesson if that id is absent (PR3 routing
-    // will own this properly).
+    const persistedRef = useRef(persisted);
+    const saveTimer = useRef<number | undefined>(undefined);
+
+    const updatePersisted = useCallback((mutator: (prev: PersistedState) => PersistedState) => {
+        const next = mutator(persistedRef.current);
+        if (next === persistedRef.current) return;
+        persistedRef.current = next;
+        setPersisted(next);
+        window.clearTimeout(saveTimer.current);
+        saveTimer.current = window.setTimeout(() => {
+            saveTimer.current = undefined;
+            savePersisted(next);
+        }, SAVE_DEBOUNCE_MS);
+    }, []);
+
+    const selectedLanguage = route.langId;
+    const activeLessonId = route.lessonId;
+
+    // Keep the ref in lockstep for navigate/correction guards (sol-loop S7).
+    useEffect(() => {
+        routeRef.current = route;
+    }, [route]);
+
+    // Sync state from the URL (back/forward, deep links). Malformed or
+    // unknown hashes replaceState to the default route — no history spam,
+    // no loop (replaceState does not fire hashchange).
+    useEffect(() => {
+        const onHashChange = () => {
+            const parsed = parseHash(window.location.hash);
+            if (!parsed) {
+                window.history.replaceState(null, '', serializeRoute(DEFAULT_ROUTE));
+                routeRef.current = DEFAULT_ROUTE;
+                setRoute(DEFAULT_ROUTE);
+                return;
+            }
+            setRoute(prev => (isSameRoute(prev, parsed) ? prev : parsed));
+        };
+        onHashChange();
+        window.addEventListener('hashchange', onHashChange);
+        return () => window.removeEventListener('hashchange', onHashChange);
+    }, []);
+
+    // Flush the debounced save on pagehide so the last ~400ms of edits
+    // (draft/completion/console) are not lost on tab close (sol-loop S1).
+    // Only when a save is actually pending — an idle tab must not clobber
+    // newer state saved by another tab (sol-loop S8).
+    useEffect(() => {
+        const flush = () => {
+            if (saveTimer.current === undefined) return;
+            window.clearTimeout(saveTimer.current);
+            saveTimer.current = undefined;
+            savePersisted(persistedRef.current);
+        };
+        window.addEventListener('pagehide', flush);
+        return () => window.removeEventListener('pagehide', flush);
+    }, []);
+
+    // Lazy per-language load (T20 preserved). Unknown lesson ids in a valid
+    // track replaceState to the track's first lesson.
     useEffect(() => {
         let live = true;
-        loadLessons(selectedLanguage)
+        const requested = route;
+        loadLessons(route.langId)
             .then(loaded => {
+                // Guard (sol-loop S7+S9): a newer route may have committed
+                // while this load was in flight; never install its lessons
+                // or overwrite its URL. The newer route's effect re-runs.
                 if (!live) return;
+                if (!isSameRoute(routeRef.current, requested)) return;
                 setLessons(loaded);
-                setActiveLessonId(prev =>
-                    loaded.some(l => l.id === prev) ? prev : (loaded[0]?.id ?? 'intro'),
-                );
+                if (loaded.length > 0 && !loaded.some(l => l.id === requested.lessonId)) {
+                    const first = { langId: requested.langId, lessonId: loaded[0].id };
+                    window.history.replaceState(null, '', serializeRoute(first));
+                    routeRef.current = first;
+                    setRoute(first);
+                }
             })
             .catch(() => {
                 if (live) setLessons([]);
@@ -34,10 +112,36 @@ function App() {
         return () => {
             live = false;
         };
-    }, [selectedLanguage]);
+    }, [route]);
+
+    // Remember the last lesson per track for language-switch restores (T27).
+    useEffect(() => {
+        updatePersisted(prev =>
+            prev.lastLesson[route.langId] === route.lessonId
+                ? prev
+                : {
+                      ...prev,
+                      lastLesson: { ...prev.lastLesson, [route.langId]: route.lessonId },
+                  },
+        );
+    }, [route, updatePersisted]);
+
+    // Theme attribute on <html> (pre-paint script in index.html sets the
+    // initial value; visual tokens are PR7).
+    useEffect(() => {
+        document.documentElement.dataset.theme = persisted.theme;
+    }, [persisted.theme]);
+
+    const entry = useMemo(
+        () => persisted.progress[selectedLanguage] ?? EMPTY_ENTRY,
+        [persisted.progress, selectedLanguage],
+    );
+    const passedIds = useMemo(() => new Set(entry.passed), [entry]);
+    const manualIds = useMemo(() => new Set(entry.manuallyCompleted), [entry]);
+    const completedIds = useMemo(() => deriveCompletedIds(entry), [entry]);
 
     const filteredLessons = useMemo(
-        () => filterLessons(lessons, searchQuery),
+        () => searchLessons(lessons, searchQuery),
         [lessons, searchQuery],
     );
 
@@ -45,36 +149,60 @@ function App() {
         () => lessons.findIndex(l => l.id === activeLessonId),
         [lessons, activeLessonId],
     );
-
     const activeLesson = lessons[activeLessonIndex] ?? null;
-
     const selectedLangMeta = languages.find(l => l.id === selectedLanguage);
 
+    const navigate = useCallback((next: Route) => {
+        if (isSameRoute(routeRef.current, next)) return;
+        routeRef.current = next;
+        window.location.hash = serializeRoute(next);
+        setRoute(next);
+    }, []);
+
     const handleLanguageChange = (langId: LanguageId) => {
-        setSelectedLanguage(langId);
+        if (langId === route.langId) return;
         // Clear synchronously so the loading window never renders the
-        // previous track under the new language (sol-loop PR2 S1).
+        // previous track under the new language.
         setLessons([]);
-        setActiveLessonId('intro');
-        setCompletedLessons(new Set());
         setSearchQuery('');
+        const remembered = persistedRef.current.lastLesson[langId];
+        navigate({ langId, lessonId: remembered && remembered.length > 0 ? remembered : 'intro' });
     };
 
     const handleSelectLesson = (id: string) => {
-        setActiveLessonId(id);
+        navigate({ langId: route.langId, lessonId: id });
     };
 
     const handleNext = () => {
-        if (activeLessonIndex < lessons.length - 1) {
-            setCompletedLessons(prev => new Set(prev).add(activeLessonId));
-            setActiveLessonId(lessons[activeLessonIndex + 1].id);
-        }
+        const next = lessons[activeLessonIndex + 1];
+        if (next) navigate({ langId: route.langId, lessonId: next.id });
     };
 
     const handlePrev = () => {
-        if (activeLessonIndex > 0) {
-            setActiveLessonId(lessons[activeLessonIndex - 1].id);
-        }
+        const prevLesson = lessons[activeLessonIndex - 1];
+        if (prevLesson) navigate({ langId: route.langId, lessonId: prevLesson.id });
+    };
+
+    const handleManualComplete = () => {
+        updatePersisted(prev => ({
+            ...prev,
+            progress: {
+                ...prev.progress,
+                [route.langId]: markManuallyCompleted(
+                    prev.progress[route.langId] ?? EMPTY_ENTRY,
+                    route.lessonId,
+                ),
+            },
+        }));
+    };
+
+    const draftKey = `${route.langId}/${route.lessonId}`;
+    const handleCodeChange = (code: string) => {
+        updatePersisted(prev =>
+            prev.code[draftKey] === code
+                ? prev
+                : { ...prev, code: { ...prev.code, [draftKey]: code } },
+        );
     };
 
     return (
@@ -90,10 +218,14 @@ function App() {
             <div className="app-body">
                 <Sidebar
                     lessons={filteredLessons}
+                    totalCount={lessons.length}
+                    completedCount={completedIds.size}
+                    passedIds={passedIds}
+                    manualIds={manualIds}
                     activeLesson={activeLessonId}
                     onSelectLesson={handleSelectLesson}
                     language={selectedLanguage}
-                    completedLessons={completedLessons}
+                    searchQuery={searchQuery}
                 />
 
                 <main className="main-view" role="main">
@@ -101,15 +233,29 @@ function App() {
                         lesson={activeLesson}
                         onNext={handleNext}
                         onPrev={handlePrev}
-                        hasNext={activeLessonIndex < lessons.length - 1}
+                        onManualComplete={handleManualComplete}
+                        isCompleted={completedIds.has(activeLessonId)}
+                        hasNext={activeLessonIndex >= 0 && activeLessonIndex < lessons.length - 1}
                         hasPrev={activeLessonIndex > 0}
                     />
 
                     <CodeSandbox
                         key={`${selectedLanguage}-${activeLessonId}`}
                         starterCode={activeLesson?.content?.starterCode ?? '// Start coding here\n'}
+                        initialCode={
+                            persisted.code[draftKey] ??
+                            activeLesson?.content?.starterCode ??
+                            '// Start coding here\n'
+                        }
                         language={selectedLangMeta?.monacoLang ?? 'javascript'}
                         lessonId={`${selectedLanguage}-${activeLessonId}`}
+                        consoleOpen={persisted.consoleOpen}
+                        onConsoleOpenChange={open =>
+                            updatePersisted(prev =>
+                                prev.consoleOpen === open ? prev : { ...prev, consoleOpen: open },
+                            )
+                        }
+                        onCodeChange={handleCodeChange}
                     />
                 </main>
             </div>
