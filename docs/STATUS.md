@@ -104,6 +104,21 @@ no redesign, no asking.
 | T57 | done  | `--budget` HARD gate initial JS ≤120k / CSS ≤20k in ci:local + CI build; initial assets list proves CM chunks absent from initial HTML                                                               |
 | T58 | done  | Screenshots 1440×900 + 390×844 (light) in `docs/pr5-screenshots/`; chunk table in PR body                                                                                                            |
 
+## PR6 — prerender removal and deploy hardening
+
+Branch: `feat/pr06-deploy-hardening` off `origin/main` @ `2381772` (PR5 merge).
+
+| ID      | State | Evidence                                                                                                                                                                                                                                           |
+| ------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T59     | done  | `scripts/prerender.mjs` deleted; `puppeteer-core` + `@sparticuz/chromium` uninstalled (23 packages); `build:vercel`/chromium branching gone; grep gate `removed-deploy-stack` = 0 hits repo-wide (docs history excluded by scope)                  |
+| T60     | done  | `index.html`: no-JS static course summary (real lesson counts), OG/Twitter meta, JSON-LD Course (`numberOfLessons` 17), `theme-color`, Google Fonts removed, system font stack, pre-paint `theme-init.js` retained                                 |
+| T61     | done  | `main.tsx` plain `createRoot` (no innerHTML wipe); static block outside `#root`, hidden via `data-app-ready` once mounted                                                                                                                          |
+| T62     | done  | `build` = `vite build`; dead scripts removed; `npm run build` produces complete `dist` incl. static block + pyodide copy                                                                                                                           |
+| T63/CD4 | done  | `vercel.json`: buildCommand/framework/outputDirectory + immutable cache for `/assets/*` and `/pyodide/*` + exact CSP and security headers; verified locally through `scripts/preview-headers.mjs`; CSP ADR covers the two materialised risk points |
+| T64     | done  | `sitemap.xml` root-only with an explicit hash-routing note; `robots.txt` unchanged and coherent                                                                                                                                                    |
+| T65     | done  | new grep gate `removed-deploy-stack` (puppeteer/chromium/jsdelivr/monaco); probe line FAILs the gate, clean tree PASSes; wired into ci:local + CI                                                                                                  |
+| T66     | done  | Playwright `webServer` now serves `dist` with the exact header set, so all e2e runs behind CSP; `deploy-hardening.spec.js` asserts headers verbatim, immutable cache, zero violations on an interactive run, no-JS static content, pre-paint theme |
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip

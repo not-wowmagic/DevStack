@@ -57,9 +57,11 @@ test('python runs for real and input() consumes queued lines', async ({ page }, 
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
     await page.click('#run-code-btn');
     // First run includes the same-origin Pyodide load (excluded from the
-    // 5s run timeout in-app); give the expect room for wasm compile.
+    // 5s in-app run timeout). The wasm is ~9.6 MB, and under parallel
+    // workers the fetch+compile can exceed 30s (measured: standalone passes
+    // fast, 4-worker runs timed out at 30s with no CSP errors).
     await expect(page.locator('.console-output')).toContainText('Hello, DevStack!', {
-        timeout: 30000,
+        timeout: 60000,
     });
 
     await replaceEditorCode(
