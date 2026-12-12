@@ -23,7 +23,8 @@
     "ci:local:fast": "node scripts/ci-local.mjs --fast",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "node scripts/copy-pyodide.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,ts,tsx,css}": "prettier --write",
