@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { curriculum } from '../src/data/curriculum';
-import { filterLessons, progressPercent } from '../src/lib/lessonUtils.js';
+import { filterLessons, progressPercent } from '../src/lib/lessonUtils';
 
 // Characterises CURRENT search-filter + progress behaviour (PR1/T05).
 // Known §2 bugs are .todo below and flip green with their fix PRs:

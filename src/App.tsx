@@ -4,12 +4,13 @@ import Sidebar from './components/Sidebar.jsx';
 import LessonPanel from './components/LessonPanel.jsx';
 import CodeSandbox from './components/CodeSandbox.jsx';
 import { languages, curriculum } from '@/data/curriculum';
-import { filterLessons } from '@/lib/lessonUtils.js';
+import type { LanguageId } from '@/data/schema';
+import { filterLessons } from '@/lib/lessonUtils';
 
 function App() {
-    const [selectedLanguage, setSelectedLanguage] = useState('python');
-    const [activeLessonId, setActiveLessonId] = useState('intro');
-    const [completedLessons, setCompletedLessons] = useState(new Set());
+    const [selectedLanguage, setSelectedLanguage] = useState<LanguageId>('python');
+    const [activeLessonId, setActiveLessonId] = useState<string>('intro');
+    const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
     const [searchQuery, setSearchQuery] = useState('');
 
     const lessons = useMemo(() => curriculum[selectedLanguage]?.lessons ?? [], [selectedLanguage]);
@@ -28,7 +29,7 @@ function App() {
 
     const selectedLangMeta = languages.find(l => l.id === selectedLanguage);
 
-    const handleLanguageChange = langId => {
+    const handleLanguageChange = (langId: LanguageId) => {
         setSelectedLanguage(langId);
         const firstLesson = curriculum[langId]?.lessons?.[0];
         setActiveLessonId(firstLesson?.id ?? 'intro');
@@ -36,7 +37,7 @@ function App() {
         setSearchQuery('');
     };
 
-    const handleSelectLesson = id => {
+    const handleSelectLesson = (id: string) => {
         setActiveLessonId(id);
     };
 
