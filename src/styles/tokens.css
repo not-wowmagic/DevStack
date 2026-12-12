@@ -1,60 +1,14 @@
 /*
- * Design tokens (PR7/T67). The single source of truth for colour, space,
- * radius, type and elevation. Components may only read these variables;
- * raw colour values live here and in themes.css, nowhere else.
+ * Design tokens (PR7/T67): the set every component reads. Colour values are
+ * declared once, in themes.css, where :root carries the light palette and
+ * [data-theme='dark'] overrides the same names. Nothing else may declare a
+ * colour; a raw literal anywhere else fails the colour-token gate.
  *
- * Light values are declared on :root so the default document is themed
- * before any script runs; themes.css restates both themes explicitly.
+ * Non-colour scales (space, type, radius, elevation, structure, motion) live
+ * here because they are theme-independent.
  */
 
 :root {
-    /* Colour — surfaces layered bg < surface < subtle */
-    --color-bg: #ffffff;
-    --color-surface: #ffffff;
-    --color-subtle: #f8fafc;
-    --color-subtle-strong: #f1f5f9;
-    /* border = dividers; control-border = interactive boundaries (>=3:1) */
-    --color-border: #e2e8f0;
-    --color-border-strong: #cbd5e1;
-    --color-control-border: #7b8798;
-    --color-text: #0f172a;
-    --color-muted: #556070;
-    --color-primary: #2563eb;
-    --color-primary-hover: #1d4ed8;
-    --color-primary-soft: #3b82f6;
-    --color-on-primary: #ffffff;
-    --color-success: #047857;
-    --color-success-soft: #059669;
-    --color-success-bg: #ecfdf5;
-    --color-warning: #b45309;
-    --color-error: #b91c1c;
-    --color-error-soft: #ef4444;
-    --color-focus: #2563eb;
-
-    /* Code surfaces (lesson examples, syntax chips) */
-    --color-code-bg: #1e293b;
-    --color-code-text: #e2e8f0;
-    --color-code-border: #0f172a;
-
-    /* Console panel */
-    --color-console-bg: #0f172a;
-    --color-console-header: #1e293b;
-    --color-console-heading: #cbd5e1;
-    --color-console-text: #e2e8f0;
-    --color-console-muted: #94a3b8;
-    --color-console-border: #1e293b;
-    --color-console-accent: #7dd3fc;
-    --color-console-error: #fca5a5;
-    --color-console-warn: #fcd34d;
-    --color-console-info: #93c5fd;
-
-    /* Editor chrome */
-    --color-editor-bg: #0f172a;
-    --color-editor-header: #1e293b;
-    --color-editor-tab: #93c5fd;
-    --color-editor-icon: #cbd5e1;
-    --color-editor-icon-hover: #f8fafc;
-
     /* Space scale (4/8/12/16/24/32) */
     --space-1: 4px;
     --space-2: 8px;
@@ -81,10 +35,6 @@
     --leading-tight: 1.25;
     --leading-body: 1.6;
     --measure: 68ch;
-
-    /* Elevation */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 
     /* Structure */
     --header-h: 56px;

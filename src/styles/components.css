@@ -439,7 +439,7 @@
 
 .btn-primary:active:not(:disabled) {
     background: var(--color-primary-hover);
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+    box-shadow: var(--shadow-inset);
 }
 
 .btn-ghost {
@@ -528,8 +528,27 @@
 }
 
 .editor-icon-btn:hover {
-    background: var(--color-border);
+    background: var(--color-editor-hover);
     color: var(--color-editor-icon-hover);
+}
+
+/* The header is always dark, so its ghost buttons and focus ring need the
+   chrome foreground tokens, not the light-surface muted/focus ones
+   (measured 2.29:1 and 2.83:1 before this rule). */
+.editor-window .btn-ghost {
+    color: var(--color-editor-text);
+    border-color: var(--color-editor-hover);
+}
+
+.editor-window .btn-ghost:hover:not(:disabled) {
+    background: var(--color-editor-hover);
+    color: var(--color-editor-icon-hover);
+    border-color: var(--color-editor-icon);
+}
+
+.editor-window :focus-visible,
+.console-panel :focus-visible {
+    outline-color: var(--color-chrome-focus);
 }
 
 .btn-run {
@@ -654,7 +673,7 @@
 }
 
 .console-header:hover {
-    background: var(--color-console-border);
+    background: var(--color-console-hover);
 }
 
 .console-header-left {
@@ -718,7 +737,7 @@
 
 .console-clear-btn:hover {
     color: var(--color-console-text);
-    background: var(--color-border);
+    background: var(--color-console-hover);
 }
 
 .console-output {

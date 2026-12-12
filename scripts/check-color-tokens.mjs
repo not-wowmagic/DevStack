@@ -16,7 +16,10 @@ const ALLOWLIST = [
     },
 ];
 
-const HEX = /#[0-9a-fA-F]{3,8}\b/;
+// Hex plus functional colour notation: `rgb()`/`hsl()` literals are raw colour
+// too, and would otherwise slip past a hex-only check (sol-loop S7).
+// `color-mix(in srgb, var(--x) …)` contains no literal and stays allowed.
+const HEX = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 
 function walk(dir, out = []) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

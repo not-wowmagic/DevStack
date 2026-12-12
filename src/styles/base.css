@@ -37,6 +37,7 @@ h3 {
     font-size: var(--text-2xl);
     font-weight: 800;
     letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
 }
 
 .sidebar-course-title,

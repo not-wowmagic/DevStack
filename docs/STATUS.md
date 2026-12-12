@@ -140,7 +140,9 @@ Contrast (WCAG 2.x formula, both themes) — highlights, full table in the PR:
 text/bg light 17.85, dark 15.94; muted/bg light 6.38, dark 9.32; on-primary/primary
 light 5.17, dark 8.57; code text/code bg light 11.87, dark 14.46; console text/bg
 light 14.48, dark 15.31; console muted/header light 5.71, dark 7.90; control
-border/bg light 3.65, dark 3.93 (all >= AA minimums).
+border/bg light 3.65, dark 3.93; editor chrome text/header light 11.87, dark 11.26;
+console clear hover text/hover light 9.73, dark 12.9 (all >= AA minimums; the chrome
+pairs are asserted in `e2e/theme.spec.js`).
 
 ## Metrics
 

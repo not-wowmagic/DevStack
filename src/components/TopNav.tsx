@@ -116,9 +116,9 @@ function TopNav({
                     className="theme-toggle"
                     id="theme-toggle"
                     onClick={onThemeToggle}
-                    aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                    aria-label="Dark mode"
                     aria-pressed={theme === 'dark'}
-                    title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+                    title="Dark mode"
                 >
                     <LessonIcon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
                 </button>

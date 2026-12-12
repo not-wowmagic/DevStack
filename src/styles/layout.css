@@ -271,7 +271,9 @@
         flex: 1 0 auto;
     }
 
-    .editor-window {
+    /* Scoped past components.css's `.editor-window { min-height: 0 }`, which
+       is imported later at equal specificity (the floor was inert). */
+    .sandbox-pane .editor-window {
         min-height: 320px;
     }
 
