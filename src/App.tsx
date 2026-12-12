@@ -1,18 +1,40 @@
-import { useState, useMemo } from 'react';
-import TopNav from './components/TopNav.jsx';
-import Sidebar from './components/Sidebar.jsx';
-import LessonPanel from './components/LessonPanel.jsx';
-import CodeSandbox from './components/CodeSandbox.jsx';
-import { languages, curriculum } from './data/curriculum.js';
-import { filterLessons } from './lib/lessonUtils.js';
+import { useState, useMemo, useEffect } from 'react';
+import TopNav from './components/TopNav';
+import Sidebar from './components/Sidebar';
+import LessonPanel from './components/LessonPanel';
+import CodeSandbox from './components/CodeSandbox';
+import { languages, loadLessons } from '@/data/index';
+import type { LanguageId, Lesson } from '@/data/schema';
+import { filterLessons } from '@/lib/lessonUtils';
 
 function App() {
-    const [selectedLanguage, setSelectedLanguage] = useState('python');
-    const [activeLessonId, setActiveLessonId] = useState('intro');
-    const [completedLessons, setCompletedLessons] = useState(new Set());
+    const [selectedLanguage, setSelectedLanguage] = useState<LanguageId>('python');
+    const [activeLessonId, setActiveLessonId] = useState<string>('intro');
+    const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
     const [searchQuery, setSearchQuery] = useState('');
+    const [lessons, setLessons] = useState<Lesson[]>([]);
 
-    const lessons = useMemo(() => curriculum[selectedLanguage]?.lessons ?? [], [selectedLanguage]);
+    // Lazy per-language load (T20). On switch the handler resets to 'intro'
+    // optimistically (every track starts there today); this effect corrects
+    // to the loaded track's first lesson if that id is absent (PR3 routing
+    // will own this properly).
+    useEffect(() => {
+        let live = true;
+        loadLessons(selectedLanguage)
+            .then(loaded => {
+                if (!live) return;
+                setLessons(loaded);
+                setActiveLessonId(prev =>
+                    loaded.some(l => l.id === prev) ? prev : (loaded[0]?.id ?? 'intro'),
+                );
+            })
+            .catch(() => {
+                if (live) setLessons([]);
+            });
+        return () => {
+            live = false;
+        };
+    }, [selectedLanguage]);
 
     const filteredLessons = useMemo(
         () => filterLessons(lessons, searchQuery),
@@ -28,15 +50,17 @@ function App() {
 
     const selectedLangMeta = languages.find(l => l.id === selectedLanguage);
 
-    const handleLanguageChange = langId => {
+    const handleLanguageChange = (langId: LanguageId) => {
         setSelectedLanguage(langId);
-        const firstLesson = curriculum[langId]?.lessons?.[0];
-        setActiveLessonId(firstLesson?.id ?? 'intro');
+        // Clear synchronously so the loading window never renders the
+        // previous track under the new language (sol-loop PR2 S1).
+        setLessons([]);
+        setActiveLessonId('intro');
         setCompletedLessons(new Set());
         setSearchQuery('');
     };
 
-    const handleSelectLesson = id => {
+    const handleSelectLesson = (id: string) => {
         setActiveLessonId(id);
     };
 

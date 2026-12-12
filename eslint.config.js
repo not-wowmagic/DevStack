@@ -21,7 +21,7 @@ export default tseslint.config(
     react.configs.flat['jsx-runtime'],
     reactHooks.configs.flat?.recommended ?? reactHooks.configs.recommended,
     {
-        files: ['src/**/*.{js,jsx}'],
+        files: ['src/**/*.{js,jsx,ts,tsx}'],
         languageOptions: { globals: globals.browser },
     },
     {
@@ -42,7 +42,7 @@ export default tseslint.config(
     {
         settings: { react: { version: 'detect' } },
         rules: {
-            // Waived: JS codebase in PR1. Prop shapes become TS types in PR2.
+            // Off: TS prop types (PR2) replace runtime prop-types checks.
             'react/prop-types': 'off',
             // Waived per-line only in CodeSandbox.jsx (existing runner, PR4).
             'no-new-func': 'error',
@@ -53,5 +53,14 @@ export default tseslint.config(
     {
         files: ['scripts/**', 'tests/**', 'e2e/**'],
         rules: { 'no-console': 'off' },
+    },
+    {
+        // TS files: typescript-eslint owns unused-var analysis (core rule
+        // false-positives on interface parameter names).
+        files: ['**/*.{ts,tsx}'],
+        rules: {
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+        },
     },
 );

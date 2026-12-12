@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 // file+gate: any additional hit in those files is a violation (sol-loop S2).
 const ALLOWLIST = [
     {
-        file: 'src/components/CodeSandbox.jsx',
+        file: 'src/components/CodeSandbox.tsx',
         gate: 'new-function',
         reason: 'existing runner, replaced in PR4 (AUDIT #2)',
         match: /const fn = new Function\('console', 'print', executableCode\);/,
@@ -38,7 +38,7 @@ function shippedFiles() {
         for (const entry of readdirSync(dir, { withFileTypes: true })) {
             const path = join(dir, entry.name);
             if (entry.isDirectory()) walk(path);
-            else if (/\.(jsx?|css|html)$/.test(entry.name)) out.push(path);
+            else if (/\.(tsx?|jsx?|css|html)$/.test(entry.name)) out.push(path);
         }
     };
     walk('src');

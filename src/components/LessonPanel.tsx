@@ -1,15 +1,17 @@
-import SyntaxTable from './SyntaxTable.jsx';
+import type { Lesson } from '@/data/schema';
+import SyntaxTable from './SyntaxTable';
+import { LessonIcon } from './icons';
 
-/**
- * LessonPanel – Reusable lesson content display component.
- * Props:
- *   lesson: object (the full lesson content)
- *   onNext: () => void
- *   onPrev: () => void
- *   hasNext: boolean
- *   hasPrev: boolean
- */
-function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }) {
+export interface LessonPanelProps {
+    lesson: Lesson | null;
+    onNext: () => void;
+    onPrev: () => void;
+    hasNext: boolean;
+    hasPrev: boolean;
+}
+
+/** LessonPanel – Reusable lesson content display component. */
+function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }: LessonPanelProps) {
     if (!lesson) return null;
     const { content } = lesson;
 
@@ -95,7 +97,13 @@ function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }) {
                         id="next-lesson-btn"
                         aria-label="Next lesson"
                     >
-                        {hasNext ? 'Next Lesson →' : '🎉 Course Complete!'}
+                        {hasNext ? (
+                            'Next Lesson →'
+                        ) : (
+                            <>
+                                <LessonIcon name="trophy" size={20} /> Course Complete!
+                            </>
+                        )}
                     </button>
                 </div>
             </div>
