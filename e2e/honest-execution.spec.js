@@ -78,9 +78,11 @@ test('python runs for real and input() consumes queued lines', async ({ page }, 
         return;
     }
     // Partial-line output (no newline) arrives in the SAME run (S2 regression).
-    await replaceEditorCode(page, 'Hi ', 'print("partial", end="")\nprint("done")');
+    // The partial must be the LAST output: a trailing newline would flush
+    // even the old batched code, masking the regression.
+    await replaceEditorCode(page, 'Hi ', 'print("partial", end="")');
     await page.click('#run-code-btn');
-    await expect(page.locator('.console-output')).toContainText('partialdone', {
+    await expect(page.locator('.console-output')).toContainText('partial', {
         timeout: 15000,
     });
     expect(errors).toEqual([]);
