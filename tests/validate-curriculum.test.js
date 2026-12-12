@@ -34,7 +34,8 @@ function track(lessons) {
     return { python: { lessons } };
 }
 
-const meta = [{ id: 'python', label: 'Python', monacoLang: 'python' }];
+const meta = [{ id: 'python', label: 'Python', monacoLang: 'python', mode: 'run' }];
+const cssMeta = [{ id: 'css', label: 'CSS', monacoLang: 'css', mode: 'preview' }];
 
 describe('validateCurriculum', () => {
     it('accepts the real curriculum', () => {
@@ -75,6 +76,27 @@ describe('validateCurriculum', () => {
     it('flags an empty lessons array', () => {
         const errors = validateCurriculum({ languages: meta, curriculum: track([]) });
         expect(errors.some(e => e.includes('no lessons'))).toBe(true);
+    });
+
+    it('requires previewHtml for preview-mode lessons', () => {
+        const errors = validateCurriculum({
+            languages: cssMeta,
+            curriculum: { css: { lessons: [lesson()] } },
+        });
+        expect(errors.some(e => e.includes('previewHtml'))).toBe(true);
+        const ok = validateCurriculum({
+            languages: cssMeta,
+            curriculum: { css: { lessons: [lesson({ previewHtml: '<p>x</p>' })] } },
+        });
+        expect(ok).toEqual([]);
+    });
+
+    it('forbids previewHtml outside preview mode', () => {
+        const errors = validateCurriculum({
+            languages: meta,
+            curriculum: track([lesson({ previewHtml: '<p>x</p>' })]),
+        });
+        expect(errors.some(e => e.includes('previewHtml'))).toBe(true);
     });
 
     it('flags a track missing from curriculum for a language', () => {
