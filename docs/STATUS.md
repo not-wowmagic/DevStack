@@ -21,6 +21,26 @@ Baseline link: [AUDIT.md](./AUDIT.md). Decisions: [DECISIONS.md](./DECISIONS.md)
 | T10             | done                                | This file + `docs/DECISIONS.md` (every PR1 decision one line + evidence)                                                                                                                                                                                                          |
 | Anti-slop spike | rejected (evidence in DECISIONS.md) | oxlint 1.97.0 probed clean on src; 15 TS-type rules vs 0 TS files; duplicates rather than replaces ESLint                                                                                                                                                                         |
 
+## PR2 — TypeScript + modern deps + curriculum split
+
+PR1 merged as PR #5, merge commit `fca906d` (main CI green, protection ON).
+Branch: `feat/pr02-typescript-modern-deps` off `origin/main` @ `fca906d`.
+
+| ID  | State | Evidence                                                                                                                                                                                            |
+| --- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T11 | done  | vite 8.4.2 / react 19.3.1 / plugin-react 6.3.1 / puppeteer-core 26.1.0 / chromium 158 / vitest 5.1.2; audit 16 -> 2 (dompurify+monaco pair, ADR owner PR4); ADR + gzip before/after in DECISIONS.md |
+| T12 | done  | tsconfig strict + noUnusedLocals/Parameters (achieved, no waivers needed), `@/` alias in tsconfig + vite.config (build + dev verified), vite-env.d.ts, typecheck first in ci:local + CI verify      |
+| T13 | done  | `main.tsx` (prerender DOM interaction unchanged)                                                                                                                                                    |
+| T14 | done  | `App.tsx` types-only + typed `lessonUtils.ts`                                                                                                                                                       |
+| T15 | done  | `TopNav.tsx` + `Sidebar.tsx` typed props (squashed with T16/T17 into one green commit)                                                                                                              |
+| T16 | done  | `LessonPanel.tsx` + `SyntaxTable.tsx`                                                                                                                                                               |
+| T17 | done  | `CodeSandbox.tsx` temporary typing; Monaco/runner internals unchanged (PR5)                                                                                                                         |
+| T18 | done  | `src/data/schema.ts` (Lesson/Language/CheckSpec placeholder TODO PR4/PR10)                                                                                                                          |
+| T19 | done  | `scripts/validate-curriculum.mjs` + 7 tests (TDD red first); wired in ci:local + CI verify; mode-coherence = PR4/PR10 TODO, not fake rules                                                          |
+| T20 | done  | per-language data files + lazy `loadLessons` seam; monolith deleted; chunk table proves no track in initial bundle                                                                                  |
+| T21 | done  | `icons.tsx` SVG IconName set; 17 lesson icons remapped; before/after screenshots in `docs/pr2-screenshots/` (1440x900 + 390x844, light theme only until PR7)                                        |
+| T22 | done  | zero `.js/.jsx` under `src/` (glob-verified), `allowJs: false`, typecheck green                                                                                                                     |
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
@@ -36,6 +56,14 @@ major-only or blocked by monaco's exact dompurify pin — PR2 ADR) · lessons 17
 `ci:local` full run on the PR1 tree: 6/6 PASS (lint -> test -> build ->
 check-bundle report -> grep gates -> Playwright). No typecheck until PR2;
 lint-only substitute (stated in runner output).
+
+After PR2 (measured in-branch): initial JS gzip 77,520 B (React 19 growth
+attributed in DECISIONS.md; curriculum now lazy: python 2,350 / javascript
+2,064 / css 1,086 / typescript 871 / java 594 B chunks, none in initial HTML) ·
+CSS gzip 2,640 B · runtime deps 3 · devDeps 19 · audit 2 (1 high dompurify +
+1 moderate monaco-editor, same root — ADR owner PR4) · lessons 17 unchanged ·
+tests 19 passed + 3 todo · validator PASS (5 tracks, 17 lessons) · typecheck
+green with `allowJs: false` · Playwright 6/6, zero console errors.
 
 ## Push auth — resolved (2026-12-13)
 
