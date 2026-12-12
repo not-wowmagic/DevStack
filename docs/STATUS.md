@@ -145,9 +145,9 @@ worker-only) · devDeps 19 · audit 2 (dompurify/monaco pair, owner PR5) ·
 tests 57 passed + 0 todo (§2#2 flipped by PR4 grep gates + e2e) · Playwright
 32/32 · grep gates 0 hits (new Function / eval / python-hack).
 
-After PR5 (measured in-branch): initial JS gzip 78,618 B (PR4 80,934 →
+After PR5 (measured in-branch): initial JS gzip 78,878 B (PR4 80,934 →
 −2,320 with Monaco gone from initial; CM core+language chunks lazy off
-initial path, initial assets = entry JS + CSS only) · CSS gzip 3,027 B ·
+initial path, initial assets = entry JS + CSS only) · CSS gzip 3,051 B ·
 runtime deps 13 (CM 8 packages replace @monaco-editor/react; sucrase +
 pyodide remain lazy) · audit **0 vulnerabilities** (dompurify/monaco pair
 dead) · tests 57 passed · Playwright 32/32 · budget HARD gate PASS
