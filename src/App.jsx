@@ -4,7 +4,7 @@ import Sidebar from './components/Sidebar.jsx';
 import LessonPanel from './components/LessonPanel.jsx';
 import CodeSandbox from './components/CodeSandbox.jsx';
 import { languages, curriculum } from './data/curriculum.js';
-import { filterLessons } from './lib/lessonUtils.js';
+import { filterLessons } from '@/lib/lessonUtils.js';
 
 function App() {
     const [selectedLanguage, setSelectedLanguage] = useState('python');
