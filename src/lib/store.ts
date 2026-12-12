@@ -14,13 +14,8 @@ export function deriveCompletedIds(entry: ProgressEntry): Set<string> {
     return new Set([...entry.passed, ...entry.manuallyCompleted]);
 }
 
-export function completedCount(entry: ProgressEntry): number {
-    return deriveCompletedIds(entry).size;
-}
-
-export function progressPercentFor(entry: ProgressEntry, totalCount: number): number {
-    return totalCount ? (completedCount(entry) / totalCount) * 100 : 0;
-}
+// Percent maths lives in lessonUtils.progressPercent (single source);
+// callers pass deriveCompletedIds(entry).size over the FULL track total.
 
 function withSyncedCompleted(passed: string[], manuallyCompleted: string[]): ProgressEntry {
     const completed = [...new Set([...passed, ...manuallyCompleted])];

@@ -93,17 +93,29 @@ test('code draft survives refresh', async ({ page }) => {
 
 test('persisted dark theme is applied on load', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto('/');
-    await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
-    await page.waitForTimeout(700); // let initial state persist
-    await page.evaluate(() => {
-        const raw = window.localStorage.getItem('devstack.v1');
-        const state = JSON.parse(raw);
-        state.theme = 'dark';
-        window.localStorage.setItem('devstack.v1', JSON.stringify(state));
+    // Seed storage before any page script runs (the realistic flow: theme
+    // was persisted by a previous session). Editing storage behind the
+    // loaded app's back is not a real flow — its pagehide flush would win.
+    await page.addInitScript(() => {
+        window.localStorage.setItem(
+            'devstack.v1',
+            JSON.stringify({
+                version: 1,
+                progress: {},
+                code: {},
+                xp: 0,
+                firstPassAwarded: [],
+                badges: [],
+                streak: { lastActiveDate: null, current: 0, longest: 0 },
+                theme: 'dark',
+                consoleOpen: true,
+                lastLesson: {},
+            }),
+        );
     });
-    await page.reload();
+    await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
     expect(errors).toEqual([]);
 });
 

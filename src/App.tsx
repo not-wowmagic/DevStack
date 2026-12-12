@@ -24,6 +24,7 @@ function initialRoute(): Route {
 
 function App() {
     const [route, setRoute] = useState<Route>(initialRoute);
+    const routeRef = useRef(route);
     const [searchQuery, setSearchQuery] = useState('');
     const [lessons, setLessons] = useState<Lesson[]>([]);
     const [persisted, setPersisted] = useState<PersistedState>(() => loadPersisted());
@@ -43,6 +44,11 @@ function App() {
     const selectedLanguage = route.langId;
     const activeLessonId = route.lessonId;
 
+    // Keep the ref in lockstep for navigate/correction guards (sol-loop S7).
+    useEffect(() => {
+        routeRef.current = route;
+    }, [route]);
+
     // Sync state from the URL (back/forward, deep links). Malformed or
     // unknown hashes replaceState to the default route — no history spam,
     // no loop (replaceState does not fire hashchange).
@@ -51,6 +57,7 @@ function App() {
             const parsed = parseHash(window.location.hash);
             if (!parsed) {
                 window.history.replaceState(null, '', serializeRoute(DEFAULT_ROUTE));
+                routeRef.current = DEFAULT_ROUTE;
                 setRoute(DEFAULT_ROUTE);
                 return;
             }
@@ -61,18 +68,34 @@ function App() {
         return () => window.removeEventListener('hashchange', onHashChange);
     }, []);
 
+    // Flush the debounced save on pagehide so the last ~400ms of edits
+    // (draft/completion/console) are not lost on tab close (sol-loop S1).
+    useEffect(() => {
+        const flush = () => {
+            window.clearTimeout(saveTimer.current);
+            savePersisted(persistedRef.current);
+        };
+        window.addEventListener('pagehide', flush);
+        return () => window.removeEventListener('pagehide', flush);
+    }, []);
+
     // Lazy per-language load (T20 preserved). Unknown lesson ids in a valid
     // track replaceState to the track's first lesson.
     useEffect(() => {
         let live = true;
+        const requested = route;
         loadLessons(route.langId)
             .then(loaded => {
                 if (!live) return;
                 setLessons(loaded);
-                if (loaded.length > 0 && !loaded.some(l => l.id === route.lessonId)) {
-                    const first = { langId: route.langId, lessonId: loaded[0].id };
+                // Guard (sol-loop S7): a newer route may have committed while
+                // this load was in flight; never overwrite its URL.
+                if (!isSameRoute(routeRef.current, requested)) return;
+                if (loaded.length > 0 && !loaded.some(l => l.id === requested.lessonId)) {
+                    const first = { langId: requested.langId, lessonId: loaded[0].id };
                     window.history.replaceState(null, '', serializeRoute(first));
-                    setRoute(prev => (prev.langId === first.langId ? first : prev));
+                    routeRef.current = first;
+                    setRoute(first);
                 }
             })
             .catch(() => {
@@ -122,11 +145,10 @@ function App() {
     const selectedLangMeta = languages.find(l => l.id === selectedLanguage);
 
     const navigate = useCallback((next: Route) => {
-        setRoute(prev => {
-            if (isSameRoute(prev, next)) return prev;
-            window.location.hash = serializeRoute(next);
-            return next;
-        });
+        if (isSameRoute(routeRef.current, next)) return;
+        routeRef.current = next;
+        window.location.hash = serializeRoute(next);
+        setRoute(next);
     }, []);
 
     const handleLanguageChange = (langId: LanguageId) => {

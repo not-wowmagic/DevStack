@@ -7,7 +7,11 @@
         var raw = window.localStorage.getItem('devstack.v1');
         if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && (parsed.theme === 'light' || parsed.theme === 'dark')) {
+            if (
+                parsed &&
+                parsed.version === 1 &&
+                (parsed.theme === 'light' || parsed.theme === 'dark')
+            ) {
                 theme = parsed.theme;
             }
         }

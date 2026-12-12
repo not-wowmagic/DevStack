@@ -97,6 +97,16 @@ function sanitizeStringRecord(value: unknown): Record<string, string> {
     return out;
 }
 
+/** Code drafts may legitimately be '' (editor cleared) — keep those. */
+function sanitizeCodeRecord(value: unknown): Record<string, string> {
+    if (!isRecord(value)) return {};
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(value)) {
+        if (typeof v === 'string') out[k] = v;
+    }
+    return out;
+}
+
 /** Pure parse of a raw stored string. Never throws. */
 export function parsePersisted(raw: string | null): PersistedState {
     if (raw === null) return defaultPersistedState();
@@ -115,7 +125,7 @@ export function parsePersisted(raw: string | null): PersistedState {
     return {
         version: 1,
         progress: sanitizeProgress(parsed.progress),
-        code: sanitizeStringRecord(parsed.code),
+        code: sanitizeCodeRecord(parsed.code),
         xp: finiteNumber(parsed.xp),
         firstPassAwarded: stringArray(parsed.firstPassAwarded),
         badges: stringArray(parsed.badges),

@@ -59,6 +59,14 @@ describe('parsePersisted', () => {
         expect(state.lastLesson).toEqual({});
     });
 
+    it('keeps a deliberately cleared editor draft (empty string)', () => {
+        const raw = JSON.stringify({
+            ...defaultPersistedState(),
+            code: { 'python/intro': '' },
+        });
+        expect(parsePersisted(raw).code).toEqual({ 'python/intro': '' });
+    });
+
     it('preserves well-formed v1 state incl. lastLesson', () => {
         const good = {
             ...defaultPersistedState(),

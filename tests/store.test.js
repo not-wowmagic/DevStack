@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-    completedCount,
     deriveCompletedIds,
     emptyProgressEntry,
     markManuallyCompleted,
     markPassed,
-    progressPercentFor,
 } from '../src/lib/store';
+import { progressPercent } from '../src/lib/lessonUtils';
 
 // PR3/T25+T31: flipped §2 golden bugs as fixed-behaviour assertions.
 // §2#3 denominator: always the FULL track count, never a filtered length.
@@ -17,17 +16,17 @@ describe('store progress math (flipped §2 bugs)', () => {
     it('§2#3: percent uses the full track total, not a filtered length', () => {
         const entry = markManuallyCompleted(emptyProgressEntry(), 'intro');
         // 1 of 7 python lessons, even if a search filter shows only 2 rows.
-        expect(completedCount(entry)).toBe(1);
+        expect(deriveCompletedIds(entry).size).toBe(1);
         // The contract: callers pass the FULL track total (7), so a search
         // filter narrowing the visible list to 2 must not inflate the %.
-        expect(progressPercentFor(entry, 7)).toBeCloseTo(100 / 7);
-        expect(progressPercentFor(entry, 7)).not.toBeCloseTo(50);
+        expect(progressPercent(deriveCompletedIds(entry).size, 7)).toBeCloseTo(100 / 7);
+        expect(progressPercent(deriveCompletedIds(entry).size, 7)).not.toBeCloseTo(50);
     });
 
     it('§2#4: the final lesson of a track is completable', () => {
         const entry = markManuallyCompleted(emptyProgressEntry(), 'classes');
         expect(deriveCompletedIds(entry).has('classes')).toBe(true);
-        expect(progressPercentFor(entry, 7)).toBeCloseTo(100 / 7);
+        expect(progressPercent(deriveCompletedIds(entry).size, 7)).toBeCloseTo(100 / 7);
     });
 
     it('language-switch preservation: marking python never touches java entry', () => {
@@ -54,10 +53,10 @@ describe('store progress math (flipped §2 bugs)', () => {
         const again = markManuallyCompleted(after, 'intro');
         expect(before.manuallyCompleted).toEqual([]);
         expect(again.manuallyCompleted).toEqual(['intro']);
-        expect(completedCount(again)).toBe(1);
+        expect(deriveCompletedIds(again).size).toBe(1);
     });
 
     it('percent is 0 for an empty track', () => {
-        expect(progressPercentFor(emptyProgressEntry(), 0)).toBe(0);
+        expect(progressPercent(deriveCompletedIds(emptyProgressEntry()).size, 0)).toBe(0);
     });
 });
