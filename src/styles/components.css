@@ -537,7 +537,7 @@
    (measured 2.29:1 and 2.83:1 before this rule). */
 .editor-window .btn-ghost {
     color: var(--color-editor-text);
-    border-color: var(--color-editor-hover);
+    border-color: var(--color-editor-border);
 }
 
 .editor-window .btn-ghost:hover:not(:disabled) {
@@ -549,6 +549,13 @@
 .editor-window :focus-visible,
 .console-panel :focus-visible {
     outline-color: var(--color-chrome-focus);
+}
+
+/* CodeMirror draws its own focus outline (.cm-focused), so recolour that
+   instead of a ring it never renders (sol-loop S18). */
+.editor-window .cm-editor.cm-focused {
+    outline: 2px solid var(--color-chrome-focus);
+    outline-offset: -2px;
 }
 
 .btn-run {
@@ -711,7 +718,7 @@
 }
 
 .console-dot.error {
-    background: var(--color-error-soft);
+    background: var(--color-console-error);
 }
 
 .console-title {

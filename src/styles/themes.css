@@ -28,7 +28,6 @@
     --color-success: #047857;
     --color-success-soft: #059669;
     --color-success-bg: #ecfdf5;
-    --color-error: #b91c1c;
     --color-focus: #2563eb;
 
     /* Code surfaces (lesson examples, syntax chips) */
@@ -52,6 +51,7 @@
     --color-editor-bg: #0f172a;
     --color-editor-header: #1e293b;
     --color-editor-hover: #334155;
+    --color-editor-border: #64748b;
     --color-editor-text: #e2e8f0;
     --color-editor-tab: #93c5fd;
     --color-editor-icon: #cbd5e1;
@@ -105,7 +105,6 @@
     --color-success: #6ee7b7;
     --color-success-soft: #34d399;
     --color-success-bg: #10362c;
-    --color-error: #fca5a5;
     --color-focus: #93c5fd;
 
     --color-code-bg: #0d1526;
@@ -126,6 +125,7 @@
     --color-editor-bg: #080e1a;
     --color-editor-header: #111a2b;
     --color-editor-hover: #23324d;
+    --color-editor-border: #64748b;
     --color-editor-text: #dbe6f6;
     --color-editor-tab: #a8c9fd;
     --color-editor-icon: #c3d1e6;

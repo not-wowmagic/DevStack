@@ -264,11 +264,14 @@
     }
 
     /* The stacked mobile layout gives the lesson panel all the row space, so
-       the sandbox needs its own floor or the editor inherits 0 height. */
+       the sandbox must size to its own content (editor floor + console panel)
+       instead of inheriting 0 height or being capped at a vh guess. */
     .sandbox-pane {
+        /* editor floor 320 + console panel 200: the pane owns both boxes and
+           the page scrolls, so neither child is squeezed or clipped. */
         height: auto;
-        min-height: 60vh;
-        flex: 1 0 auto;
+        min-height: 520px;
+        flex: 0 0 auto;
     }
 
     /* Scoped past components.css's `.editor-window { min-height: 0 }`, which
@@ -277,8 +280,11 @@
         min-height: 320px;
     }
 
+    /* The editor floor must not be paid for by shrinking the console: keep the
+       panel at its declared height and let the sandbox grow (sol-loop S15). */
     .console-panel {
         height: 200px;
+        flex: 0 0 auto;
         position: sticky;
         bottom: 0;
         z-index: 50;
