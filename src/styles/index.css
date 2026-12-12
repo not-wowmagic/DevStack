@@ -643,6 +643,58 @@ body {
     flex: 1;
 }
 
+.run-note {
+    font-size: 0.72rem;
+    color: #858585;
+    max-width: 240px;
+    line-height: 1.3;
+}
+
+.mode-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #d6d6d6;
+    border: 1px solid #3c3c3c;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    white-space: nowrap;
+}
+
+.stdin-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0.6rem 1rem 0;
+    background: #0f172a;
+}
+
+.stdin-box label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.stdin-input {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    color: #e2e8f0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 6px 8px;
+    resize: vertical;
+}
+
+.css-preview {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: none;
+    background: white;
+}
+
 .console-panel {
     height: 240px;
     background: #0f172a;

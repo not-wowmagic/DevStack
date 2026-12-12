@@ -248,6 +248,8 @@ function App() {
                             '// Start coding here\n'
                         }
                         language={selectedLangMeta?.monacoLang ?? 'javascript'}
+                        mode={selectedLangMeta?.mode ?? 'run'}
+                        previewHtml={activeLesson?.previewHtml}
                         lessonId={`${selectedLanguage}-${activeLessonId}`}
                         consoleOpen={persisted.consoleOpen}
                         onConsoleOpenChange={open =>

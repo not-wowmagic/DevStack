@@ -1,6 +1,10 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import type { ComponentProps } from 'react';
 import Editor from '@monaco-editor/react';
+import type { RunMode } from '@/data/schema';
+import { run } from '@/lib/runner/run';
+import { runPython, splitInputLines } from '@/lib/runner/python';
+import { CssPreview } from './CssPreview';
 
 type EditorOptions = NonNullable<ComponentProps<typeof Editor>['options']>;
 
@@ -26,10 +30,24 @@ export interface CodeSandboxProps {
     language: string;
     /** Used as key to reset editor on lesson change. */
     lessonId: string;
+    /** Honest-execution mode for this track (PR4). */
+    mode: RunMode;
+    /** Preview-mode tracks only: HTML the user's CSS styles. */
+    previewHtml?: string;
     consoleOpen: boolean;
     onConsoleOpenChange: (open: boolean) => void;
     onCodeChange: (code: string) => void;
 }
+
+// Mode strings live here (single constants area for sandbox copy, T47).
+const COPY = {
+    tsNote: 'Runs as JavaScript after types are removed — no type-checking here.',
+    previewBadge: 'Live preview',
+    readonlyBadge: "Reading lesson — Java doesn't run in the browser",
+    loadingPython: 'Loading Python runtime…',
+    timedOut: 'Stopped: took too long (possible infinite loop)',
+    copied: 'Code copied to clipboard',
+};
 
 interface OutputLine {
     type: 'log' | 'warn' | 'error' | 'info' | 'system';
@@ -37,14 +55,17 @@ interface OutputLine {
 }
 
 /**
- * CodeSandbox – The right-side pane with Monaco editor, Run button, and console.
- * Temporary internals kept as-is for PR2/T17; PR5 replaces the runner.
+ * CodeSandbox – Right-side pane: Monaco editor plus honest execution.
+ * run modes execute in web workers (PR4); preview mode renders the CSS
+ * preview; readonly mode is view-only with copy.
  */
 function CodeSandbox({
     starterCode,
     initialCode,
     language,
     lessonId,
+    mode,
+    previewHtml,
     consoleOpen,
     onConsoleOpenChange,
     onCodeChange,
@@ -53,7 +74,15 @@ function CodeSandbox({
     const [output, setOutput] = useState<OutputLine[]>([]);
     const [isRunning, setIsRunning] = useState(false);
     const [hasError, setHasError] = useState(false);
+    const [inputText, setInputText] = useState('');
+    const [previewCss, setPreviewCss] = useState(initialCode);
     const outputRef = useRef<HTMLDivElement>(null);
+
+    // Debounced (~300ms) live CSS preview updates (T45).
+    useEffect(() => {
+        const timer = setTimeout(() => setPreviewCss(code), 300);
+        return () => clearTimeout(timer);
+    }, [code]);
 
     // Reset code when lesson changes (to its restored draft). Waiver:
     // pre-existing reset effect; App keys this component by lessonId so it
@@ -66,54 +95,46 @@ function CodeSandbox({
     }, [lessonId, initialCode]);
     /* eslint-enable react-hooks/set-state-in-effect */
 
-    const runCode = useCallback(() => {
+    const runCode = useCallback(async () => {
+        if (mode !== 'run') return;
         setIsRunning(true);
         setHasError(false);
         onConsoleOpenChange(true); // Open console when running code
-
-        const logs: OutputLine[] = [];
         const timestamp = new Date().toLocaleTimeString();
-
-        // Capture console.log in the sandbox
-        const mockConsole = {
-            log: (...args: unknown[]) =>
-                logs.push({
-                    type: 'log',
-                    text: args
-                        .map(a => (typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)))
-                        .join(' '),
-                }),
-            warn: (...args: unknown[]) =>
-                logs.push({ type: 'warn', text: args.map(String).join(' ') }),
-            error: (...args: unknown[]) =>
-                logs.push({ type: 'error', text: args.map(String).join(' ') }),
-        };
+        const systemLine: OutputLine = { type: 'system', text: `▶ Ran at ${timestamp}` };
 
         try {
-            let executableCode = code;
-
-            // Simple Hack: Convert Python comments (#) to JS comments (//) for execution in this simple sandbox
-            if (language === 'python') {
-                executableCode = executableCode
-                    .split('\n')
-                    .map(line => {
-                        return line.replace(/^(\s*)#/, '$1//').replace(/(\s+)#/, '$1//');
-                    })
-                    .join('\n');
+            const result =
+                language === 'python'
+                    ? await runPython(code, {
+                          stdinLines: splitInputLines(inputText),
+                          onLoading: () =>
+                              setOutput([{ type: 'system', text: COPY.loadingPython }]),
+                      })
+                    : await run(code, {
+                          language: language === 'typescript' ? 'typescript' : 'javascript',
+                          stdinLines: splitInputLines(inputText),
+                      });
+            const logs: OutputLine[] = result.lines.map(line => ({
+                type: line.kind,
+                text: line.text,
+            }));
+            if (result.timedOut) {
+                logs.push({ type: 'error', text: COPY.timedOut });
+            } else if (result.error) {
+                logs.push({
+                    type: 'error',
+                    text: `${result.error.name}: ${result.error.message}`,
+                });
             }
-
-            // eslint-disable-next-line no-new-func -- existing sandbox runner fake-runs every language as JS; replaced in PR4 (docs/AUDIT.md #2)
-            const fn = new Function('console', 'print', executableCode);
-            fn(mockConsole, mockConsole.log);
-
             if (logs.length === 0) {
                 logs.push({ type: 'info', text: '(Code executed — no output)' });
             }
-            setOutput([{ type: 'system', text: `▶ Ran at ${timestamp}` }, ...logs]);
-            setHasError(false);
+            setOutput([systemLine, ...logs]);
+            setHasError(Boolean(result.error) || Boolean(result.timedOut));
         } catch (err) {
             setOutput([
-                { type: 'system', text: `▶ Ran at ${timestamp}` },
+                systemLine,
                 {
                     type: 'error',
                     text: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
@@ -128,7 +149,21 @@ function CodeSandbox({
                 outputRef.current.scrollTop = outputRef.current.scrollHeight;
             }
         }, 50);
-    }, [code, language, onConsoleOpenChange]);
+    }, [code, language, mode, inputText, onConsoleOpenChange]);
+
+    const copyCode = useCallback(async () => {
+        try {
+            await navigator.clipboard.writeText(code);
+            setOutput([{ type: 'system', text: COPY.copied }]);
+            onConsoleOpenChange(true);
+        } catch {
+            setOutput([
+                { type: 'error', text: 'Error: clipboard unavailable in this browser context' },
+            ]);
+            setHasError(true);
+            onConsoleOpenChange(true);
+        }
+    }, [code, onConsoleOpenChange]);
 
     const clearOutput = () => {
         setOutput([]);
@@ -174,37 +209,60 @@ function CodeSandbox({
                         </button>
                     </div>
                     <div className="editor-header-actions">
-                        <button
-                            className="editor-icon-btn"
-                            onClick={resetCode}
-                            title="Reset to starter code"
-                            id="reset-code-btn"
-                            aria-label="Reset code"
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                width="15"
-                                height="15"
+                        {mode !== 'readonly' && (
+                            <button
+                                className="editor-icon-btn"
+                                onClick={resetCode}
+                                title="Reset to starter code"
+                                id="reset-code-btn"
+                                aria-label="Reset code"
                             >
-                                <polyline points="1 4 1 10 7 10" />
-                                <path d="M3.51 15a9 9 0 1 0 .49-4.5" />
-                            </svg>
-                        </button>
-                        <button
-                            className={`btn btn-run ${isRunning ? 'running' : ''}`}
-                            onClick={runCode}
-                            disabled={isRunning}
-                            id="run-code-btn"
-                            aria-label="Run code"
-                        >
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15">
-                                <path d="M8 5v14l11-7z" />
-                            </svg>
-                            {isRunning ? 'Running...' : 'Run Code'}
-                        </button>
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    width="15"
+                                    height="15"
+                                >
+                                    <polyline points="1 4 1 10 7 10" />
+                                    <path d="M3.51 15a9 9 0 1 0 .49-4.5" />
+                                </svg>
+                            </button>
+                        )}
+                        {mode === 'preview' && (
+                            <span className="mode-badge">{COPY.previewBadge}</span>
+                        )}
+                        {mode === 'readonly' && (
+                            <>
+                                <span className="mode-badge">{COPY.readonlyBadge}</span>
+                                <button
+                                    className="btn btn-ghost"
+                                    onClick={copyCode}
+                                    id="copy-code-btn"
+                                    aria-label="Copy code"
+                                >
+                                    Copy code
+                                </button>
+                            </>
+                        )}
+                        {mode === 'run' && language === 'typescript' && (
+                            <span className="run-note">{COPY.tsNote}</span>
+                        )}
+                        {mode === 'run' && (
+                            <button
+                                className={`btn btn-run ${isRunning ? 'running' : ''}`}
+                                onClick={runCode}
+                                disabled={isRunning}
+                                id="run-code-btn"
+                                aria-label="Run code"
+                            >
+                                <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                                {isRunning ? 'Running...' : 'Run Code'}
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -221,7 +279,7 @@ function CodeSandbox({
                             setCode(next);
                             onCodeChange(next);
                         }}
-                        options={MONACO_OPTIONS}
+                        options={{ ...MONACO_OPTIONS, readOnly: mode === 'readonly' }}
                         loading={<div className="editor-loading">Loading editor…</div>}
                     />
                 </div>
@@ -240,10 +298,12 @@ function CodeSandbox({
                         <span
                             className={`console-dot ${hasError ? 'error' : output.length ? 'active' : ''}`}
                         />
-                        <span className="console-title">Console Output</span>
+                        <span className="console-title">
+                            {mode === 'preview' ? 'Preview' : 'Console Output'}
+                        </span>
                     </div>
                     <div className="console-header-right">
-                        {consoleOpen && (
+                        {consoleOpen && mode === 'run' && (
                             <button
                                 className="console-clear-btn"
                                 onClick={e => {
@@ -270,35 +330,58 @@ function CodeSandbox({
                         </span>
                     </div>
                 </div>
-                {consoleOpen && (
-                    <div
-                        className="console-output"
-                        ref={outputRef}
-                        aria-live="polite"
-                        aria-label="Console output"
-                    >
-                        {output.length === 0 ? (
-                            <span className="console-placeholder">
-                                ▶ Press &quot;Run Code&quot; to execute…
-                            </span>
-                        ) : (
-                            output.map((line, i) => (
-                                <div key={i} className={`console-line console-${line.type}`}>
-                                    {line.type === 'error' && (
-                                        <span className="console-line-icon">✕</span>
-                                    )}
-                                    {line.type === 'warn' && (
-                                        <span className="console-line-icon">⚠</span>
-                                    )}
-                                    {line.type === 'log' && (
-                                        <span className="console-line-icon">›</span>
-                                    )}
-                                    <span className="console-line-text">{line.text}</span>
+                {consoleOpen &&
+                    (mode === 'preview' ? (
+                        <CssPreview previewHtml={previewHtml ?? ''} css={previewCss} />
+                    ) : (
+                        <>
+                            {mode === 'run' && language === 'python' && (
+                                <div className="stdin-box">
+                                    <label htmlFor="stdin-input">Input lines</label>
+                                    <textarea
+                                        id="stdin-input"
+                                        className="stdin-input"
+                                        rows={2}
+                                        value={inputText}
+                                        onChange={e => setInputText(e.target.value)}
+                                        placeholder="One line per input() call"
+                                    />
                                 </div>
-                            ))
-                        )}
-                    </div>
-                )}
+                            )}
+                            <div
+                                className="console-output"
+                                ref={outputRef}
+                                aria-live="polite"
+                                aria-label="Console output"
+                            >
+                                {output.length === 0 ? (
+                                    <span className="console-placeholder">
+                                        {mode === 'readonly'
+                                            ? 'Java lessons are read-only — copy the code to try it in your own JDK.'
+                                            : '▶ Press "Run Code" to execute…'}
+                                    </span>
+                                ) : (
+                                    output.map((line, i) => (
+                                        <div
+                                            key={i}
+                                            className={`console-line console-${line.type}`}
+                                        >
+                                            {line.type === 'error' && (
+                                                <span className="console-line-icon">✕</span>
+                                            )}
+                                            {line.type === 'warn' && (
+                                                <span className="console-line-icon">⚠</span>
+                                            )}
+                                            {line.type === 'log' && (
+                                                <span className="console-line-icon">›</span>
+                                            )}
+                                            <span className="console-line-text">{line.text}</span>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </>
+                    ))}
             </div>
         </div>
     );
