@@ -46,6 +46,7 @@ jobs:
             - name: Bundle report + budget gate (HARD, PR5)
               run: node scripts/check-bundle.mjs --budget | tee bundle-report.txt
             - run: node scripts/check-grep-gates.mjs
+            - run: node scripts/check-color-tokens.mjs
             - name: Upload bundle report
               if: always()
               uses: actions/upload-artifact@v4

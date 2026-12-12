@@ -17,6 +17,7 @@ const steps = [
         cmd: [npm, 'run', 'check-bundle', '--', '--budget'],
     },
     { name: 'grep gates', cmd: [npm, 'run', 'check-grep-gates'] },
+    { name: 'colour tokens (no raw hex outside tokens)', cmd: [npm, 'run', 'check-color-tokens'] },
     ...(fast ? [] : [{ name: 'playwright smoke (desktop+mobile)', cmd: [npm, 'run', 'test:e2e'] }]),
 ];
 
