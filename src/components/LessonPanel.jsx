@@ -1,4 +1,3 @@
-import React from 'react';
 import SyntaxTable from './SyntaxTable.jsx';
 
 /**
@@ -17,11 +16,17 @@ function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }) {
     return (
         <section className="lesson-panel" aria-label="Lesson content">
             <div className="lesson-panel-inner">
-
                 {/* Breadcrumb */}
                 <nav className="lesson-breadcrumb" aria-label="Breadcrumb">
                     <span>Course</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="12" height="12">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        width="12"
+                        height="12"
+                    >
                         <polyline points="9 18 15 12 9 6" />
                     </svg>
                     <span>{lesson.title}</span>

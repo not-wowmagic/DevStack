@@ -30,18 +30,16 @@ function CodeSandbox({ starterCode, language, lessonId }) {
     const [isConsoleOpen, setIsConsoleOpen] = useState(true);
     const outputRef = useRef(null);
 
-    // Reset code when lesson changes
+    // Reset code when lesson changes. Waiver: pre-existing reset effect; App
+    // keys this component by lessonId so it remounts on change; structural
+    // refactor deferred to PR2 (PR1 is no-behaviour-change).
+    /* eslint-disable react-hooks/set-state-in-effect */
     React.useEffect(() => {
         setCode(starterCode);
         setOutput([]);
         setHasError(false);
     }, [lessonId, starterCode]);
-
-    const scrollOutputToBottom = () => {
-        if (outputRef.current) {
-            outputRef.current.scrollTop = outputRef.current.scrollHeight;
-        }
-    };
+    /* eslint-enable react-hooks/set-state-in-effect */
 
     const runCode = useCallback(() => {
         setIsRunning(true);
@@ -57,13 +55,11 @@ function CodeSandbox({ starterCode, language, lessonId }) {
                 logs.push({
                     type: 'log',
                     text: args
-                        .map((a) => (typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)))
+                        .map(a => (typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)))
                         .join(' '),
                 }),
-            warn: (...args) =>
-                logs.push({ type: 'warn', text: args.map(String).join(' ') }),
-            error: (...args) =>
-                logs.push({ type: 'error', text: args.map(String).join(' ') }),
+            warn: (...args) => logs.push({ type: 'warn', text: args.map(String).join(' ') }),
+            error: (...args) => logs.push({ type: 'error', text: args.map(String).join(' ') }),
         };
 
         try {
@@ -71,12 +67,15 @@ function CodeSandbox({ starterCode, language, lessonId }) {
 
             // Simple Hack: Convert Python comments (#) to JS comments (//) for execution in this simple sandbox
             if (language === 'python') {
-                executableCode = executableCode.split('\n').map(line => {
-                    return line.replace(/^(\s*)#/, '$1//').replace(/(\s+)#/, '$1//');
-                }).join('\n');
+                executableCode = executableCode
+                    .split('\n')
+                    .map(line => {
+                        return line.replace(/^(\s*)#/, '$1//').replace(/(\s+)#/, '$1//');
+                    })
+                    .join('\n');
             }
 
-            // eslint-disable-next-line no-new-func
+            // eslint-disable-next-line no-new-func -- existing sandbox runner fake-runs every language as JS; replaced in PR4 (docs/AUDIT.md #2)
             const fn = new Function('console', 'print', executableCode);
             fn(mockConsole, mockConsole.log);
 
@@ -94,7 +93,11 @@ function CodeSandbox({ starterCode, language, lessonId }) {
         }
 
         setIsRunning(false);
-        setTimeout(scrollOutputToBottom, 50);
+        setTimeout(() => {
+            if (outputRef.current) {
+                outputRef.current.scrollTop = outputRef.current.scrollHeight;
+            }
+        }, 50);
     }, [code, language]);
 
     const clearOutput = () => {
@@ -116,11 +119,27 @@ function CodeSandbox({ starterCode, language, lessonId }) {
                 <div className="editor-header">
                     <div className="editor-tabs">
                         <button className="editor-tab active" id="editor-tab-main">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="13" height="13">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                width="13"
+                                height="13"
+                            >
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                 <polyline points="14 2 14 8 20 8" />
                             </svg>
-                            main.{language === 'javascript' ? 'js' : language === 'typescript' ? 'ts' : language === 'python' ? 'py' : language === 'java' ? 'java' : 'css'}
+                            main.
+                            {language === 'javascript'
+                                ? 'js'
+                                : language === 'typescript'
+                                  ? 'ts'
+                                  : language === 'python'
+                                    ? 'py'
+                                    : language === 'java'
+                                      ? 'java'
+                                      : 'css'}
                         </button>
                     </div>
                     <div className="editor-header-actions">
@@ -131,7 +150,14 @@ function CodeSandbox({ starterCode, language, lessonId }) {
                             id="reset-code-btn"
                             aria-label="Reset code"
                         >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                width="15"
+                                height="15"
+                            >
                                 <polyline points="1 4 1 10 7 10" />
                                 <path d="M3.51 15a9 9 0 1 0 .49-4.5" />
                             </svg>
@@ -159,7 +185,7 @@ function CodeSandbox({ starterCode, language, lessonId }) {
                         language={language}
                         theme="vs-dark"
                         value={code}
-                        onChange={(val) => setCode(val ?? '')}
+                        onChange={val => setCode(val ?? '')}
                         options={MONACO_OPTIONS}
                         loading={<div className="editor-loading">Loading editor…</div>}
                     />
@@ -167,17 +193,25 @@ function CodeSandbox({ starterCode, language, lessonId }) {
             </div>
 
             {/* Console Output */}
-            <div className={`console-panel ${hasError ? 'has-error' : ''} ${!isConsoleOpen ? 'collapsed' : ''}`}>
-                <div className="console-header" onClick={() => setIsConsoleOpen(!isConsoleOpen)} style={{ cursor: 'pointer' }}>
+            <div
+                className={`console-panel ${hasError ? 'has-error' : ''} ${!isConsoleOpen ? 'collapsed' : ''}`}
+            >
+                <div
+                    className="console-header"
+                    onClick={() => setIsConsoleOpen(!isConsoleOpen)}
+                    style={{ cursor: 'pointer' }}
+                >
                     <div className="console-header-left">
-                        <span className={`console-dot ${hasError ? 'error' : output.length ? 'active' : ''}`} />
+                        <span
+                            className={`console-dot ${hasError ? 'error' : output.length ? 'active' : ''}`}
+                        />
                         <span className="console-title">Console Output</span>
                     </div>
                     <div className="console-header-right">
                         {isConsoleOpen && (
                             <button
                                 className="console-clear-btn"
-                                onClick={(e) => {
+                                onClick={e => {
                                     e.stopPropagation();
                                     clearOutput();
                                 }}
@@ -188,22 +222,42 @@ function CodeSandbox({ starterCode, language, lessonId }) {
                             </button>
                         )}
                         <span className={`console-toggle-icon ${isConsoleOpen ? 'open' : ''}`}>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                width="14"
+                                height="14"
+                            >
                                 <polyline points="18 15 12 9 6 15" />
                             </svg>
                         </span>
                     </div>
                 </div>
                 {isConsoleOpen && (
-                    <div className="console-output" ref={outputRef} aria-live="polite" aria-label="Console output">
+                    <div
+                        className="console-output"
+                        ref={outputRef}
+                        aria-live="polite"
+                        aria-label="Console output"
+                    >
                         {output.length === 0 ? (
-                            <span className="console-placeholder">▶ Press "Run Code" to execute…</span>
+                            <span className="console-placeholder">
+                                ▶ Press &quot;Run Code&quot; to execute…
+                            </span>
                         ) : (
                             output.map((line, i) => (
                                 <div key={i} className={`console-line console-${line.type}`}>
-                                    {line.type === 'error' && <span className="console-line-icon">✕</span>}
-                                    {line.type === 'warn' && <span className="console-line-icon">⚠</span>}
-                                    {line.type === 'log' && <span className="console-line-icon">›</span>}
+                                    {line.type === 'error' && (
+                                        <span className="console-line-icon">✕</span>
+                                    )}
+                                    {line.type === 'warn' && (
+                                        <span className="console-line-icon">⚠</span>
+                                    )}
+                                    {line.type === 'log' && (
+                                        <span className="console-line-icon">›</span>
+                                    )}
                                     <span className="console-line-text">{line.text}</span>
                                 </div>
                             ))
