@@ -1,0 +1,138 @@
+/*
+ * Themes (PR7/T67). Both themes set the same token names so components never
+ * branch on theme. <html data-theme="light|dark"> selects the block; light
+ * values are also on :root in tokens.css so the pre-paint document is themed.
+ *
+ * Dark values keep the blue identity, layer surfaces (bg < surface < subtle)
+ * and were checked against WCAG AA (see docs/STATUS.md contrast table).
+ */
+
+:root,
+[data-theme='light'] {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-subtle: #f8fafc;
+    --color-subtle-strong: #f1f5f9;
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
+    --color-control-border: #7b8798;
+    --color-text: #0f172a;
+    --color-muted: #556070;
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-primary-soft: #3b82f6;
+    --color-on-primary: #ffffff;
+    --color-success: #047857;
+    --color-success-soft: #059669;
+    --color-success-bg: #ecfdf5;
+    --color-warning: #b45309;
+    --color-error: #b91c1c;
+    --color-error-soft: #ef4444;
+    --color-focus: #2563eb;
+
+    --color-code-bg: #1e293b;
+    --color-code-text: #e2e8f0;
+    --color-code-border: #0f172a;
+
+    --color-console-bg: #0f172a;
+    --color-console-header: #1e293b;
+    --color-console-heading: #cbd5e1;
+    --color-console-text: #e2e8f0;
+    --color-console-muted: #94a3b8;
+    --color-console-border: #1e293b;
+    --color-console-accent: #7dd3fc;
+    --color-console-error: #fca5a5;
+    --color-console-warn: #fcd34d;
+    --color-console-info: #93c5fd;
+
+    --color-editor-bg: #0f172a;
+    --color-editor-header: #1e293b;
+    --color-editor-tab: #93c5fd;
+    --color-editor-icon: #cbd5e1;
+    --color-editor-icon-hover: #f8fafc;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+
+    /* CodeMirror syntax + chrome, consumed by editor/themes.ts */
+    --cm-bg: #ffffff;
+    --cm-text: #0f172a;
+    --cm-gutter-bg: #f8fafc;
+    --cm-gutter-text: #556070;
+    --cm-selection: #cfe0fd;
+    --cm-active-line: #f1f5f9;
+    --cm-keyword: #7c3aed;
+    --cm-comment: #556070;
+    --cm-string: #047857;
+    --cm-number: #b45309;
+    --cm-type: #a21caf;
+    --cm-property: #1d4ed8;
+    --cm-function: #1d4ed8;
+    --cm-variable: #0f172a;
+    --cm-operator: #0e7490;
+    --cm-punctuation: #334155;
+}
+
+[data-theme='dark'] {
+    --color-bg: #0b1220;
+    --color-surface: #111a2b;
+    --color-subtle: #18233a;
+    --color-subtle-strong: #1e2b45;
+    --color-border: #2a3752;
+    --color-border-strong: #3b4b6b;
+    --color-control-border: #64748b;
+    --color-text: #e8edf6;
+    --color-muted: #aab8ce;
+    --color-primary: #7cb0fb;
+    --color-primary-hover: #a8c9fd;
+    --color-primary-soft: #3b82f6;
+    --color-on-primary: #08101f;
+    --color-success: #6ee7b7;
+    --color-success-soft: #34d399;
+    --color-success-bg: #10362c;
+    --color-warning: #fbd38d;
+    --color-error: #fca5a5;
+    --color-error-soft: #f87171;
+    --color-focus: #93c5fd;
+
+    --color-code-bg: #0d1526;
+    --color-code-text: #dbe6f6;
+    --color-code-border: #223052;
+
+    --color-console-bg: #080e1a;
+    --color-console-header: #111a2b;
+    --color-console-heading: #c3d1e6;
+    --color-console-text: #dbe6f6;
+    --color-console-muted: #9fb0c9;
+    --color-console-border: #223052;
+    --color-console-accent: #7dd3fc;
+    --color-console-error: #fca5a5;
+    --color-console-warn: #fcd34d;
+    --color-console-info: #93c5fd;
+
+    --color-editor-bg: #080e1a;
+    --color-editor-header: #111a2b;
+    --color-editor-tab: #a8c9fd;
+    --color-editor-icon: #c3d1e6;
+    --color-editor-icon-hover: #ffffff;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+    --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.55);
+
+    --cm-bg: #0d1526;
+    --cm-text: #dbe6f6;
+    --cm-gutter-bg: #0b1220;
+    --cm-gutter-text: #9fb0c9;
+    --cm-selection: #1f3a63;
+    --cm-active-line: #16233c;
+    --cm-keyword: #d8b4fe;
+    --cm-comment: #9fb0c9;
+    --cm-string: #86efac;
+    --cm-number: #fcd34d;
+    --cm-type: #f0abfc;
+    --cm-property: #93c5fd;
+    --cm-function: #93c5fd;
+    --cm-variable: #e8edf6;
+    --cm-operator: #67e8f9;
+    --cm-punctuation: #c3d1e6;
+}
