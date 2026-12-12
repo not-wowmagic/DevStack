@@ -1,7 +1,10 @@
 import React, { useState, useRef, useCallback } from 'react';
+import type { ComponentProps } from 'react';
 import Editor from '@monaco-editor/react';
 
-const MONACO_OPTIONS = {
+type EditorOptions = NonNullable<ComponentProps<typeof Editor>['options']>;
+
+const MONACO_OPTIONS: EditorOptions = {
     minimap: { enabled: false },
     scrollBeyondLastLine: false,
     fontSize: 14,
@@ -15,20 +18,30 @@ const MONACO_OPTIONS = {
     tabSize: 2,
 };
 
+export interface CodeSandboxProps {
+    starterCode: string;
+    /** Monaco language id. */
+    language: string;
+    /** Used as key to reset editor on lesson change. */
+    lessonId: string;
+}
+
+interface OutputLine {
+    type: 'log' | 'warn' | 'error' | 'info' | 'system';
+    text: string;
+}
+
 /**
  * CodeSandbox – The right-side pane with Monaco editor, Run button, and console.
- * Props:
- *   starterCode: string
- *   language: string (monaco language id)
- *   lessonId: string (used as key to reset editor on lesson change)
+ * Temporary internals kept as-is for PR2/T17; PR5 replaces the runner.
  */
-function CodeSandbox({ starterCode, language, lessonId }) {
+function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
     const [code, setCode] = useState(starterCode);
-    const [output, setOutput] = useState([]);
+    const [output, setOutput] = useState<OutputLine[]>([]);
     const [isRunning, setIsRunning] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [isConsoleOpen, setIsConsoleOpen] = useState(true);
-    const outputRef = useRef(null);
+    const outputRef = useRef<HTMLDivElement>(null);
 
     // Reset code when lesson changes. Waiver: pre-existing reset effect; App
     // keys this component by lessonId so it remounts on change; structural
@@ -46,20 +59,22 @@ function CodeSandbox({ starterCode, language, lessonId }) {
         setHasError(false);
         setIsConsoleOpen(true); // Open console when running code
 
-        const logs = [];
+        const logs: OutputLine[] = [];
         const timestamp = new Date().toLocaleTimeString();
 
         // Capture console.log in the sandbox
         const mockConsole = {
-            log: (...args) =>
+            log: (...args: unknown[]) =>
                 logs.push({
                     type: 'log',
                     text: args
                         .map(a => (typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)))
                         .join(' '),
                 }),
-            warn: (...args) => logs.push({ type: 'warn', text: args.map(String).join(' ') }),
-            error: (...args) => logs.push({ type: 'error', text: args.map(String).join(' ') }),
+            warn: (...args: unknown[]) =>
+                logs.push({ type: 'warn', text: args.map(String).join(' ') }),
+            error: (...args: unknown[]) =>
+                logs.push({ type: 'error', text: args.map(String).join(' ') }),
         };
 
         try {
@@ -87,7 +102,10 @@ function CodeSandbox({ starterCode, language, lessonId }) {
         } catch (err) {
             setOutput([
                 { type: 'system', text: `▶ Ran at ${timestamp}` },
-                { type: 'error', text: `${err.name}: ${err.message}` },
+                {
+                    type: 'error',
+                    text: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+                },
             ]);
             setHasError(true);
         }

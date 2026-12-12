@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
-import TopNav from './components/TopNav.jsx';
-import Sidebar from './components/Sidebar.jsx';
-import LessonPanel from './components/LessonPanel.jsx';
-import CodeSandbox from './components/CodeSandbox.jsx';
+import TopNav from './components/TopNav';
+import Sidebar from './components/Sidebar';
+import LessonPanel from './components/LessonPanel';
+import CodeSandbox from './components/CodeSandbox';
 import { languages, curriculum } from '@/data/curriculum';
 import type { LanguageId } from '@/data/schema';
 import { filterLessons } from '@/lib/lessonUtils';

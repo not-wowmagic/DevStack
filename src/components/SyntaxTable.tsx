@@ -1,9 +1,11 @@
-/**
- * SyntaxTable – Reusable table for syntax reference data.
- * Props:
- *   rows: Array<{ syntax: string, description: string }>
- */
-function SyntaxTable({ rows }) {
+import type { SyntaxRow } from '@/data/schema';
+
+export interface SyntaxTableProps {
+    rows: SyntaxRow[];
+}
+
+/** SyntaxTable – Reusable table for syntax reference data. */
+function SyntaxTable({ rows }: SyntaxTableProps) {
     if (!rows || rows.length === 0) return null;
 
     return (

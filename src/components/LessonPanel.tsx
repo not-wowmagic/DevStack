@@ -1,15 +1,16 @@
-import SyntaxTable from './SyntaxTable.jsx';
+import type { Lesson } from '@/data/schema';
+import SyntaxTable from './SyntaxTable';
 
-/**
- * LessonPanel – Reusable lesson content display component.
- * Props:
- *   lesson: object (the full lesson content)
- *   onNext: () => void
- *   onPrev: () => void
- *   hasNext: boolean
- *   hasPrev: boolean
- */
-function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }) {
+export interface LessonPanelProps {
+    lesson: Lesson | null;
+    onNext: () => void;
+    onPrev: () => void;
+    hasNext: boolean;
+    hasPrev: boolean;
+}
+
+/** LessonPanel – Reusable lesson content display component. */
+function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }: LessonPanelProps) {
     if (!lesson) return null;
     const { content } = lesson;
 

@@ -1,15 +1,22 @@
-import { progressPercent } from '../lib/lessonUtils.js';
+import type { Lesson } from '@/data/schema';
+import { progressPercent } from '../lib/lessonUtils';
 
-/**
- * Sidebar – Vertical lesson navigation menu.
- * Props:
- *   lessons: Array<{ id, title, icon }>
- *   activeLesson: string (lesson id)
- *   onSelectLesson: (id: string) => void
- *   language: string
- *   completedLessons: Set<string>
- */
-function Sidebar({ lessons, activeLesson, onSelectLesson, language, completedLessons }) {
+export interface SidebarProps {
+    lessons: Lesson[];
+    activeLesson: string;
+    onSelectLesson: (id: string) => void;
+    language: string;
+    completedLessons: Set<string>;
+}
+
+/** Sidebar – Vertical lesson navigation menu. */
+function Sidebar({
+    lessons,
+    activeLesson,
+    onSelectLesson,
+    language,
+    completedLessons,
+}: SidebarProps) {
     return (
         <aside className="sidebar">
             <div className="sidebar-header">

@@ -1,11 +1,21 @@
-/**
- * TopNav – The persistent navigation bar.
- * Props:
- *   selectedLanguage: string
- *   onLanguageChange: (langId: string) => void
- *   languages: Array<{ id, label }>
- */
-function TopNav({ selectedLanguage, onLanguageChange, languages, searchQuery, onSearchChange }) {
+import type { LanguageId, LanguageMeta } from '@/data/schema';
+
+export interface TopNavProps {
+    selectedLanguage: LanguageId;
+    onLanguageChange: (langId: LanguageId) => void;
+    languages: LanguageMeta[];
+    searchQuery: string;
+    onSearchChange: (query: string) => void;
+}
+
+/** TopNav – The persistent navigation bar. */
+function TopNav({
+    selectedLanguage,
+    onLanguageChange,
+    languages,
+    searchQuery,
+    onSearchChange,
+}: TopNavProps) {
     return (
         <header className="top-nav">
             <div className="nav-left">
@@ -53,7 +63,7 @@ function TopNav({ selectedLanguage, onLanguageChange, languages, searchQuery, on
                         <select
                             id="lang-select"
                             value={selectedLanguage}
-                            onChange={e => onLanguageChange(e.target.value)}
+                            onChange={e => onLanguageChange(e.target.value as LanguageId)}
                             className="lang-select"
                             aria-label="Select programming language"
                         >
