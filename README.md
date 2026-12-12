@@ -70,6 +70,21 @@ Tips:
 
 Each lesson follows the same pattern: what it is, why it matters, a task to try, steps to follow, an example, starter code, and a short reference list.
 
+## Development
+
+Requires Node >= 20 (see `.nvmrc` / `engines` in `package.json`). We use npm (CI and Vercel parity — no pnpm/bun).
+
+```bash
+npm ci
+npm run dev        # local dev server
+npm run build      # production build
+npm test           # unit tests (Vitest)
+npm run lint       # ESLint
+npm run test:e2e   # Playwright smoke (desktop + mobile)
+```
+
+Before opening a pull request, run `npm run ci:local` and only open the PR once it is green (paste the real output in the PR body). `npm run ci:local:fast` skips Playwright and is what the pre-push hook runs. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
 ## Questions
 
 **Do I need to install anything?**
