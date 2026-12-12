@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { LanguageId, LanguageMeta } from '@/data/schema';
 
 export interface TopNavProps {
@@ -16,6 +17,13 @@ function TopNav({
     searchQuery,
     onSearchChange,
 }: TopNavProps) {
+    const searchRef = useRef<HTMLInputElement>(null);
+
+    const clearSearch = () => {
+        onSearchChange('');
+        searchRef.current?.focus();
+    };
+
     return (
         <header className="top-nav">
             <div className="nav-left">
@@ -23,11 +31,8 @@ function TopNav({
                     <span className="logo-icon">{'</>'}</span>
                     <span className="logo-text">DevStack</span>
                 </div>
-                <nav className="nav-links">
-                    <a href="#learn" className="nav-link active">
-                        Learn
-                    </a>
-                </nav>
+                {/* Dead #learn link removed in PR3/T32: it collided with hash
+                    routing (unknown hash -> default route) and pointed nowhere. */}
             </div>
 
             <div className="nav-center">
@@ -43,14 +48,29 @@ function TopNav({
                         <line x1="21" y1="21" x2="16.65" y2="16.65" />
                     </svg>
                     <input
+                        ref={searchRef}
                         type="text"
                         placeholder="Search lessons, concepts..."
                         id="global-search"
                         aria-label="Search"
                         value={searchQuery}
                         onChange={e => onSearchChange(e.target.value)}
+                        onKeyDown={e => {
+                            if (e.key === 'Escape') clearSearch();
+                        }}
                     />
-                    <kbd>⌘ K</kbd>
+                    {searchQuery ? (
+                        <button
+                            type="button"
+                            className="search-clear"
+                            aria-label="Clear search"
+                            onClick={clearSearch}
+                        >
+                            ×
+                        </button>
+                    ) : (
+                        <kbd>⌘ K</kbd>
+                    )}
                 </div>
             </div>
 
@@ -84,20 +104,6 @@ function TopNav({
                         </svg>
                     </div>
                 </div>
-                <button className="btn btn-ghost" id="notif-btn" aria-label="Notifications">
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        width="20"
-                        height="20"
-                    >
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                    </svg>
-                    <span className="badge">3</span>
-                </button>
             </div>
         </header>
     );

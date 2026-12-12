@@ -20,10 +20,15 @@ const MONACO_OPTIONS: EditorOptions = {
 
 export interface CodeSandboxProps {
     starterCode: string;
+    /** Draft to restore for this lesson, or the starter code when none. */
+    initialCode: string;
     /** Monaco language id. */
     language: string;
     /** Used as key to reset editor on lesson change. */
     lessonId: string;
+    consoleOpen: boolean;
+    onConsoleOpenChange: (open: boolean) => void;
+    onCodeChange: (code: string) => void;
 }
 
 interface OutputLine {
@@ -35,29 +40,36 @@ interface OutputLine {
  * CodeSandbox – The right-side pane with Monaco editor, Run button, and console.
  * Temporary internals kept as-is for PR2/T17; PR5 replaces the runner.
  */
-function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
-    const [code, setCode] = useState(starterCode);
+function CodeSandbox({
+    starterCode,
+    initialCode,
+    language,
+    lessonId,
+    consoleOpen,
+    onConsoleOpenChange,
+    onCodeChange,
+}: CodeSandboxProps) {
+    const [code, setCode] = useState(initialCode);
     const [output, setOutput] = useState<OutputLine[]>([]);
     const [isRunning, setIsRunning] = useState(false);
     const [hasError, setHasError] = useState(false);
-    const [isConsoleOpen, setIsConsoleOpen] = useState(true);
     const outputRef = useRef<HTMLDivElement>(null);
 
-    // Reset code when lesson changes. Waiver: pre-existing reset effect; App
-    // keys this component by lessonId so it remounts on change; structural
-    // refactor deferred to PR2 (PR1 is no-behaviour-change).
+    // Reset code when lesson changes (to its restored draft). Waiver:
+    // pre-existing reset effect; App keys this component by lessonId so it
+    // remounts on change; PR5 replaces the internals.
     /* eslint-disable react-hooks/set-state-in-effect */
     React.useEffect(() => {
-        setCode(starterCode);
+        setCode(initialCode);
         setOutput([]);
         setHasError(false);
-    }, [lessonId, starterCode]);
+    }, [lessonId, initialCode]);
     /* eslint-enable react-hooks/set-state-in-effect */
 
     const runCode = useCallback(() => {
         setIsRunning(true);
         setHasError(false);
-        setIsConsoleOpen(true); // Open console when running code
+        onConsoleOpenChange(true); // Open console when running code
 
         const logs: OutputLine[] = [];
         const timestamp = new Date().toLocaleTimeString();
@@ -116,7 +128,7 @@ function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
                 outputRef.current.scrollTop = outputRef.current.scrollHeight;
             }
         }, 50);
-    }, [code, language]);
+    }, [code, language, onConsoleOpenChange]);
 
     const clearOutput = () => {
         setOutput([]);
@@ -125,6 +137,7 @@ function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
 
     const resetCode = () => {
         setCode(starterCode);
+        onCodeChange(starterCode);
         setOutput([]);
         setHasError(false);
     };
@@ -203,7 +216,11 @@ function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
                         language={language}
                         theme="vs-dark"
                         value={code}
-                        onChange={val => setCode(val ?? '')}
+                        onChange={val => {
+                            const next = val ?? '';
+                            setCode(next);
+                            onCodeChange(next);
+                        }}
                         options={MONACO_OPTIONS}
                         loading={<div className="editor-loading">Loading editor…</div>}
                     />
@@ -212,11 +229,11 @@ function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
 
             {/* Console Output */}
             <div
-                className={`console-panel ${hasError ? 'has-error' : ''} ${!isConsoleOpen ? 'collapsed' : ''}`}
+                className={`console-panel ${hasError ? 'has-error' : ''} ${!consoleOpen ? 'collapsed' : ''}`}
             >
                 <div
                     className="console-header"
-                    onClick={() => setIsConsoleOpen(!isConsoleOpen)}
+                    onClick={() => onConsoleOpenChange(!consoleOpen)}
                     style={{ cursor: 'pointer' }}
                 >
                     <div className="console-header-left">
@@ -226,7 +243,7 @@ function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
                         <span className="console-title">Console Output</span>
                     </div>
                     <div className="console-header-right">
-                        {isConsoleOpen && (
+                        {consoleOpen && (
                             <button
                                 className="console-clear-btn"
                                 onClick={e => {
@@ -239,7 +256,7 @@ function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
                                 Clear
                             </button>
                         )}
-                        <span className={`console-toggle-icon ${isConsoleOpen ? 'open' : ''}`}>
+                        <span className={`console-toggle-icon ${consoleOpen ? 'open' : ''}`}>
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -253,7 +270,7 @@ function CodeSandbox({ starterCode, language, lessonId }: CodeSandboxProps) {
                         </span>
                     </div>
                 </div>
-                {isConsoleOpen && (
+                {consoleOpen && (
                     <div
                         className="console-output"
                         ref={outputRef}

@@ -3,20 +3,30 @@ import { progressPercent } from '../lib/lessonUtils';
 import { LessonIcon } from './icons';
 
 export interface SidebarProps {
+    /** Visible (possibly search-filtered) lessons. */
     lessons: Lesson[];
+    /** Full track lesson count — the only honest progress denominator. */
+    totalCount: number;
+    completedCount: number;
+    passedIds: Set<string>;
+    manualIds: Set<string>;
     activeLesson: string;
     onSelectLesson: (id: string) => void;
     language: string;
-    completedLessons: Set<string>;
+    searchQuery: string;
 }
 
 /** Sidebar – Vertical lesson navigation menu. */
 function Sidebar({
     lessons,
+    totalCount,
+    completedCount,
+    passedIds,
+    manualIds,
     activeLesson,
     onSelectLesson,
     language,
-    completedLessons,
+    searchQuery,
 }: SidebarProps) {
     return (
         <aside className="sidebar">
@@ -29,29 +39,35 @@ function Sidebar({
                     <div
                         className="sidebar-progress-fill"
                         style={{
-                            width: `${progressPercent(completedLessons.size, lessons.length)}%`,
+                            width: `${progressPercent(completedCount, totalCount)}%`,
                         }}
                     />
                 </div>
                 <p className="sidebar-progress-label">
-                    {completedLessons.size} / {lessons.length} complete
+                    {completedCount} / {totalCount} complete
                 </p>
+                {searchQuery.trim() && (
+                    <p className="sidebar-search-count">
+                        {lessons.length} matching lesson{lessons.length === 1 ? '' : 's'}
+                    </p>
+                )}
             </div>
 
             <nav className="sidebar-nav" aria-label="Lesson navigation">
                 {lessons.map(lesson => {
                     const isActive = lesson.id === activeLesson;
-                    const isDone = completedLessons.has(lesson.id) && !isActive;
+                    const isPassed = passedIds.has(lesson.id) && !isActive;
+                    const isManual = !isPassed && manualIds.has(lesson.id) && !isActive;
                     return (
                         <button
                             key={lesson.id}
                             id={`lesson-btn-${lesson.id}`}
-                            className={`sidebar-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}
+                            className={`sidebar-item ${isActive ? 'active' : ''} ${isPassed ? 'done' : ''} ${isManual ? 'manual' : ''}`}
                             onClick={() => onSelectLesson(lesson.id)}
                             aria-current={isActive ? 'page' : undefined}
                         >
                             <span className="sidebar-item-icon">
-                                {isDone ? (
+                                {isPassed ? (
                                     <svg
                                         viewBox="0 0 24 24"
                                         fill="none"
@@ -62,6 +78,18 @@ function Sidebar({
                                     >
                                         <polyline points="20 6 9 17 4 12" />
                                     </svg>
+                                ) : isManual ? (
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.5"
+                                        width="14"
+                                        height="14"
+                                        aria-label="Completed manually"
+                                    >
+                                        <circle cx="12" cy="12" r="8" />
+                                    </svg>
                                 ) : (
                                     <LessonIcon name={lesson.icon} />
                                 )}
@@ -71,6 +99,11 @@ function Sidebar({
                         </button>
                     );
                 })}
+                {lessons.length === 0 && searchQuery.trim() && (
+                    <p className="sidebar-empty" role="status">
+                        No lessons match “{searchQuery.trim()}”.
+                    </p>
+                )}
             </nav>
 
             <div className="sidebar-footer">
