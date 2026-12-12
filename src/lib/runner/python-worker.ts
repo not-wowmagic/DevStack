@@ -1,10 +1,15 @@
-import { loadPyodide } from 'pyodide';
+import type { PyodideAPI } from 'pyodide';
 
 // PR4/T42+T43: Python execution in its own module worker so a hung run can
 // be terminated/respawned from the main thread. Pyodide assets are
 // same-origin only: loadPyodide indexURL <origin>/pyodide/ (copied by
 // scripts/copy-pyodide.mjs at install). There is NO CDN path in this code;
 // a load failure posts an honest error instead of falling back.
+// The loader itself is imported at runtime from its same-origin URL (not
+// bundled), and this worker must be a MODULE worker (python.ts creates it
+// with {type:'module'}): Vite 8's ?worker default emitted a classic worker,
+// and Pyodide 314 throws "Classic web workers are not supported" there
+// (proven by bundle inspection + browser debug run in PR4).
 
 interface PythonRequest {
     id: number;
@@ -25,7 +30,7 @@ const ctx = self as unknown as {
     location: Location;
 };
 
-type Pyodide = Awaited<ReturnType<typeof loadPyodide>>;
+type Pyodide = PyodideAPI;
 
 let pyodide: Pyodide | null = null;
 let loadPromise: Promise<Pyodide> | null = null;
@@ -34,10 +39,15 @@ async function ensurePyodide(id: number): Promise<Pyodide> {
     if (pyodide) return pyodide;
     if (!loadPromise) {
         ctx.postMessage({ id, type: 'loading' });
-        loadPromise = loadPyodide({ indexURL: `${ctx.location.origin}/pyodide/` }).then(py => {
+        loadPromise = (async () => {
+            const base = `${ctx.location.origin}/pyodide/`;
+            const mod = (await import(/* @vite-ignore */ `${base}pyodide.mjs`)) as {
+                loadPyodide: (options: { indexURL: string }) => Promise<Pyodide>;
+            };
+            const py = await mod.loadPyodide({ indexURL: base });
             pyodide = py;
             return py;
-        });
+        })();
     }
     try {
         return await loadPromise;

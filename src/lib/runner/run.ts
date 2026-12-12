@@ -1,4 +1,3 @@
-import JsWorker from './worker?worker';
 import type { WorkerResponse } from './worker';
 
 // PR4/T36+T37: main-thread runner API over the JS/TS worker.
@@ -43,7 +42,10 @@ function settle(result: RunResult) {
 
 function ensureWorker(): Worker {
     if (worker) return worker;
-    const created = new JsWorker();
+    // Explicit module worker: Vite's ?worker default emits a classic worker
+    // (proven in PR4 — Pyodide refuses classic workers, and module type is
+    // the correct semantics for both runners).
+    const created = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     created.onmessage = (event: MessageEvent<WorkerResponse>) => {
         if (!pending || event.data.id !== pending.id) return;
         const data = event.data;

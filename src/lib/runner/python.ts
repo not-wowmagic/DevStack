@@ -1,4 +1,3 @@
-import PythonWorker from './python-worker?worker';
 import type { PythonResponse } from './python-worker';
 import type { RunResult } from './run';
 
@@ -44,7 +43,10 @@ function armTimer(timeoutMs: number, onFire: () => void) {
 
 function ensureWorker(): Worker {
     if (worker) return worker;
-    const created = new PythonWorker();
+    // Explicit module worker (Pyodide 314 refuses classic workers).
+    const created = new Worker(new URL('./python-worker.ts', import.meta.url), {
+        type: 'module',
+    });
     created.onmessage = (event: MessageEvent<PythonResponse>) => {
         if (!pending || event.data.id !== pending.id) return;
         const data = event.data;
