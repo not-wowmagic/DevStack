@@ -43,8 +43,8 @@ jobs:
                   cache: npm
             - run: npm ci
             - run: npm run build
-            - name: Bundle report (report-only in PR1)
-              run: node scripts/check-bundle.mjs | tee bundle-report.txt
+            - name: Bundle report + budget gate (HARD, PR5)
+              run: node scripts/check-bundle.mjs --budget | tee bundle-report.txt
             - run: node scripts/check-grep-gates.mjs
             - name: Upload bundle report
               if: always()

@@ -10,7 +10,7 @@ export type RunMode = 'run' | 'preview' | 'readonly';
 export interface LanguageMeta {
     id: LanguageId;
     label: string;
-    monacoLang: string;
+    editorLang: string;
     mode: RunMode;
 }
 

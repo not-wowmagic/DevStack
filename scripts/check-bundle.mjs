@@ -6,14 +6,10 @@ const distDir = 'dist';
 const assetsDir = join(distDir, 'assets');
 const budgetMode = process.argv.includes('--budget');
 
-// PR1 baseline (docs/AUDIT.md): JS gzip 60,057 B, CSS gzip 2,677 B, HTML gzip 511 B.
-// Report-only in PR1; --budget enforces from PR5. Budgets below sit +8% (JS),
-// +31% (CSS) and +11% (total incl. HTML) over baseline — tighten at PR5.
-const BUDGETS = [
-    { label: 'js gzip', match: n => n.endsWith('.js'), limit: 65_000 },
-    { label: 'css gzip', match: n => n.endsWith('.css'), limit: 3_500 },
-    { label: 'total gzip', match: () => true, limit: 70_000 },
-];
+// PR5/T57 HARD budget gate (§3): INITIAL JS <=120kB gzip, CSS <=20kB gzip,
+// where "initial" means assets referenced by dist/index.html (entry script +
+// stylesheet). Lazy chunks (workers, editor, per-language data) are reported
+// in the table but never counted toward the initial budgets.
 
 if (!existsSync(assetsDir)) {
     console.error(`check-bundle: ${assetsDir} missing — run "npm run build" first`);
@@ -45,9 +41,21 @@ for (const f of files) {
 console.log(`  ${'TOTAL'.padEnd(40)} ${''.padStart(10)} ${String(totalGzip).padStart(10)}`);
 
 if (budgetMode) {
-    let failed = false;
-    for (const budget of BUDGETS) {
-        const actual = files.filter(f => budget.match(f.name)).reduce((sum, f) => sum + f.gzip, 0);
+    const html = existsSync(htmlPath) ? readFileSync(htmlPath, 'utf8') : '';
+    const initialNames = new Set(
+        [...html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)].map(m => `assets/${m[1]}`),
+    );
+    const initial = files.filter(f => initialNames.has(f.name));
+    console.log(`initial assets (${initial.length}): ${initial.map(f => f.name).join(', ')}`);
+    const budgets = [
+        { label: 'initial js gzip', limit: 120_000, match: n => n.endsWith('.js') },
+        { label: 'initial css gzip', limit: 20_000, match: n => n.endsWith('.css') },
+    ];
+    let failed = initial.length === 0;
+    for (const budget of budgets) {
+        const actual = initial
+            .filter(f => budget.match(f.name))
+            .reduce((sum, f) => sum + f.gzip, 0);
         const ok = actual <= budget.limit;
         if (!ok) failed = true;
         console.log(`budget ${ok ? 'PASS' : 'FAIL'} ${budget.label}: ${actual} <= ${budget.limit}`);

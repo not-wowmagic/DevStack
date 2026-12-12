@@ -12,7 +12,10 @@ const steps = [
     { name: 'test', cmd: [npm, 'run', 'test'] },
     { name: 'validate:curriculum', cmd: [npm, 'run', 'validate:curriculum'] },
     { name: 'build', cmd: [npm, 'run', 'build'] },
-    { name: 'check-bundle (report-only in PR1)', cmd: [npm, 'run', 'check-bundle'] },
+    {
+        name: 'check-bundle (--budget HARD gate)',
+        cmd: [npm, 'run', 'check-bundle', '--', '--budget'],
+    },
     { name: 'grep gates', cmd: [npm, 'run', 'check-grep-gates'] },
     ...(fast ? [] : [{ name: 'playwright smoke (desktop+mobile)', cmd: [npm, 'run', 'test:e2e'] }]),
 ];

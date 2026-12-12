@@ -20,7 +20,7 @@ describe('curriculum shape', () => {
         ]);
         for (const lang of languages) {
             expect(lang.label).toBeTruthy();
-            expect(lang.monacoLang).toBeTruthy();
+            expect(lang.editorLang).toBeTruthy();
         }
     });
 

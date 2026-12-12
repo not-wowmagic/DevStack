@@ -10,7 +10,7 @@ export interface CodeSandboxProps {
     starterCode: string;
     /** Draft to restore for this lesson, or the starter code when none. */
     initialCode: string;
-    /** Monaco language id (run dispatch + filename extension). */
+    /** Editor language id (run dispatch + filename extension). */
     language: string;
     /** Curriculum language id (CodeMirror language extension). */
     langId: LanguageId;
@@ -42,7 +42,7 @@ interface OutputLine {
 }
 
 /**
- * CodeSandbox – Right-side pane: Monaco editor plus honest execution.
+ * CodeSandbox – Right-side pane: CodeMirror editor plus honest execution.
  * run modes execute in web workers (PR4); preview mode renders the CSS
  * preview; readonly mode is view-only with copy.
  */

@@ -34,8 +34,8 @@ function track(lessons) {
     return { python: { lessons } };
 }
 
-const meta = [{ id: 'python', label: 'Python', monacoLang: 'python', mode: 'run' }];
-const cssMeta = [{ id: 'css', label: 'CSS', monacoLang: 'css', mode: 'preview' }];
+const meta = [{ id: 'python', label: 'Python', editorLang: 'python', mode: 'run' }];
+const cssMeta = [{ id: 'css', label: 'CSS', editorLang: 'css', mode: 'preview' }];
 
 describe('validateCurriculum', () => {
     it('accepts the real curriculum', () => {

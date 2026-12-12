@@ -42,7 +42,6 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
-    "@monaco-editor/react": "^4.7.0",
     "pyodide": "314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -251,7 +251,7 @@ function App() {
                                   activeLesson?.content?.starterCode ??
                                   '// Start coding here\n')
                         }
-                        language={selectedLangMeta?.monacoLang ?? 'javascript'}
+                        language={selectedLangMeta?.editorLang ?? 'javascript'}
                         langId={route.langId}
                         theme={persisted.theme}
                         mode={selectedLangMeta?.mode ?? 'run'}
