@@ -38,7 +38,10 @@ function App() {
         persistedRef.current = next;
         setPersisted(next);
         window.clearTimeout(saveTimer.current);
-        saveTimer.current = window.setTimeout(() => savePersisted(next), SAVE_DEBOUNCE_MS);
+        saveTimer.current = window.setTimeout(() => {
+            saveTimer.current = undefined;
+            savePersisted(next);
+        }, SAVE_DEBOUNCE_MS);
     }, []);
 
     const selectedLanguage = route.langId;
@@ -70,9 +73,13 @@ function App() {
 
     // Flush the debounced save on pagehide so the last ~400ms of edits
     // (draft/completion/console) are not lost on tab close (sol-loop S1).
+    // Only when a save is actually pending — an idle tab must not clobber
+    // newer state saved by another tab (sol-loop S8).
     useEffect(() => {
         const flush = () => {
+            if (saveTimer.current === undefined) return;
             window.clearTimeout(saveTimer.current);
+            saveTimer.current = undefined;
             savePersisted(persistedRef.current);
         };
         window.addEventListener('pagehide', flush);
@@ -86,11 +93,12 @@ function App() {
         const requested = route;
         loadLessons(route.langId)
             .then(loaded => {
+                // Guard (sol-loop S7+S9): a newer route may have committed
+                // while this load was in flight; never install its lessons
+                // or overwrite its URL. The newer route's effect re-runs.
                 if (!live) return;
-                setLessons(loaded);
-                // Guard (sol-loop S7): a newer route may have committed while
-                // this load was in flight; never overwrite its URL.
                 if (!isSameRoute(routeRef.current, requested)) return;
+                setLessons(loaded);
                 if (loaded.length > 0 && !loaded.some(l => l.id === requested.lessonId)) {
                     const first = { langId: requested.langId, lessonId: loaded[0].id };
                     window.history.replaceState(null, '', serializeRoute(first));
