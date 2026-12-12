@@ -552,9 +552,12 @@
 }
 
 /* CodeMirror draws its own focus outline (.cm-focused), so recolour that
-   instead of a ring it never renders (sol-loop S18). */
+   instead of a ring it never renders (sol-loop S18). The editor surface is
+   white in light and near-black in dark, so this uses --color-focus, which is
+   already tuned per theme; --color-chrome-focus is only for the always-dark
+   header and console (it measured 1.80:1 on white — S19). */
 .editor-window .cm-editor.cm-focused {
-    outline: 2px solid var(--color-chrome-focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: -2px;
 }
 
