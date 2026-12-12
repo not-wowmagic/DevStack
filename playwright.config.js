@@ -11,8 +11,10 @@ export default defineConfig({
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
     },
+    // PR6/T66: the e2e suite runs against the built app served with the exact
+    // vercel.json header set (incl. the CSP), so every spec is a live CSP check.
     webServer: {
-        command: 'npm run build && npm run preview -- --port 4173 --host 127.0.0.1',
+        command: 'npm run build && node scripts/preview-headers.mjs',
         url: 'http://127.0.0.1:4173',
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
