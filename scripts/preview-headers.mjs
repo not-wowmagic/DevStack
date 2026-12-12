@@ -3,9 +3,12 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { parseJsonHeaders } from './vercel-headers.mjs';
 
-// PR6/T63: serve dist/ with the EXACT header set from vercel.json so CSP and
-// cache behaviour are verifiable locally (vercel CLI not available here).
-// Used by e2e/preview-csp.spec.js and the T63 probe.
+// PR6/T63: serve dist/ with the header set from vercel.json so CSP and cache
+// behaviour are verifiable locally (vercel CLI not available here). Used as
+// the Playwright webServer, so e2e/deploy-hardening.spec.js and every other
+// spec run behind these headers. This emulates the plain-`source` subset of
+// Vercel's rules that this repo uses (see vercel-headers.mjs); `has`/`missing`
+// conditions are not supported and would need the matcher extended.
 const dist = resolve('dist');
 const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const mime = {

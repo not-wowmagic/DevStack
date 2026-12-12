@@ -35,7 +35,10 @@ const GATES = [
 ];
 
 function shippedFiles() {
-    const out = ['index.html'];
+    // package.json is scanned too: T59 removed puppeteer/chromium from the
+    // dependency list, so re-adding them must fail the gate (sol-loop S5).
+    // scripts/ stays excluded because this gate file names the patterns.
+    const out = ['index.html', 'package.json'];
     const walk = dir => {
         if (!existsSync(dir)) return;
         for (const entry of readdirSync(dir, { withFileTypes: true })) {
