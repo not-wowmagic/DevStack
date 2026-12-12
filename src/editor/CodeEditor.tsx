@@ -148,7 +148,6 @@ export function CodeEditor({
                                 'aria-label': ariaLabelRef.current,
                             }),
                         ),
-                        EditorView.contentAttributes.of({ 'aria-label': ariaLabelRef.current }),
                         EditorView.updateListener.of(update => {
                             if (update.docChanged) {
                                 const next = update.state.doc.toString();

@@ -87,9 +87,9 @@ function CodeSandbox({
     const revokeTimersRef = useRef<number[]>([]);
 
     useEffect(() => {
-        const timers = revokeTimersRef.current;
         return () => {
-            timers.forEach(id => window.clearTimeout(id));
+            // Read the ref at unmount (S10): fired timers replace the array.
+            revokeTimersRef.current.forEach(id => window.clearTimeout(id));
         };
     }, []);
     const outputRef = useRef<HTMLDivElement>(null);
