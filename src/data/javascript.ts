@@ -6,7 +6,7 @@ export const lessons: Lesson[] = [
     {
         id: 'intro',
         title: '1. Introduction',
-        icon: '📘',
+        icon: 'book',
         content: {
             heading: 'Welcome to JavaScript',
             intro: 'JavaScript is the language of the web. It runs in every browser, powers interactive UIs, and can be used on the server with Node.js.',
@@ -40,7 +40,7 @@ export const lessons: Lesson[] = [
     {
         id: 'variables',
         title: '2. Variables',
-        icon: '📦',
+        icon: 'box',
         content: {
             heading: 'Variables & Constants',
             intro: 'Variables are named containers for storing data. In modern JavaScript we use let for mutable values and const for constants.',
@@ -74,7 +74,7 @@ export const lessons: Lesson[] = [
     {
         id: 'functions',
         title: '3. Functions',
-        icon: '⚙️',
+        icon: 'gear',
         content: {
             heading: 'Functions',
             intro: 'Functions are reusable blocks of code that perform a specific task. They can accept inputs (parameters) and return outputs.',
@@ -113,7 +113,7 @@ export const lessons: Lesson[] = [
     {
         id: 'arrays',
         title: '4. Arrays',
-        icon: '📋',
+        icon: 'list',
         content: {
             heading: 'Arrays',
             intro: 'Arrays are ordered lists of values. They can hold any type of data and their size is dynamic in JavaScript.',
@@ -156,7 +156,7 @@ export const lessons: Lesson[] = [
     {
         id: 'objects',
         title: '5. Objects',
-        icon: '🗂️',
+        icon: 'folder',
         content: {
             heading: 'Objects',
             intro: 'Objects store data as key-value pairs. They are the fundamental building block for structuring data in JavaScript.',

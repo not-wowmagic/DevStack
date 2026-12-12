@@ -6,7 +6,7 @@ export const lessons: Lesson[] = [
     {
         id: 'intro',
         title: '1. Introduction',
-        icon: '📘',
+        icon: 'book',
         content: {
             heading: 'Welcome to Python',
             intro: 'Python is a clear, readable programming language used for web development, data science, AI, and automation.',
@@ -35,7 +35,7 @@ export const lessons: Lesson[] = [
     {
         id: 'variables',
         title: '2. Variables',
-        icon: '📦',
+        icon: 'box',
         content: {
             heading: 'Variables',
             intro: 'Python has no keyword to declare variables. Simply assign a value and Python infers the type.',
@@ -70,7 +70,7 @@ export const lessons: Lesson[] = [
     {
         id: 'functions',
         title: '3. Functions',
-        icon: '⚙️',
+        icon: 'gear',
         content: {
             heading: 'Functions',
             intro: 'Functions in Python are defined with the def keyword. Indentation is used instead of curly braces.',
@@ -104,7 +104,7 @@ export const lessons: Lesson[] = [
     {
         id: 'loops',
         title: '4. Loops',
-        icon: '🔄',
+        icon: 'refresh',
         content: {
             heading: 'Loops: For & While',
             intro: 'Loops allow you to repeat a block of code multiple times. Python has for loops for iterating over sequences and while loops for condition-based iteration.',
@@ -133,7 +133,7 @@ export const lessons: Lesson[] = [
     {
         id: 'lists',
         title: '5. Lists',
-        icon: '📋',
+        icon: 'list',
         content: {
             heading: 'Lists',
             intro: 'Lists are ordered, mutable collections of items. They are one of the most versatile data structures in Python.',
@@ -172,7 +172,7 @@ export const lessons: Lesson[] = [
     {
         id: 'dicts',
         title: '6. Dictionaries',
-        icon: '🗂️',
+        icon: 'folder',
         content: {
             heading: 'Dictionaries',
             intro: 'Dictionaries store data in key-value pairs. They are highly efficient for looking up data by a unique key.',
@@ -210,7 +210,7 @@ export const lessons: Lesson[] = [
     {
         id: 'classes',
         title: '7. Classes & Objects',
-        icon: '🏗️',
+        icon: 'building',
         content: {
             heading: 'Classes & Objects',
             intro: 'Object-Oriented Programming (OOP) allows you to group data and functions into reusable "classes".',

@@ -1,5 +1,6 @@
 import type { Lesson } from '@/data/schema';
 import SyntaxTable from './SyntaxTable';
+import { LessonIcon } from './icons';
 
 export interface LessonPanelProps {
     lesson: Lesson | null;
@@ -96,7 +97,13 @@ function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }: LessonPanelPr
                         id="next-lesson-btn"
                         aria-label="Next lesson"
                     >
-                        {hasNext ? 'Next Lesson →' : '🎉 Course Complete!'}
+                        {hasNext ? (
+                            'Next Lesson →'
+                        ) : (
+                            <>
+                                <LessonIcon name="trophy" /> Course Complete!
+                            </>
+                        )}
                     </button>
                 </div>
             </div>

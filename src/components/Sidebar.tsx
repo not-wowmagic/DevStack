@@ -1,5 +1,6 @@
 import type { Lesson } from '@/data/schema';
 import { progressPercent } from '../lib/lessonUtils';
+import { LessonIcon } from './icons';
 
 export interface SidebarProps {
     lessons: Lesson[];
@@ -62,7 +63,7 @@ function Sidebar({
                                         <polyline points="20 6 9 17 4 12" />
                                     </svg>
                                 ) : (
-                                    lesson.icon
+                                    <LessonIcon name={lesson.icon} />
                                 )}
                             </span>
                             <span className="sidebar-item-title">{lesson.title}</span>

@@ -6,7 +6,7 @@ export const lessons: Lesson[] = [
     {
         id: 'intro',
         title: '1. Introduction',
-        icon: '📘',
+        icon: 'book',
         content: {
             heading: 'Welcome to Java',
             intro: 'Java is a strongly-typed, object-oriented language. It follows the "write once, run anywhere" philosophy using the JVM.',

@@ -6,7 +6,7 @@ export const lessons: Lesson[] = [
     {
         id: 'intro',
         title: '1. Introduction',
-        icon: '🎨',
+        icon: 'palette',
         content: {
             heading: 'Welcome to CSS',
             intro: 'CSS (Cascading Style Sheets) controls the visual presentation of HTML. It defines colors, layout, typography, and animations.',
@@ -49,7 +49,7 @@ export const lessons: Lesson[] = [
     {
         id: 'flexbox',
         title: '2. Flexbox',
-        icon: '📐',
+        icon: 'ruler',
         content: {
             heading: 'CSS Flexbox',
             intro: 'Flexbox is a one-dimensional layout model for distributing space and aligning items along a row or column.',

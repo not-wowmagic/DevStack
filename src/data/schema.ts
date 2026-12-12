@@ -35,11 +35,22 @@ export interface LessonContent {
     checks?: CheckSpec[];
 }
 
+export type IconName =
+    | 'book'
+    | 'box'
+    | 'gear'
+    | 'list'
+    | 'folder'
+    | 'refresh'
+    | 'building'
+    | 'ruler'
+    | 'palette'
+    | 'trophy';
+
 export interface Lesson {
     id: string;
     title: string;
-    /** Replaced by the IconName union in T21. */
-    icon: string;
+    icon: IconName;
     content: LessonContent;
 }
 

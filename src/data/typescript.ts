@@ -6,7 +6,7 @@ export const lessons: Lesson[] = [
     {
         id: 'intro',
         title: '1. Introduction',
-        icon: '📘',
+        icon: 'book',
         content: {
             heading: 'Welcome to TypeScript',
             intro: 'TypeScript is JavaScript with static type annotations. It catches errors at compile time and improves IDE support.',
@@ -44,7 +44,7 @@ export const lessons: Lesson[] = [
     {
         id: 'interfaces',
         title: '2. Interfaces',
-        icon: '📐',
+        icon: 'ruler',
         content: {
             heading: 'Interfaces',
             intro: "Interfaces define the shape of an object. They are TypeScript's primary way to enforce structure.",
