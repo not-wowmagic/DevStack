@@ -6,13 +6,9 @@ import { join, relative } from 'node:path';
 // strip regexes) is out of scope here — see docs/AUDIT.md finding #12.
 // Entries pin the exact pre-existing occurrences (line text), not just
 // file+gate: any additional hit in those files is a violation (sol-loop S2).
+// The PR4 runner rewrite deleted the main-thread new Function path, so its
+// former allowlist entry is gone and the gate now expects zero hits.
 const ALLOWLIST = [
-    {
-        file: 'src/components/CodeSandbox.tsx',
-        gate: 'new-function',
-        reason: 'existing runner, replaced in PR4 (AUDIT #2)',
-        match: /const fn = new Function\('console', 'print', executableCode\);/,
-    },
     {
         file: 'index.html',
         gate: 'cdn-url',
@@ -24,6 +20,13 @@ const ALLOWLIST = [
 const GATES = [
     { id: 'new-function', label: 'no new Function(', re: /\bnew\s+Function\s*\(/ },
     { id: 'eval-call', label: 'no eval(', re: /(?<![\w$.])eval\s*\(/ },
+    {
+        id: 'python-comment-hack',
+        label: 'no #->// comment regex hack (PR4 deleted it)',
+        // Matches the deleted forms: .replace(/^(\s*)#/, '$1//') and
+        // .replace(/(\s+)#/, '$1//') — # in the pattern, '//' in the result.
+        re: /\.replace\(.*#.*['"][^'"]*\/\//,
+    },
     {
         id: 'cdn-url',
         label: 'no new CDN URLs',

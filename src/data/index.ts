@@ -4,11 +4,11 @@ import type { LanguageId, LanguageMeta, Lesson } from './schema';
 // Per-language lesson modules load lazily via dynamic import() (PR2/T20), so
 // no track's lessons sit in the initial bundle. Results are cached per track.
 export const languages: LanguageMeta[] = [
-    { id: 'javascript', label: 'JavaScript', monacoLang: 'javascript' },
-    { id: 'python', label: 'Python', monacoLang: 'python' },
-    { id: 'typescript', label: 'TypeScript', monacoLang: 'typescript' },
-    { id: 'java', label: 'Java', monacoLang: 'java' },
-    { id: 'css', label: 'CSS', monacoLang: 'css' },
+    { id: 'javascript', label: 'JavaScript', monacoLang: 'javascript', mode: 'run' },
+    { id: 'python', label: 'Python', monacoLang: 'python', mode: 'run' },
+    { id: 'typescript', label: 'TypeScript', monacoLang: 'typescript', mode: 'run' },
+    { id: 'java', label: 'Java', monacoLang: 'java', mode: 'readonly' },
+    { id: 'css', label: 'CSS', monacoLang: 'css', mode: 'preview' },
 ];
 
 type LessonLoader = () => Promise<Lesson[]>;

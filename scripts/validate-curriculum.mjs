@@ -38,6 +38,14 @@ export function validateCurriculum({ languages, curriculum }) {
             seen.add(lesson.id);
             if (!isNonEmptyString(lesson.title)) errors.push(`${where}: title is empty`);
             if (!isNonEmptyString(lesson.icon)) errors.push(`${where}: icon is empty`);
+            // PR4 mode coherence: previewHtml present iff preview mode.
+            if (lang.mode === 'preview') {
+                if (!isNonEmptyString(lesson.previewHtml)) {
+                    errors.push(`${where}: previewHtml is required for preview-mode lessons`);
+                }
+            } else if (lesson.previewHtml !== undefined) {
+                errors.push(`${where}: previewHtml only allowed for preview-mode lessons`);
+            }
 
             const match = /^(\d+)\.\s/.exec(lesson.title ?? '');
             if (!match || Number(match[1]) !== index + 1) {

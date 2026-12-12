@@ -4,10 +4,14 @@
 
 export type LanguageId = 'javascript' | 'python' | 'typescript' | 'java' | 'css';
 
+/** How a track's code behaves in the sandbox (PR4 honest execution). */
+export type RunMode = 'run' | 'preview' | 'readonly';
+
 export interface LanguageMeta {
     id: LanguageId;
     label: string;
     monacoLang: string;
+    mode: RunMode;
 }
 
 export interface SyntaxRow {
@@ -51,6 +55,8 @@ export interface Lesson {
     id: string;
     title: string;
     icon: IconName;
+    /** Preview-mode tracks only (CSS): HTML rendered around the user's CSS. */
+    previewHtml?: string;
     content: LessonContent;
 }
 

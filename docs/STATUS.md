@@ -63,6 +63,27 @@ Audit-owner correction: the dompurify/monaco pair is owned by **PR5**
 | T33 | done  | Theme persisted, system default, `data-theme` on `<html>`; external blocking `public/theme-init.js` (CSP `script-src 'self'` safe, PR7 tokens later)                                                         |
 | T34 | done  | E2E: deep link, back/forward, per-track memory, refresh persistence (progress/code/theme), search — desktop+mobile, zero console errors (mobile search/sidebar hidden by existing ≤768px CSS, characterised) |
 
+## PR4 — Honest execution
+
+Branch: `feat/pr04-honest-execution` off `origin/main` @ `c8aeaa7` (PR3 merge).
+
+| ID  | State | Evidence                                                                                                                                   |
+| --- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| T35 | done  | `runner/serialize.ts` + 8 tests (circular/bigint/depth/function/Error/undefined)                                                           |
+| T36 | done  | `runner/worker.ts` (Blob-module exec, in-worker serialize, `input()` queue) + `runner/run.ts` typed API, terminate/respawn management      |
+| T37 | done  | 3s JS/TS timeout → terminate+respawn, exact message; e2e infinite-loop + recovery proven                                                   |
+| T38 | done  | JS lessons on worker; main-thread `new Function` deleted (grep gate 0 hits, allowlist entry removed)                                       |
+| T39 | done  | Spike ADR: Sucrase gzip 47,819 B vs esbuild-wasm 3,785,500 B wasm; both correct on lessons+generics+enum — Sucrase shipped, lazy in worker |
+| T40 | done  | TS stripped in worker, verbatim no-type-checking copy by Run; strip errors are honest error lines                                          |
+| T41 | done  | Pyodide pinned 314.0.8; same-origin assets via postinstall copy; Node spike + preview-build e2e hello proof (no CDN anywhere)              |
+| T42 | done  | `runner/python.ts` + `python-worker.ts` cached lazy worker, loading/error states in console panel                                          |
+| T43 | done  | print capture, Input lines textarea → stdin queue, named EOF error; 5s post-load timeout                                                   |
+| T44 | done  | Python lessons on real Pyodide; `#`→`//` regex hack deleted (grep gate 0 hits); starters verified by e2e runs                              |
+| T45 | done  | `CssPreview.tsx` sandboxed iframe, debounced live updates, previewHtml on both CSS lessons, validator iff rule                             |
+| T46 | done  | Java readonly editor, badge “Java doesn't run in the browser”, working copy button, no Run affordance (e2e)                                |
+| T47 | done  | Mode-aware header (Run+TS note / Live preview badge / readonly badge+copy); sandbox strings in one COPY constants block                    |
+| T48 | done  | E2E per mode incl. timeout/respawn, zero page console errors (sandboxed-srcdoc Chromium notice filtered in CSS test only)                  |
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
@@ -94,6 +115,15 @@ devDeps 19 · audit 2 (dompurify/monaco pair — owner **PR5**) · tests 39 pass
 
 - 1 todo (§2#2 fake-runner, PR4) · Playwright 20/20 (smoke + routing/
   persistence) · validator PASS · typecheck green.
+
+After PR4 (measured in-branch): initial JS gzip 80,938 B (PR3 79,350 →
++1,530 runner wiring; JS worker chunk 206,912 B raw / 48,047 B gzip incl.
+Sucrase, loads only on Run; python-worker chunk 1,762 B raw — Pyodide assets
+same-origin in dist/pyodide, loaded on first Python run only) · CSS gzip
+2,902 B · runtime deps 5 (+sucrase, +pyodide pinned 314.0.8, both lazy
+worker-only) · devDeps 19 · audit 2 (dompurify/monaco pair, owner PR5) ·
+tests 57 passed + 0 todo (§2#2 flipped by PR4 grep gates + e2e) · Playwright
+32/32 · grep gates 0 hits (new Function / eval / python-hack).
 
 ## Push auth — resolved (2026-12-13)
 
