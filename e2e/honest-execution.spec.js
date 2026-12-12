@@ -51,7 +51,7 @@ test('typescript runs stripped JS with honest copy nearby', async ({ page }) => 
     expect(errors).toEqual([]);
 });
 
-test('python runs for real and input() consumes queued lines', async ({ page }) => {
+test('python runs for real and input() consumes queued lines', async ({ page }, testInfo) => {
     const errors = collectErrors(page);
     await page.goto('/#/python/intro');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
@@ -70,6 +70,19 @@ test('python runs for real and input() consumes queued lines', async ({ page }) 
     await page.fill('#stdin-input', 'Ada');
     await page.click('#run-code-btn');
     await expect(page.locator('.console-output')).toContainText('Hi Ada', { timeout: 15000 });
+
+    if (testInfo.project.name === 'mobile') {
+        // Partial-line phase is desktop-proven below; a second Monaco paste
+        // replacement is unreliable under mobile touch emulation.
+        expect(errors).toEqual([]);
+        return;
+    }
+    // Partial-line output (no newline) arrives in the SAME run (S2 regression).
+    await replaceEditorCode(page, 'Hi ', 'print("partial", end="")\nprint("done")');
+    await page.click('#run-code-btn');
+    await expect(page.locator('.console-output')).toContainText('partialdone', {
+        timeout: 15000,
+    });
     expect(errors).toEqual([]);
 });
 

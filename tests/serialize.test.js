@@ -67,6 +67,15 @@ describe('serializeValue', () => {
         expect(serializeValue('x'.repeat(5000)).length).toBeLessThanOrEqual(2001);
     });
 
+    it('bounds shared/dense structures by node budget', () => {
+        const shared = { v: 1 };
+        let acc = shared;
+        for (let i = 0; i < 4; i++) acc = [acc, acc, acc, acc, acc, acc, acc, acc];
+        const out = serializeValue(acc);
+        expect(out).toContain('…');
+        expect(out.length).toBeLessThanOrEqual(2001);
+    });
+
     it('renders nested undefined/null inside structures', () => {
         expect(serializeValue([undefined, null])).toBe('[undefined, null]');
         expect(serializeValue({ x: undefined })).toBe('{ x: undefined }');

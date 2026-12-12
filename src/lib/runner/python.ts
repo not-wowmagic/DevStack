@@ -70,7 +70,11 @@ function ensureWorker(): Worker {
         }
     };
     created.onerror = () => {
-        if (worker === created) worker = null;
+        // Guard (sol-loop S11): a stale worker's error must not settle the
+        // live run or null the live worker reference.
+        if (worker !== created) return;
+        worker = null;
+        created.terminate();
         finish({
             lines: pending?.lines ?? [],
             error: { name: 'Error', message: 'Python worker crashed while running code' },

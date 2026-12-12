@@ -92,29 +92,40 @@ ctx.onmessage = async event => {
         return;
     }
 
-    let buffer = '';
     let sent = 0;
     const sendLine = (text: string) => {
         if (sent >= MAX_LINES) return;
         sent += 1;
         ctx.postMessage({ id, type: 'line', text });
     };
-    py.setStdout({
-        batched: (chunk: string) => {
-            buffer += chunk;
-            let nl = buffer.indexOf('\n');
-            while (nl >= 0) {
-                sendLine(buffer.slice(0, nl));
-                buffer = buffer.slice(nl + 1);
-                nl = buffer.indexOf('\n');
-            }
-        },
-    });
-    py.setStderr({
-        batched: (chunk: string) => {
-            sendLine(chunk);
-        },
-    });
+    // Raw byte mode (sol-loop S2 still-open fix): Pyodide's batched layer
+    // withholds partial lines (print(end=""), input(prompt)) across runs
+    // regardless of sys.stdout.flush(). Raw bytes feed our own line buffer;
+    // 0x0A never occurs inside a multi-byte UTF-8 sequence, so splitting
+    // completed lines on bytes and decoding whole lines is safe.
+    const makeRawSink = () => {
+        let pending: number[] = [];
+        const flushRemainder = () => {
+            if (pending.length === 0) return;
+            sendLine(new TextDecoder().decode(new Uint8Array(pending)));
+            pending = [];
+        };
+        return {
+            raw: (byte: number) => {
+                if (byte === 0x0a) {
+                    sendLine(new TextDecoder().decode(new Uint8Array(pending)));
+                    pending = [];
+                } else {
+                    pending.push(byte);
+                }
+            },
+            flushRemainder,
+        };
+    };
+    const stdoutSink = makeRawSink();
+    const stderrSink = makeRawSink();
+    py.setStdout(stdoutSink);
+    py.setStderr(stderrSink);
 
     const stdinText = stdinLines.length > 0 ? `${stdinLines.join('\n')}\n` : '';
     const bytes = new TextEncoder().encode(stdinText);
@@ -122,8 +133,9 @@ ctx.onmessage = async event => {
     py.setStdin({ stdin: () => (pos < bytes.length ? bytes[pos++] : null) });
 
     // Fresh globals per run (sol-loop S1): assignments must not leak into
-    // the next run on this cached instance.
-    const globals = py.toPy({});
+    // the next run on this cached instance. Seed __name__='__main__' so the
+    // standard main-guard idiom actually runs its body (S12).
+    const globals = py.toPy({ __name__: '__main__' });
     let runError: { name: string; message: string } | null = null;
     try {
         await py.runPythonAsync(code, { globals });
@@ -137,11 +149,14 @@ ctx.onmessage = async event => {
     } catch {
         // Flush is best-effort; the run's own error (if any) is what matters.
     }
-    if (buffer.length > 0) {
-        sendLine(buffer);
-        buffer = '';
+    stdoutSink.flushRemainder();
+    stderrSink.flushRemainder();
+    // Best-effort cleanup (S13): never let destroy() block done/error posts.
+    try {
+        (globals as { destroy?: () => void }).destroy?.();
+    } catch {
+        // ignore
     }
-    (globals as { destroy?: () => void }).destroy?.();
 
     if (runError) {
         ctx.postMessage({

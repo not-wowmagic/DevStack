@@ -7,6 +7,10 @@
 const MAX_DEPTH = 4;
 const MAX_ENTRIES = 50;
 const MAX_LENGTH = 2000;
+// Total node budget across the whole serialization (S14): shared/dense
+// structures re-expand per branch, so per-level caps alone still allow
+// ~50^depth work before the length slice. Stop emitting past the budget.
+const MAX_NODES = 500;
 
 function safeValue(thunk: () => string): string {
     try {
@@ -16,7 +20,13 @@ function safeValue(thunk: () => string): string {
     }
 }
 
-function serializeInner(value: unknown, depth: number, seen: WeakSet<object>): string {
+function serializeInner(
+    value: unknown,
+    depth: number,
+    seen: WeakSet<object>,
+    budget: { nodes: number },
+): string {
+    if (--budget.nodes < 0) return '…';
     if (value === undefined) return 'undefined';
     if (value === null) return 'null';
     switch (typeof value) {
@@ -41,7 +51,7 @@ function serializeInner(value: unknown, depth: number, seen: WeakSet<object>): s
                 if (Array.isArray(value)) {
                     const parts = value
                         .slice(0, MAX_ENTRIES)
-                        .map(v => safeValue(() => serializeInner(v, depth + 1, seen)));
+                        .map(v => safeValue(() => serializeInner(v, depth + 1, seen, budget)));
                     const extra =
                         value.length > MAX_ENTRIES
                             ? `, … (+${value.length - MAX_ENTRIES} more)`
@@ -58,7 +68,7 @@ function serializeInner(value: unknown, depth: number, seen: WeakSet<object>): s
                     } catch {
                         return `${k}: [unserializable]`;
                     }
-                    return `${k}: ${safeValue(() => serializeInner(v, depth + 1, seen))}`;
+                    return `${k}: ${safeValue(() => serializeInner(v, depth + 1, seen, budget))}`;
                 });
                 const extra =
                     keys.length > MAX_ENTRIES ? `, … (+${keys.length - MAX_ENTRIES} more)` : '';
@@ -75,6 +85,6 @@ function serializeInner(value: unknown, depth: number, seen: WeakSet<object>): s
 }
 
 export function serializeValue(value: unknown): string {
-    const out = safeValue(() => serializeInner(value, 0, new WeakSet()));
+    const out = safeValue(() => serializeInner(value, 0, new WeakSet(), { nodes: MAX_NODES }));
     return out.length > MAX_LENGTH ? `${out.slice(0, MAX_LENGTH)}…` : out;
 }
