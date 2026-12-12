@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import TopNav from './components/TopNav.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import LessonPanel from './components/LessonPanel.jsx';
 import CodeSandbox from './components/CodeSandbox.jsx';
 import { languages, curriculum } from './data/curriculum.js';
+import { filterLessons } from './lib/lessonUtils.js';
 
 function App() {
     const [selectedLanguage, setSelectedLanguage] = useState('python');
@@ -11,29 +12,23 @@ function App() {
     const [completedLessons, setCompletedLessons] = useState(new Set());
     const [searchQuery, setSearchQuery] = useState('');
 
-    const lessons = useMemo(
-        () => curriculum[selectedLanguage]?.lessons ?? [],
-        [selectedLanguage]
+    const lessons = useMemo(() => curriculum[selectedLanguage]?.lessons ?? [], [selectedLanguage]);
+
+    const filteredLessons = useMemo(
+        () => filterLessons(lessons, searchQuery),
+        [lessons, searchQuery],
     );
 
-    const filteredLessons = useMemo(() => {
-        if (!searchQuery) return lessons;
-        return lessons.filter(l =>
-            l.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            l.content.heading.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-    }, [lessons, searchQuery]);
-
     const activeLessonIndex = useMemo(
-        () => lessons.findIndex((l) => l.id === activeLessonId),
-        [lessons, activeLessonId]
+        () => lessons.findIndex(l => l.id === activeLessonId),
+        [lessons, activeLessonId],
     );
 
     const activeLesson = lessons[activeLessonIndex] ?? null;
 
-    const selectedLangMeta = languages.find((l) => l.id === selectedLanguage);
+    const selectedLangMeta = languages.find(l => l.id === selectedLanguage);
 
-    const handleLanguageChange = (langId) => {
+    const handleLanguageChange = langId => {
         setSelectedLanguage(langId);
         const firstLesson = curriculum[langId]?.lessons?.[0];
         setActiveLessonId(firstLesson?.id ?? 'intro');
@@ -41,13 +36,13 @@ function App() {
         setSearchQuery('');
     };
 
-    const handleSelectLesson = (id) => {
+    const handleSelectLesson = id => {
         setActiveLessonId(id);
     };
 
     const handleNext = () => {
         if (activeLessonIndex < lessons.length - 1) {
-            setCompletedLessons((prev) => new Set(prev).add(activeLessonId));
+            setCompletedLessons(prev => new Set(prev).add(activeLessonId));
             setActiveLessonId(lessons[activeLessonIndex + 1].id);
         }
     };

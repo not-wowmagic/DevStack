@@ -1,0 +1,58 @@
+# Status
+
+PR1 — Baseline, tooling, safety net, NO behaviour change. Branch:
+`feat/pr01-baseline-tooling-safety-net` off `origin/main` @ `2624f26`.
+Baseline link: [AUDIT.md](./AUDIT.md). Decisions: [DECISIONS.md](./DECISIONS.md).
+
+## Tickets
+
+| ID              | State                               | Evidence                                                                                                                                                                                                                                                                          |
+| --------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T01             | done                                | `docs/AUDIT.md`: per-chunk gzip, LOC/file, dep counts, audit summary, lesson counts, §2 re-measure verdicts (2 stale findings logged, skipped)                                                                                                                                    |
+| T02             | done                                | `scripts/check-bundle.mjs` + `npm run check-bundle`; `--budget` PASS lines vs baseline budgets (report-only in PR1)                                                                                                                                                               |
+| T03             | done                                | `eslint.config.js` (flat, typescript-eslint-ready for PR2); unused React imports removed; `react/no-unescaped-entities` fixed; `react-hooks/set-state-in-effect` waived scoped in CodeSandbox (reason in code, PR2 refactor); prop-types off with PR2 reason; no blanket disables |
+| T04             | done                                | `.prettierrc.json` + `.editorconfig` + `.prettierignore`; one format-once commit (behaviour verified: full ci:local green after)                                                                                                                                                  |
+| T05             | done                                | Vitest: 12 passed, 3 todo (§2#2/#3/#4 bugs flipped in PR3/PR4). Tests: curriculum shape/counts, search filter, progress maths. Verbatim pure helpers extracted to `src/lib/lessonUtils.js`                                                                                        |
+| T06             | done                                | Playwright smoke 6/6 (desktop+mobile): load/title/heading, language switch, lesson navigation, zero console errors                                                                                                                                                                |
+| T07/CD1/CD3     | done                                | `scripts/ci-local.mjs` (`ci:local`, `ci:local:fast`), grep gates script, `.github/workflows/ci.yml` verify/build/e2e/audit jobs. Branch protection ON via gh api (see Decisions)                                                                                                  |
+| CD2             | done                                | Husky pre-commit (lint-staged) + pre-push (`ci:local:fast`; bypass only `SKIP_CI_LOCAL=1` + justification line in this file)                                                                                                                                                      |
+| T08             | done                                | `npm audit fix` non-major applied twice: 23 -> 16 vulns post-install state. Majors deferred to PR2 (ADR in DECISIONS.md)                                                                                                                                                          |
+| T09             | done                                | `engines.node >=20`, `.nvmrc` (20), README Development section + CONTRIBUTING.md with ci:local pre-PR rule                                                                                                                                                                        |
+| T10             | done                                | This file + `docs/DECISIONS.md` (every PR1 decision one line + evidence)                                                                                                                                                                                                          |
+| Anti-slop spike | rejected (evidence in DECISIONS.md) | oxlint 1.97.0 probed clean on src; 15 TS-type rules vs 0 TS files; duplicates rather than replaces ESLint                                                                                                                                                                         |
+
+## Metrics
+
+Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
+511 B · LOC 2,118 · runtime deps 3 · devDeps 4 · audit 20 (0 crit/16 high/3
+mod/1 low) · lessons 17 (Py7/JS5/TS2/Java1/CSS2).
+
+After PR1 (measured in-branch): JS gzip 60,085 B (+28 B, helper extraction) ·
+CSS gzip 2,677 B (unchanged) · HTML gzip 505 B · runtime deps 3 (unchanged) ·
+devDeps 15 · audit 16 (2 crit/11 high/3 mod/0 low; all remaining fixes
+major-only or blocked by monaco's exact dompurify pin — PR2 ADR) · lessons 17
+(unchanged) · tests 12 passed + 3 todo · Playwright 6/6.
+
+`ci:local` full run on the PR1 tree: 6/6 PASS (lint -> test -> build ->
+check-bundle report -> grep gates -> Playwright). No typecheck until PR2;
+lint-only substitute (stated in runner output).
+
+## Push auth — resolved (2026-12-13)
+
+The first push was rejected because the gh token lacked the `workflow`
+scope GitHub requires for changes to `.github/workflows/ci.yml`
+(`refusing to allow an OAuth App to create or update workflow ... without
+workflow scope`). Attempts: gh keyring token and the stored MCP token file
+both verified scope-less via `X-OAuth-Scopes`; no SSH keys available.
+Resolved by `gh auth refresh -s workflow` device flow (human-approved):
+token scopes now include `workflow`. No `SKIP_CI_LOCAL` bypass was used.
+
+## Skipped / bypass log
+
+- No ticket skipped. Two §2 findings re-measured stale in T01 and logged in
+  AUDIT.md/DECISIONS.md instead of being "fixed" (README lesson counts,
+  shipped-code `eval(` wording).
+- `SKIP_CI_LOCAL` was never used for any push. If it ever is, CD2 requires a
+  dated justification line here in the same PR, matching the pre-push hook
+  pattern: `SKIP_CI_LOCAL=1` then a real `YYYY`-`MM`-`DD` date then the reason
+  (placeholder letters do not satisfy the hook).

@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * SyntaxTable – Reusable table for syntax reference data.
  * Props:

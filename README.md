@@ -6,19 +6,19 @@ DevStack is for people teaching themselves to code. You can read a short lesson 
 
 ## Who It Is For
 
-* People learning their first language
-* Students who want extra practice
-* Self taught learners who want short, clear examples
-* Anyone who wants to review the basics of Python, JavaScript, TypeScript, Java, or CSS
+- People learning their first language
+- Students who want extra practice
+- Self taught learners who want short, clear examples
+- Anyone who wants to review the basics of Python, JavaScript, TypeScript, Java, or CSS
 
 ## What You Can Do
 
-* Pick a language and follow lessons in order
-* Read a short intro, see a worked example, then try a small task
-* Type code in the editor and press Run Code to see what happens right away
-* Use search to find a lesson by name
-* Track your progress as you finish lessons and move to the next one
-* Look up common commands in the quick reference table in each lesson
+- Pick a language and follow lessons in order
+- Read a short intro, see a worked example, then try a small task
+- Type code in the editor and press Run Code to see what happens right away
+- Use search to find a lesson by name
+- Track your progress as you finish lessons and move to the next one
+- Look up common commands in the quick reference table in each lesson
 
 You do not need to set anything up.
 
@@ -34,14 +34,15 @@ You do not need to set anything up.
 
 Tips:
 
-* Start with small changes to the example code before writing from scratch.
-* If your code shows no output, check that you included a print or log line.
-* Use Reset if you want to start the lesson code over.
-* You can clear the output box at any time to keep things tidy.
+- Start with small changes to the example code before writing from scratch.
+- If your code shows no output, check that you included a print or log line.
+- Use Reset if you want to start the lesson code over.
+- You can clear the output box at any time to keep things tidy.
 
 ## What You Will Learn
 
 **Python (7 lessons, good for beginners)**
+
 1. Say hello with print
 2. Save info in variables and show it with text
 3. Group steps into functions
@@ -51,6 +52,7 @@ Tips:
 7. Group data and actions with classes
 
 **JavaScript (5 lessons, the language of websites)**
+
 1. Say hello in the browser console
 2. Save info with let and const
 3. Group steps into functions
@@ -58,17 +60,35 @@ Tips:
 5. Group labeled info with objects
 
 **TypeScript (2 lessons, JavaScript with types)**
+
 1. Add simple type labels to your values
 2. Describe the shape of your data with interfaces
 
 **Java (1 lesson, popular for school and large apps)**
+
 1. Learn how a basic program is laid out and how to show text
 
 **CSS (2 lessons, for styling pages)**
+
 1. Change colors, fonts, and spacing
 2. Line up items on the page with flexbox
 
 Each lesson follows the same pattern: what it is, why it matters, a task to try, steps to follow, an example, starter code, and a short reference list.
+
+## Development
+
+Requires Node >= 20 (see `.nvmrc` / `engines` in `package.json`). We use npm (CI and Vercel parity — no pnpm/bun).
+
+```bash
+npm ci
+npm run dev        # local dev server
+npm run build      # production build
+npm test           # unit tests (Vitest)
+npm run lint       # ESLint
+npm run test:e2e   # Playwright smoke (desktop + mobile)
+```
+
+Before opening a pull request, run `npm run ci:local` and only open the PR once it is green (paste the real output in the PR body). `npm run ci:local:fast` skips Playwright and is what the pre-push hook runs. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## Questions
 
