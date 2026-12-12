@@ -22,6 +22,10 @@ export function validateCurriculum({ languages, curriculum }) {
             errors.push(`${lang.id}: missing track or lessons array`);
             continue;
         }
+        if (track.lessons.length === 0) {
+            errors.push(`${lang.id}: track has no lessons`);
+            continue;
+        }
         const seen = new Set();
         track.lessons.forEach((lesson, index) => {
             const where = `${lang.id}/${lesson?.id ?? `#${index}`}`;

@@ -26,7 +26,12 @@ const cache = new Map<LanguageId, Promise<Lesson[]>>();
 export function loadLessons(id: LanguageId): Promise<Lesson[]> {
     let pending = cache.get(id);
     if (!pending) {
-        pending = loaders[id]();
+        // Evict on rejection so a failed chunk fetch (e.g. stale deploy)
+        // can retry on the next selection instead of caching the failure.
+        pending = loaders[id]().catch(err => {
+            cache.delete(id);
+            throw err;
+        });
         cache.set(id, pending);
     }
     return pending;

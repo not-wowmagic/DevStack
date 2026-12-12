@@ -20,13 +20,17 @@ function App() {
     // will own this properly).
     useEffect(() => {
         let live = true;
-        loadLessons(selectedLanguage).then(loaded => {
-            if (!live) return;
-            setLessons(loaded);
-            setActiveLessonId(prev =>
-                loaded.some(l => l.id === prev) ? prev : (loaded[0]?.id ?? 'intro'),
-            );
-        });
+        loadLessons(selectedLanguage)
+            .then(loaded => {
+                if (!live) return;
+                setLessons(loaded);
+                setActiveLessonId(prev =>
+                    loaded.some(l => l.id === prev) ? prev : (loaded[0]?.id ?? 'intro'),
+                );
+            })
+            .catch(() => {
+                if (live) setLessons([]);
+            });
         return () => {
             live = false;
         };
@@ -48,6 +52,9 @@ function App() {
 
     const handleLanguageChange = (langId: LanguageId) => {
         setSelectedLanguage(langId);
+        // Clear synchronously so the loading window never renders the
+        // previous track under the new language (sol-loop PR2 S1).
+        setLessons([]);
         setActiveLessonId('intro');
         setCompletedLessons(new Set());
         setSearchQuery('');

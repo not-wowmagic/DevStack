@@ -101,7 +101,7 @@ function LessonPanel({ lesson, onNext, onPrev, hasNext, hasPrev }: LessonPanelPr
                             'Next Lesson →'
                         ) : (
                             <>
-                                <LessonIcon name="trophy" /> Course Complete!
+                                <LessonIcon name="trophy" size={20} /> Course Complete!
                             </>
                         )}
                     </button>

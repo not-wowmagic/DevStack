@@ -72,6 +72,11 @@ describe('validateCurriculum', () => {
         expect(errors.some(e => e.includes('sequential'))).toBe(true);
     });
 
+    it('flags an empty lessons array', () => {
+        const errors = validateCurriculum({ languages: meta, curriculum: track([]) });
+        expect(errors.some(e => e.includes('no lessons'))).toBe(true);
+    });
+
     it('flags a track missing from curriculum for a language', () => {
         const errors = validateCurriculum({ languages: meta, curriculum: {} });
         expect(errors.length).toBeGreaterThan(0);
