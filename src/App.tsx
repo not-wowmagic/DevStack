@@ -1,10 +1,18 @@
-import { useState, useMemo, useEffect, useRef, useCallback, type KeyboardEvent } from 'react';
+import {
+    lazy,
+    Suspense,
+    useState,
+    useMemo,
+    useEffect,
+    useRef,
+    useCallback,
+    type KeyboardEvent,
+} from 'react';
 import TopNav from './components/TopNav';
 import Sidebar from './components/Sidebar';
 import LessonPanel from './components/LessonPanel';
 import CodeSandbox from './components/CodeSandbox';
 import MobileDrawer from './components/MobileDrawer';
-import CommandPalette from './components/CommandPalette';
 import ProfilePanel from './components/ProfilePanel';
 import { languages, loadLessons } from '@/data/index';
 import type { LanguageId, Lesson } from '@/data/schema';
@@ -30,7 +38,7 @@ import {
     toggleStep,
 } from '@/lib/store';
 import { localDateKey, nextStreak } from '@/lib/streak';
-import { MAX_IMPORT_BYTES, parseImport, serializeExport, type ImportResult } from '@/lib/transfer';
+import type { ImportResult } from '@/lib/transfer';
 import { PROFILE_COPY } from '@/lib/profileCopy';
 import type { CheckLanguage } from '@/lib/checks/runCheck';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -38,6 +46,10 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 const EMPTY_ENTRY: ProgressEntry = emptyProgressEntry();
 const EMPTY_STEPS: string[] = [];
 const SAVE_DEBOUNCE_MS = 400;
+
+// PR13/T132: the palette is only rendered while open, so it loads on demand
+// instead of sitting in the initial bundle.
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
 
 function withEarnedBadges(state: PersistedState): PersistedState {
     const earned = newlyEarnedBadges(state);
@@ -371,8 +383,10 @@ function App() {
         });
     }, [updatePersisted]);
 
-    // PR12/T129: export is a plain download of the current state.
-    const handleExport = () => {
+    // PR12/T129: export is a plain download of the current state. PR13/T132:
+    // the serializer loads on click, keeping transfer code off first load.
+    const handleExport = async () => {
+        const { serializeExport } = await import('@/lib/transfer');
         const blob = new Blob([serializeExport(persistedRef.current)], {
             type: 'application/json',
         });
@@ -390,6 +404,7 @@ function App() {
     // once so a reload cannot resurrect the previous profile. The file size is
     // checked before reading so a huge pick cannot freeze the tab.
     const handleImport = async (file: File): Promise<ImportResult> => {
+        const { MAX_IMPORT_BYTES, parseImport } = await import('@/lib/transfer');
         if (file.size > MAX_IMPORT_BYTES) {
             return { ok: false, error: PROFILE_COPY.importSize };
         }
@@ -658,12 +673,14 @@ function App() {
             )}
 
             {paletteOpen && (
-                <CommandPalette
-                    languages={languages}
-                    lastLesson={persisted.lastLesson}
-                    onSelect={handlePaletteSelect}
-                    onClose={closePalette}
-                />
+                <Suspense fallback={null}>
+                    <CommandPalette
+                        languages={languages}
+                        lastLesson={persisted.lastLesson}
+                        onSelect={handlePaletteSelect}
+                        onClose={closePalette}
+                    />
+                </Suspense>
             )}
         </div>
     );

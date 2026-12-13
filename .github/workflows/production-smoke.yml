@@ -1,0 +1,85 @@
+name: Production smoke
+
+# CD6: after a production deployment, prove the live URL answers 200 and still
+# serves the static course summary. Report-only on purpose: a red run is a
+# finding for the next PR (summary + CHANGELOG/DECISIONS note), not a merge
+# gate. The URL is resolved at runtime from robots.txt -> sitemap.xml.
+
+on:
+    deployment_status:
+    workflow_dispatch:
+        inputs:
+            url:
+                description: Override the production URL
+                required: false
+                type: string
+
+permissions:
+    contents: read
+
+concurrency:
+    group: production-smoke
+    cancel-in-progress: true
+
+jobs:
+    production-smoke:
+        name: production smoke
+        if: >-
+            github.event_name == 'workflow_dispatch' ||
+            (github.event.deployment_status.state == 'success' &&
+            (github.event.deployment_status.environment == 'Production' ||
+            github.event.deployment_status.environment == 'production'))
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        continue-on-error: true
+        steps:
+            - name: Resolve production URL from robots.txt and sitemap.xml
+              id: resolve
+              run: |
+                  if [ -n "${{ inputs.url }}" ]; then
+                      URL="${{ inputs.url }}"
+                  else
+                      ROBOTS="https://dev-stack-mocha.vercel.app/robots.txt"
+                      URL=""
+                      for attempt in $(seq 1 6); do
+                          SITEMAP=$(curl -fsS "$ROBOTS" | awk '/^Sitemap:/{print $2}' | head -1 || true)
+                          if [ -n "$SITEMAP" ]; then
+                              URL=$(curl -fsS "$SITEMAP" | sed -n 's/.*<loc>\([^<]*\)<\/loc>.*/\1/p' | head -1 || true)
+                          fi
+                          if [ -n "$URL" ]; then
+                              break
+                          fi
+                          echo "Resolve attempt $attempt: robots/sitemap not ready; retrying in 10s"
+                          sleep 10
+                      done
+                  fi
+                  if [ -z "$URL" ]; then
+                      echo "Could not resolve a production URL"
+                      exit 1
+                  fi
+                  echo "url=$URL" >> "$GITHUB_OUTPUT"
+                  echo "Resolved $URL"
+
+            - name: Wait for deployment and assert the static marker (6 x 30s)
+              run: |
+                  URL="${{ steps.resolve.outputs.url }}"
+                  for attempt in $(seq 1 6); do
+                      CODE=$(curl -sS -o /tmp/page.html -w '%{http_code}' "$URL" || true)
+                      if [ "$CODE" = "200" ] \
+                          && grep -q 'id="static-fallback"' /tmp/page.html \
+                          && grep -q 'Learn Python, JavaScript' /tmp/page.html; then
+                          echo "Production smoke passed: $URL -> HTTP 200 with the T60 static marker"
+                          exit 0
+                      fi
+                      echo "Attempt $attempt: HTTP $CODE, marker missing; retrying in 30s"
+                      sleep 30
+                  done
+                  echo "Production smoke failed: $URL did not serve the expected marker"
+                  exit 1
+
+            - name: Record the failure for the next PR
+              if: failure()
+              run: |
+                  echo "## Production smoke failed" >> "$GITHUB_STEP_SUMMARY"
+                  echo "" >> "$GITHUB_STEP_SUMMARY"
+                  echo "Add the evidence and a fixing ticket to CHANGELOG.md/DECISIONS.md in the next PR (CD6)." >> "$GITHUB_STEP_SUMMARY"

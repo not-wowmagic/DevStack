@@ -403,6 +403,7 @@
 }
 
 .lesson-footer {
+    position: relative;
     margin-top: var(--space-6);
     padding-top: var(--space-5);
     border-top: 1px solid var(--color-border);
@@ -1638,4 +1639,27 @@
 .profile-reset-danger:hover:not(:disabled),
 .profile-reset-danger:active:not(:disabled) {
     color: var(--color-danger);
+}
+
+/* PR13/T134: the editor scroller is a labelled tab stop (axe
+   scrollable-region-focusable); keep a visible token-coloured ring. */
+.editor-window .cm-scroller:focus-visible {
+    outline: 2px solid var(--color-chrome-focus);
+    outline-offset: -2px;
+}
+
+/* PR13 visual review: in the 390px drawer the 46vh profile slot ended a few
+   pixels below the viewport. 42vh leaves the slot fully scrollable with the
+   reset action reachable. */
+@media (max-width: 899px) {
+    .profile-slot {
+        max-height: 42vh;
+    }
+}
+
+/* PR13 visual review: the flex list overrides the closed-details UA display,
+   so hide it explicitly; otherwise a closed shelf still adds page scroll. */
+.profile-badges:not([open]) .profile-badge-list,
+.profile-badges:not([open]) .profile-empty {
+    display: none;
 }

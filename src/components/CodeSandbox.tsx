@@ -466,8 +466,11 @@ function CodeSandbox({
                                         <label htmlFor="stdin-input">Input lines</label>
                                         <textarea
                                             id="stdin-input"
+                                            name="stdin-lines"
                                             className="stdin-input"
                                             rows={2}
+                                            autoComplete="off"
+                                            spellCheck={false}
                                             value={inputText}
                                             onChange={e => setInputText(e.target.value)}
                                             placeholder="One line per input() call"

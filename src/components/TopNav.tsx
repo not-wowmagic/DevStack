@@ -80,10 +80,13 @@ function TopNav({
                     <input
                         ref={searchRef}
                         type="text"
+                        name="lesson-search"
                         className="search-input"
-                        placeholder="Search lessons, concepts..."
+                        placeholder="Search lessons, concepts…"
                         id="global-search"
                         aria-label="Search"
+                        autoComplete="off"
+                        spellCheck={false}
                         value={searchQuery}
                         onChange={e => onSearchChange(e.target.value)}
                         onKeyDown={e => {

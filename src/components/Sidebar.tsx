@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { languages } from '@/data/index';
 import type { Lesson } from '@/data/schema';
 import { progressPercent } from '../lib/lessonUtils';
 import { LessonIcon } from './icons';
@@ -32,13 +33,12 @@ function Sidebar({
     searchQuery,
     profile,
 }: SidebarProps) {
+    const courseLabel = languages.find(item => item.id === language)?.label ?? language;
     return (
         <aside className="sidebar" aria-label="Course">
             <div className="sidebar-header">
                 <p className="sidebar-course-label">Course Map</p>
-                <h2 className="sidebar-course-title">
-                    {language.charAt(0).toUpperCase() + language.slice(1)} 101
-                </h2>
+                <h2 className="sidebar-course-title">{courseLabel} 101</h2>
                 <div
                     className="sidebar-progress"
                     role="progressbar"
