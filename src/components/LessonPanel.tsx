@@ -1,7 +1,11 @@
-import { useEffect, useRef, type HTMLAttributes } from 'react';
-import type { Lesson } from '@/data/schema';
+import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import type { Lesson, RunMode } from '@/data/schema';
 import SyntaxTable from './SyntaxTable';
 import { LessonIcon } from './icons';
+import CheckPanel from './CheckPanel';
+import RevealAnswer from './RevealAnswer';
+import { CHECK_COPY } from '@/lib/copy';
+import type { CheckLanguage } from '@/lib/checks/runCheck';
 
 export interface LessonPanelProps {
     lesson: Lesson | null;
@@ -14,8 +18,20 @@ export interface LessonPanelProps {
     /** Ticked guidance steps for this lesson (PR9/T87). */
     checkedSteps?: string[];
     onToggleStep?: (index: number) => void;
+    /** PR10 check/run state. */
+    mode: RunMode;
+    code: string;
+    checkLanguage: CheckLanguage;
+    isPassed: boolean;
+    hintsRevealed: number;
+    onRevealHint: () => void;
+    onCheckPass: () => void;
+    onUseSolution: (code: string) => void;
+    hasEditedCode: boolean;
     /** Mobile tab semantics (`role=tabpanel`, `hidden`) from App (PR8/T79). */
     panelProps?: HTMLAttributes<HTMLElement>;
+    /** Stable `lang/lesson` key for cross-track check/reveal state. */
+    lessonKey: string;
 }
 
 /** LessonPanel – Reusable lesson content display component. */
@@ -29,9 +45,20 @@ function LessonPanel({
     hasPrev,
     checkedSteps = [],
     onToggleStep,
+    mode,
+    code,
+    checkLanguage,
+    isPassed,
+    hintsRevealed,
+    onRevealHint,
+    onCheckPass,
+    onUseSolution,
+    hasEditedCode,
     panelProps,
+    lessonKey,
 }: LessonPanelProps) {
     const panelRef = useRef<HTMLElement>(null);
+    const [confirmLesson, setConfirmLesson] = useState<string | null>(null);
 
     // A new lesson starts at its heading, even when the previous one was
     // scrolled (mobile pane scroller or the desktop lesson column).
@@ -102,6 +129,27 @@ function LessonPanel({
                     ))}
                 </ul>
 
+                {mode === 'run' && lesson.check && (
+                    <CheckPanel
+                        key={lessonKey}
+                        check={lesson.check}
+                        code={code}
+                        language={checkLanguage}
+                        hints={lesson.hints}
+                        solution={lesson.solution}
+                        revealedHints={hintsRevealed}
+                        passed={isPassed}
+                        canCheck={hasEditedCode}
+                        onRevealHint={onRevealHint}
+                        onPass={onCheckPass}
+                        onUseSolution={onUseSolution}
+                    />
+                )}
+
+                {mode === 'readonly' && lesson.answer && (
+                    <RevealAnswer key={lessonKey} answer={lesson.answer} />
+                )}
+
                 {/* Example Code Block */}
                 <h2 className="lesson-section-title">Example</h2>
                 <div className="code-example-block">
@@ -132,15 +180,75 @@ function LessonPanel({
                     >
                         ← Previous
                     </button>
-                    <button
-                        className={`btn ${isCompleted ? 'btn-success' : 'btn-ghost'}`}
-                        onClick={onManualComplete}
-                        disabled={isCompleted}
-                        id="manual-complete-btn"
-                        aria-label="Mark lesson complete"
-                    >
-                        {isCompleted ? 'Completed' : 'Mark complete'}
-                    </button>
+                    {mode !== 'readonly' && (
+                        <>
+                            {isCompleted ? (
+                                <button
+                                    className="btn btn-success"
+                                    disabled
+                                    id="manual-complete-btn"
+                                    aria-label={CHECK_COPY.manualCompleted}
+                                >
+                                    {CHECK_COPY.manualCompleted}
+                                </button>
+                            ) : mode === 'preview' ? (
+                                <>
+                                    <button
+                                        className="btn btn-ghost"
+                                        onClick={onManualComplete}
+                                        disabled={!hasEditedCode}
+                                        id="manual-complete-btn"
+                                        aria-describedby="css-manual-guard"
+                                    >
+                                        {CHECK_COPY.cssComplete}
+                                    </button>
+                                    <span className="sr-only" id="css-manual-guard">
+                                        {CHECK_COPY.cssGuard}
+                                    </span>
+                                </>
+                            ) : (
+                                <button
+                                    className="btn btn-ghost"
+                                    onClick={() => setConfirmLesson(lessonKey)}
+                                    id="manual-complete-btn"
+                                >
+                                    {CHECK_COPY.manualRun}
+                                </button>
+                            )}
+                        </>
+                    )}
+                    {confirmLesson === lessonKey && mode === 'run' && !isCompleted && (
+                        <div
+                            className="manual-confirm"
+                            role="group"
+                            aria-labelledby="manual-confirm-title"
+                        >
+                            <p className="manual-confirm-title" id="manual-confirm-title">
+                                {CHECK_COPY.manualConfirmTitle}
+                            </p>
+                            <p>{CHECK_COPY.manualConfirmBody}</p>
+                            <div className="check-confirm-actions">
+                                <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    id="confirm-manual-complete-btn"
+                                    onClick={() => {
+                                        setConfirmLesson(null);
+                                        onManualComplete();
+                                    }}
+                                >
+                                    {CHECK_COPY.manualConfirm}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    onClick={() => setConfirmLesson(null)}
+                                >
+                                    {CHECK_COPY.cancel}
+                                </button>
+                            </div>
+                        </div>
+                    )}
                     {hasNext ? (
                         <button
                             className="btn btn-primary"
