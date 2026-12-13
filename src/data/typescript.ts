@@ -95,4 +95,38 @@ export const lessons: Lesson[] = [
         solution:
             'interface User {\n  name: string;\n  age: number;\n}\n\nconst user: User = { name: "DevStack", age: 1 };\nconsole.log(user.name, user.age);',
     },
+    {
+        id: 'functions',
+        title: '3. Function Return Types',
+        icon: 'gear',
+        content: {
+            heading: 'Function Return Types',
+            intro: 'A return type makes a function contract explicit: callers know the shape of the value they get back.',
+            concept:
+                'Write the parameter type after the name and the return type after the closing parenthesis: function greet(name: string): string. The types are erased before running.',
+            task: 'Write greet(name: string): string returning Hello, <name>!, then log greet("DevStack").',
+            steps: [
+                'Annotate the parameter as string',
+                'Annotate the return type as string',
+                'Return a template literal and log the call',
+            ],
+            example:
+                'function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet("DevStack"));',
+            starterCode:
+                'function greet(name: string): string {\n  // Return the greeting\n}\n\nconsole.log(greet("DevStack"));',
+            syntaxTable: [
+                { syntax: 'function f(x: T): R', description: 'Typed parameter and return' },
+                { syntax: ': string', description: 'Return type annotation' },
+                { syntax: 'return value', description: 'Return before the closing brace' },
+                { syntax: 'f("text")', description: 'Call with a string argument' },
+            ],
+        },
+        check: { expectStdoutEquals: 'Hello, DevStack!' },
+        hints: [
+            'The function signature already has : string; return the greeting from the body.',
+            'Use a template literal and pass "DevStack".',
+        ],
+        solution:
+            'function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet("DevStack"));',
+    },
 ];
