@@ -5,6 +5,8 @@ export interface MobileDrawerProps {
     searchQuery: string;
     onSearchChange: (query: string) => void;
     onClose: () => void;
+    /** Opened from the search affordance focuses search; from the menu, close. */
+    initialFocus?: 'search' | 'close';
     /** The lesson rail (Sidebar) rendered inside the drawer. */
     children: ReactNode;
 }
@@ -21,9 +23,16 @@ const FOCUSABLE =
  * - Body scroll is locked while open, and the overlay is fixed so opening it
  *   never shifts the page.
  */
-function MobileDrawer({ searchQuery, onSearchChange, onClose, children }: MobileDrawerProps) {
+function MobileDrawer({
+    searchQuery,
+    onSearchChange,
+    onClose,
+    initialFocus = 'close',
+    children,
+}: MobileDrawerProps) {
     const panelRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
+    const closeRef = useRef<HTMLButtonElement>(null);
     const previousFocusRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
@@ -31,7 +40,7 @@ function MobileDrawer({ searchQuery, onSearchChange, onClose, children }: Mobile
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        searchRef.current?.focus();
+        (initialFocus === 'search' ? searchRef.current : closeRef.current)?.focus();
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
@@ -65,9 +74,11 @@ function MobileDrawer({ searchQuery, onSearchChange, onClose, children }: Mobile
         return () => {
             document.removeEventListener('keydown', onKeyDown, true);
             document.body.style.overflow = previousOverflow;
-            previousFocusRef.current?.focus();
+            const previous = previousFocusRef.current;
+            // The trigger may be display:none after a resize past 900px.
+            if (previous?.isConnected && previous.offsetParent !== null) previous.focus();
         };
-    }, [onClose]);
+    }, [onClose, initialFocus]);
 
     return (
         <div
@@ -94,6 +105,7 @@ function MobileDrawer({ searchQuery, onSearchChange, onClose, children }: Mobile
                         id="drawer-close"
                         aria-label="Close lesson menu"
                         onClick={onClose}
+                        ref={closeRef}
                     >
                         <LessonIcon name="close" size={20} />
                     </button>

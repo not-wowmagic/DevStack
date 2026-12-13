@@ -148,27 +148,27 @@ pairs are asserted in `e2e/theme.spec.js`).
 
 Branch: `feat/pr08-responsive-mobile` off `origin/main` @ `783ab44` (PR7 merge).
 
-| ID  | State | Evidence                                                                                                                                                                                                                                                                                                             |
-| --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T77 | done  | Fixed sandbox heights deleted; <=1023px stacks lesson over editor with `min-height: 60dvh` on the pane and `35dvh` on the editor; the phone band uses `calc(100dvh - header - tabs)` and `45dvh`. Measured: 390x844 sandbox 728 / editor 528 / console 200, no clipping.                                             |
-| T78 | done  | Sidebar becomes a modal drawer <900px (`#menu-toggle` -> `#lesson-drawer`). Focus moves to drawer search, returns to the trigger on close, Tab trapped, Esc and overlay click close, background `inert`, body scroll locked, `aria-expanded`/`aria-controls`, `aria-modal`; measured no shell width/x shift on open. |
-| T79 | done  | Phone tablist (`role=tablist/tab/tabpanel`, automatic activation with arrows/Home/End) switches Lesson/Code; both panes stay mounted so editor draft + console survive; `<768` only, 768+ shows both panes. Choice logged in DECISIONS.md.                                                                           |
-| T80 | done  | TopNav search icon (<900px) opens the drawer and focuses its search input; drawer search filters the live lesson list (PR3 search state shared). Smallest working phone search path; palette remains PR9.                                                                                                            |
-| T81 | done  | Console is `position: static` inside the Code pane flow; measured at 390x844 console 200px, `consoleInPane: true`, zero horizontal overflow, no overlap with lesson text.                                                                                                                                            |
-| T82 | done  | `@media (pointer: coarse)` gives 44px targets to header icons, theme/search/lang, pane tabs, drawer close, sidebar rows and console rows; `--cm-font-size: 16px` on the phone band. e2e asserts 44px boxes and computed 16px editor text.                                                                            |
-| T83 | done  | Breakpoints documented in `layout.css`: 1024 desktop, 900 drawer band, 768 tablet/phone split (media bounds 1023/899/767, boundary belongs to the larger band). Screenshot set at 390x844, 768x600, 1024x768, 1440x900 (light; dark at 390 + 1440), plus code/drawer views.                                          |
-| T84 | done  | `e2e/responsive-mobile.spec.js`: phone drawer open/lesson change, drawer search, edit+run in Code pane, back/forward after drawer navigation, 768/1024/1440 both-panes-without-overflow, coarse-pointer 44px; zero console errors; 768/1024 `horizontalOverflow` false.                                              |
+| ID  | State | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T77 | done  | Fixed sandbox heights deleted; <=1023px stacks lesson over editor; the lesson row takes its content height (page scrolls), the sandbox is `height: max-content` with an editor floor of `max(35dvh, 224px)`, and the console keeps its 240px. The phone band uses `calc(100dvh - header - tabs)` and a `45dvh` editor. Measured: 390x844 sandbox 728 / editor 528 / console 200; 768x600 sandbox 464 / editor 224 / console 240; `consoleInPane: true`, no clipping. |
+| T78 | done  | Sidebar becomes a modal drawer <900px (`#menu-toggle` -> `#lesson-drawer`). Focus moves into the dialog (close from the menu, search from the search button) and returns to the trigger on close, Tab trapped, Esc and overlay click close, background `inert`, `aria-expanded`/`aria-controls`, `aria-modal`; measured no shell width/x shift on open.                                                                                                              |
+| T79 | done  | Phone tablist (`role=tablist/tab/tabpanel`, automatic activation with arrows/Home/End) switches Lesson/Code; both panes stay mounted so editor draft, console and lesson scroll position survive; `<768` only, 768+ shows both panes. Choice logged in DECISIONS.md.                                                                                                                                                                                                 |
+| T80 | done  | TopNav search icon (<900px) opens the drawer and focuses its search input; drawer search filters the live lesson list (PR3 search state shared). Smallest working phone search path; palette remains PR9.                                                                                                                                                                                                                                                            |
+| T81 | done  | Console is `position: static` inside the Code pane flow; measured at 390x844 console 200px, `consoleInPane: true`, zero horizontal overflow, no overlap with lesson text.                                                                                                                                                                                                                                                                                            |
+| T82 | done  | `@media (pointer: coarse)` gives 44px targets to header icons, theme/search/lang, pane tabs, drawer close, sidebar rows and console rows; `--cm-font-size: 16px` on the phone band. e2e asserts 44px boxes and computed 16px editor text.                                                                                                                                                                                                                            |
+| T83 | done  | Breakpoints documented in `layout.css`: 1024 desktop, 900 drawer band, 768 tablet/phone split (media bounds 1023/899/767, boundary belongs to the larger band). Screenshot set at 390x844, 768x600, 1024x768, 1440x900 (light; dark at 390 + 1440), plus code/drawer views and a 768x600 sandbox scroll.                                                                                                                                                             |
+| T84 | done  | `e2e/responsive-mobile.spec.js`: phone drawer open/lesson change, drawer search, edit+run in Code pane, back/forward after drawer navigation, 768/1024/1440 both-panes-without-overflow, coarse-pointer 44px; zero console errors; 768/1024 `horizontalOverflow` false.                                                                                                                                                                                              |
 
 Breakpoints (final): `>1023px` desktop rail + side-by-side panes; `900-1023px`
-stacked panes, drawer nav; `768-899px` stacked panes, drawer nav; `<=767px`
-single pane behind the Lesson/Code toggle, drawer nav.
+rail + stacked panes; `768-899px` drawer + stacked panes; `<=767px` drawer +
+single pane behind the Lesson/Code toggle.
 
 Responsive evidence (measured in Playwright, not estimated):
 
 | Viewport | Pane layout              | Editor text | Horizontal overflow | Console   |
 | -------- | ------------------------ | ----------- | ------------------- | --------- |
 | 390x844  | Lesson/Code toggle       | 16px        | false               | 200, flow |
-| 768x600  | both panes, stacked      | 16px        | false               | 226, flow |
+| 768x600  | both panes, stacked      | 14px        | false               | 240, flow |
 | 1024x768 | both panes, side by side | 14px        | false               | 240, flow |
 | 1440x900 | both panes, side by side | 14px        | false               | 240, flow |
 
@@ -221,13 +221,13 @@ pyodide remain lazy) · audit **0 vulnerabilities** (dompurify/monaco pair
 dead) · tests 57 passed · Playwright 32/32 · budget HARD gate PASS
 (initial JS ≤120,000 / CSS ≤20,000).
 
-After PR8 (measured in-branch): initial JS gzip 80,243 B (PR7 79,018
-+1,225: drawer, tablist, media-query hook and icons) - CSS gzip 5,349 B
-(PR7 4,804, +545 for the drawer/panes/touch-target layer; still under the
-20,000 budget) - runtime deps unchanged - tests 57 passed - Playwright 70
-collected: 69 passed + 1 intentional skip (coarse-pointer targets run only in
+After PR8 (measured in-branch): initial JS gzip 80,358 B (PR7 79,018
++1,340: drawer, tablist, media-query hook and icons) - CSS gzip 5,391 B
+(PR7 4,804, +587 for the drawer/panes/touch-target layer; still under the
+20,000 budget) - runtime deps unchanged - tests 57 passed - Playwright 74
+collected: 73 passed + 1 intentional skip (coarse-pointer targets run only in
 the touch project) - colour-token gate PASS (30 files, 1 allowlisted literal) -
-budgets PASS (JS 80,243 <= 120,000 / CSS 5,349 <= 20,000).
+budgets PASS (JS 80,358 <= 120,000 / CSS 5,391 <= 20,000).
 
 ## Push auth - resolved (2026-12-13)
 

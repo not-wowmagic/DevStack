@@ -1036,4 +1036,11 @@
     .pane-tab {
         min-height: 44px;
     }
+
+    /* iOS zooms the page when a <16px field gets focus; the drawer focuses
+       this search input on open (S6). */
+    .search-input,
+    .stdin-input {
+        font-size: var(--text-base);
+    }
 }

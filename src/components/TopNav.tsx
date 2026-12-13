@@ -105,8 +105,6 @@ function TopNav({
                     className="nav-icon-btn mobile-search-btn"
                     id="mobile-search-btn"
                     aria-label="Search lessons"
-                    aria-expanded={drawerOpen}
-                    aria-controls="lesson-drawer"
                     onClick={onOpenSearch}
                 >
                     <LessonIcon name="search" size={20} />

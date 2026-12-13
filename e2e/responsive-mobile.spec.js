@@ -17,6 +17,26 @@ async function gotoPhone(page, route = '/#/javascript/variables') {
 const horizontalOverflow = page =>
     page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 
+/**
+ * Overflow can hide inside a clipped scroller, where documentElement stays at
+ * viewport width (S9). Check the containers that actually own the content.
+ */
+async function expectNoHorizontalOverflow(page, context) {
+    for (const selector of ['.top-nav', '.main-view', '.lesson-panel']) {
+        const box = await page
+            .locator(selector)
+            .first()
+            .evaluate(el => ({
+                scrollWidth: el.scrollWidth,
+                clientWidth: el.clientWidth,
+            }));
+        expect(
+            box.scrollWidth,
+            `${context}: ${selector} scrollWidth ${box.scrollWidth} > clientWidth ${box.clientWidth}`,
+        ).toBeLessThanOrEqual(box.clientWidth + 1);
+    }
+}
+
 test('phone: one pane at a time, toggle reaches the editor, console stays in flow', async ({
     page,
 }) => {
@@ -27,6 +47,14 @@ test('phone: one pane at a time, toggle reaches the editor, console stays in flo
     await expect(page.locator('.lesson-panel')).toBeVisible();
     await expect(page.locator('.sandbox-pane')).toBeHidden();
     expect(await horizontalOverflow(page)).toBe(false);
+    await expectNoHorizontalOverflow(page, '390 lesson');
+
+    // T79/S5: the reading position survives a round trip to the Code pane.
+    const lessonScrollTop = await page.locator('.lesson-panel').evaluate(el => {
+        el.scrollTop = 420;
+        return el.scrollTop;
+    });
+    expect(lessonScrollTop).toBeGreaterThan(300);
 
     await page.click('#pane-tab-code');
     await expect(page.locator('.sandbox-pane')).toBeVisible();
@@ -52,6 +80,12 @@ test('phone: one pane at a time, toggle reaches the editor, console stays in flo
     expect(consoleInfo.position).toBe('static');
     expect(consoleInfo.inside).toBe(true);
     expect(await horizontalOverflow(page)).toBe(false);
+    await expectNoHorizontalOverflow(page, '390 code');
+
+    await page.click('#pane-tab-lesson');
+    const restoredScrollTop = await page.locator('.lesson-panel').evaluate(el => el.scrollTop);
+    expect(restoredScrollTop).toBeGreaterThan(300);
+    await page.click('#pane-tab-code');
 
     // Arrow keys move the tab selection and focus (automatic activation).
     await page.locator('#pane-tab-code').focus();
@@ -76,7 +110,7 @@ test('phone: drawer opens from the hamburger, traps focus and returns it on Esca
     await page.click('#menu-toggle');
     await expect(page.locator('#lesson-drawer')).toBeVisible();
     await expect(page.locator('#menu-toggle')).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#drawer-search')).toBeFocused();
+    await expect(page.locator('#drawer-close')).toBeFocused();
     await expect(page.locator('#lesson-drawer')).toHaveAttribute('aria-modal', 'true');
 
     // No layout shift: the fixed overlay never resizes the shell.
@@ -180,7 +214,26 @@ test('tablet and desktop: both panes render without horizontal overflow', async 
         await expect(page.locator('.lesson-panel')).toBeVisible();
         await expect(page.locator('.sandbox-pane')).toBeVisible();
         await expect(page.locator('.pane-tabs')).toHaveCount(0);
+        // S1 regression: the stacked lesson must take its content height, not
+        // collapse to a 109px nested peephole.
+        const lessonBox = await page.locator('.lesson-panel').boundingBox();
+        expect(lessonBox.height, `${width}x${height} lesson height`).toBeGreaterThan(300);
         expect(await horizontalOverflow(page), `${width}x${height} overflow`).toBe(false);
+        await expectNoHorizontalOverflow(page, `${width}x${height}`);
+
+        // The stacked sandbox must own its console (no 131px squeeze).
+        const stackedConsole = await page.evaluate(() => {
+            const sandbox = document.querySelector('.sandbox-pane').getBoundingClientRect();
+            const consoleEl = document.querySelector('.console-panel').getBoundingClientRect();
+            return {
+                height: Math.round(consoleEl.height),
+                inside: consoleEl.top >= sandbox.top - 1 && consoleEl.bottom <= sandbox.bottom + 1,
+            };
+        });
+        expect(stackedConsole.height, `${width}x${height} console height`).toBeGreaterThanOrEqual(
+            200,
+        );
+        expect(stackedConsole.inside, `${width}x${height} console in pane`).toBe(true);
 
         if (width >= 900) {
             await expect(page.locator('.app-body > .sidebar')).toBeVisible();
@@ -190,6 +243,49 @@ test('tablet and desktop: both panes render without horizontal overflow', async 
             await expect(page.locator('#menu-toggle')).toBeVisible();
         }
     }
+    expect(errors).toEqual([]);
+});
+
+test('crossing 900px closes the drawer and it does not reopen on return', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: 820, height: 800 });
+    await page.goto('/#/python/intro');
+    await expect(page.locator('.lesson-heading')).toBeVisible();
+    await page.click('#menu-toggle');
+    await expect(page.locator('#lesson-drawer')).toBeVisible();
+
+    await page.setViewportSize({ width: 1180, height: 800 });
+    await expect(page.locator('#lesson-drawer')).toHaveCount(0);
+    await expect(page.locator('#menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+    expect(await page.locator('.app-body').getAttribute('inert')).toBeNull();
+
+    await page.setViewportSize({ width: 820, height: 800 });
+    await expect(page.locator('#lesson-drawer')).toHaveCount(0);
+    expect(errors).toEqual([]);
+});
+
+test('320px phone: header triggers do not overlap', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/#/python/intro');
+    await expect(page.locator('.lesson-heading')).toBeVisible();
+
+    const header = await page.evaluate(() => {
+        const left = document.querySelector('.nav-left').getBoundingClientRect();
+        const right = document.querySelector('.nav-right').getBoundingClientRect();
+        const logo = document.querySelector('.logo');
+        return {
+            leftRight: Math.round(left.right),
+            rightLeft: Math.round(right.left),
+            rightRight: Math.round(right.right),
+            innerWidth: window.innerWidth,
+            logoDisplay: getComputedStyle(logo).display,
+        };
+    });
+    expect(header.logoDisplay).toBe('none');
+    expect(header.rightLeft).toBeGreaterThanOrEqual(header.leftRight - 1);
+    expect(header.rightRight).toBeLessThanOrEqual(header.innerWidth);
+    expect(await horizontalOverflow(page)).toBe(false);
     expect(errors).toEqual([]);
 });
 
@@ -218,5 +314,10 @@ test('coarse pointers: header, drawer and pane controls meet the 44px target', a
         expect(box.width, `${selector} width`).toBeGreaterThanOrEqual(44);
     }
     await expect(page.locator('#drawer-close')).toBeVisible();
+    // S6: the field the drawer can focus must not trigger iOS zoom.
+    const searchFont = await page
+        .locator('#drawer-search')
+        .evaluate(el => getComputedStyle(el).fontSize);
+    expect(searchFont).toBe('16px');
     expect(errors).toEqual([]);
 });

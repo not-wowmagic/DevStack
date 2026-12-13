@@ -195,7 +195,7 @@
 /* Breakpoints (PR8/T83) — three bands, one convention, each boundary width
  * belongs to the larger band:
  *   1024px and up  desktop: sidebar rail + lesson/editor side by side
- *   900–1023px     tablet: sidebar becomes the drawer, panes stack
+ *   900–1023px     tablet: sidebar rail stays in flow, panes stack
  *   768–899px      large phone/small tablet: stacked panes, drawer nav
  *   <=767px        phone: Lesson/Code segmented toggle, drawer nav
  * Media queries use inclusive integer bounds (1023/899/767) so no rule pair
@@ -209,20 +209,31 @@
         overflow-y: auto;
     }
 
+    /* The lesson row must take its content height so the page (main-view)
+       scrolls; with the inherited overflow-y:auto the row collapsed to a
+       109px nested scroller at 768 and hid the lesson text (S1). */
     .lesson-panel {
         border-right: none;
         border-bottom: 1px solid var(--color-border);
         padding: var(--gutter-sm);
+        overflow-y: visible;
     }
 
-    /* No fixed pane height: the sandbox is as tall as its content, with a
-       viewport-relative floor so the editor stays usable (T77). */
+    /* No fixed pane height: the sandbox must size to its content (editor floor
+       + console). A pane min-height captured the row and let children overflow;
+       max-content makes the flex column take both children's heights. */
     .sandbox-pane {
-        min-height: 60dvh;
+        height: max-content;
     }
 
     .sandbox-pane .editor-window {
-        min-height: 35dvh;
+        min-height: max(35dvh, 224px);
+    }
+
+    /* Keep the declared console height in stacked bands too: without this the
+       panel shrinks (measured 131px at 844x390) instead of the page scrolling. */
+    .console-panel {
+        flex: 0 0 auto;
     }
 }
 
@@ -274,8 +285,12 @@
     }
 
     .lesson-panel {
+        /* Own scroller on phones: switching to Code (display:none) must not
+           reset the reading position when the reader comes back (S5). */
+        flex: 1 1 auto;
+        min-height: 0;
         padding: var(--gutter);
-        overflow-y: visible;
+        overflow-y: auto;
         border-bottom: none;
     }
 
@@ -309,9 +324,16 @@
 }
 
 /* The mobile logo mark alone is enough under 600px; the full wordmark plus
-   five touch-sized controls would otherwise squeeze the header. */
+   five touch-sized controls would otherwise squeeze the header. Below 360px
+   even the mark overlaps the search button, so it leaves the flow entirely. */
 @media (max-width: 599px) {
     .logo-text {
+        display: none;
+    }
+}
+
+@media (max-width: 359px) {
+    .logo {
         display: none;
     }
 }

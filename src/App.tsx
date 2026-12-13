@@ -36,9 +36,11 @@ function App() {
     // session (not persisted) — the smallest state that keeps both panes
     // mounted so the editor draft and console output survive a tab switch.
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [drawerFocus, setDrawerFocus] = useState<'search' | 'close'>('close');
     const [mobilePane, setMobilePane] = useState<MobilePane>('lesson');
     const isMobile = useMediaQuery('(max-width: 767px)');
     const isDrawerBand = useMediaQuery('(max-width: 899px)');
+    const drawerActive = drawerOpen && isDrawerBand;
 
     const persistedRef = useRef(persisted);
     const saveTimer = useRef<number | undefined>(undefined);
@@ -172,6 +174,25 @@ function App() {
 
     const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
+    // Crossing 900px while the modal is open must clear the state, otherwise
+    // the hidden triggers keep aria-expanded=true and rotating back reopens
+    // the dialog by itself (S3). A media-query event keeps the state update
+    // out of an effect body.
+    useEffect(() => {
+        if (typeof window.matchMedia !== 'function') return;
+        const media = window.matchMedia('(max-width: 899px)');
+        const onChange = (event: MediaQueryListEvent) => {
+            if (!event.matches) setDrawerOpen(false);
+        };
+        media.addEventListener('change', onChange);
+        return () => media.removeEventListener('change', onChange);
+    }, []);
+
+    const openDrawer = (focus: 'search' | 'close') => {
+        setDrawerFocus(focus);
+        setDrawerOpen(true);
+    };
+
     const handleLanguageChange = (langId: LanguageId) => {
         if (langId === route.langId) return;
         // Clear synchronously so the loading window never renders the
@@ -267,12 +288,12 @@ function App() {
                         theme: prev.theme === 'dark' ? 'light' : 'dark',
                     }))
                 }
-                drawerOpen={drawerOpen}
-                onOpenDrawer={() => setDrawerOpen(true)}
-                onOpenSearch={() => setDrawerOpen(true)}
+                drawerOpen={drawerActive}
+                onOpenDrawer={() => openDrawer('close')}
+                onOpenSearch={() => openDrawer('search')}
             />
 
-            <div className="app-body" inert={(drawerOpen && isDrawerBand) || undefined}>
+            <div className="app-body" inert={drawerActive || undefined}>
                 {!isDrawerBand && (
                     <Sidebar
                         lessons={filteredLessons}
@@ -364,11 +385,12 @@ function App() {
                 </main>
             </div>
 
-            {drawerOpen && isDrawerBand && (
+            {drawerActive && (
                 <MobileDrawer
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
                     onClose={closeDrawer}
+                    initialFocus={drawerFocus}
                 >
                     <Sidebar
                         lessons={filteredLessons}
