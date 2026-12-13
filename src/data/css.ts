@@ -125,4 +125,36 @@ export const lessons: Lesson[] = [
             ],
         },
     },
+    {
+        id: 'grid',
+        title: '4. CSS Grid',
+        icon: 'ruler',
+        previewHtml:
+            '<div class="grid"><div class="cell">1</div><div class="cell">2</div><div class="cell">3</div><div class="cell">4</div></div>',
+        content: {
+            heading: 'CSS Grid',
+            intro: 'Grid lays out items in rows and columns at once. It is the right tool for two-dimensional layouts.',
+            concept:
+                'display: grid turns the container into a grid. grid-template-columns defines the tracks and gap spaces them without margins.',
+            task: 'Study the two-column grid in the preview. Change repeat(2, 1fr) to repeat(4, 1fr) and watch the row become four cells wide.',
+            steps: [
+                'Set display: grid on the container',
+                'Define tracks with grid-template-columns',
+                'Use gap for spacing between cells',
+            ],
+            example:
+                '.grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 12px;\n}',
+            starterCode:
+                '.grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 12px;\n  padding: 16px;\n}\n\n.cell {\n  background: #3b82f6;\n  color: white;\n  padding: 24px;\n  border-radius: 8px;\n  text-align: center;\n}',
+            syntaxTable: [
+                { syntax: 'display: grid', description: 'Create a grid container' },
+                {
+                    syntax: 'grid-template-columns: repeat(2, 1fr)',
+                    description: 'Two equal columns',
+                },
+                { syntax: 'gap: 12px', description: 'Space between rows and columns' },
+                { syntax: 'grid-column: span 2', description: 'Make an item span two tracks' },
+            ],
+        },
+    },
 ];
