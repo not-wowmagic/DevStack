@@ -349,4 +349,39 @@ export const lessons: Lesson[] = [
         ],
         solution: 'raw = "  DevStack  "\nprint(raw.strip().upper())',
     },
+    {
+        id: 'comprehensions',
+        title: '10. Comprehensions',
+        icon: 'list',
+        content: {
+            heading: 'List Comprehensions',
+            intro: 'A list comprehension builds a list in one expression. It is the idiomatic Python way to transform or filter a sequence.',
+            concept:
+                'The shape is [expression for item in iterable if condition]. The optional if filters before the expression is evaluated.',
+            task: 'Given numbers = [1, 2, 3, 4], print their squares as a list using a comprehension.',
+            steps: [
+                'Write [n * n for n in numbers]',
+                'Keep the brackets so the result is a list',
+                'Print the resulting list',
+            ],
+            example: 'numbers = [1, 2, 3, 4]\nprint([n * n for n in numbers])',
+            starterCode:
+                'numbers = [1, 2, 3, 4]\n\n# Build and print the list of squares with a comprehension\n',
+            syntaxTable: [
+                { syntax: '[expr for x in items]', description: 'Transform every item' },
+                {
+                    syntax: '[expr for x in items if cond]',
+                    description: 'Filter while transforming',
+                },
+                { syntax: 'sum(items)', description: 'Add numeric items together' },
+                { syntax: 'range(n)', description: 'Numbers 0 through n-1' },
+            ],
+        },
+        check: { expectStdoutEquals: '[1, 4, 9, 16]' },
+        hints: [
+            'The expression is n * n inside the brackets.',
+            'Print the list itself; Python formats it with commas and spaces.',
+        ],
+        solution: 'numbers = [1, 2, 3, 4]\nprint([n * n for n in numbers])',
+    },
 ];
