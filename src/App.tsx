@@ -44,6 +44,7 @@ function App() {
 
     const persistedRef = useRef(persisted);
     const saveTimer = useRef<number | undefined>(undefined);
+    const mainViewRef = useRef<HTMLElement>(null);
 
     const updatePersisted = useCallback((mutator: (prev: PersistedState) => PersistedState) => {
         const next = mutator(persistedRef.current);
@@ -164,6 +165,12 @@ function App() {
     );
     const activeLesson = lessons[activeLessonIndex] ?? null;
     const selectedLangMeta = languages.find(l => l.id === selectedLanguage);
+
+    // On the stacked bands the page scroller is main-view, so a lesson change
+    // must also return it to the top (the panel resets its own scroller).
+    useEffect(() => {
+        mainViewRef.current?.scrollTo({ top: 0 });
+    }, [activeLessonId]);
 
     const navigate = useCallback((next: Route) => {
         if (isSameRoute(routeRef.current, next)) return;
@@ -308,7 +315,7 @@ function App() {
                     />
                 )}
 
-                <main className="main-view" role="main" data-pane={mobilePane}>
+                <main className="main-view" role="main" data-pane={mobilePane} ref={mainViewRef}>
                     {isMobile && (
                         <div
                             className="pane-tabs"

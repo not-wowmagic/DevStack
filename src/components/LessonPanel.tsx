@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import { useEffect, useRef, type HTMLAttributes } from 'react';
 import type { Lesson } from '@/data/schema';
 import SyntaxTable from './SyntaxTable';
 import { LessonIcon } from './icons';
@@ -26,11 +26,24 @@ function LessonPanel({
     hasPrev,
     panelProps,
 }: LessonPanelProps) {
+    const panelRef = useRef<HTMLElement>(null);
+
+    // A new lesson starts at its heading, even when the previous one was
+    // scrolled (mobile pane scroller or the desktop lesson column).
+    useEffect(() => {
+        panelRef.current?.scrollTo({ top: 0 });
+    }, [lesson?.id]);
+
     if (!lesson) return null;
     const { content } = lesson;
 
     return (
-        <section className="lesson-panel" aria-label="Lesson content" {...panelProps}>
+        <section
+            className="lesson-panel"
+            aria-label="Lesson content"
+            ref={panelRef}
+            {...panelProps}
+        >
             <div className="lesson-panel-inner">
                 {/* Breadcrumb */}
                 <nav className="lesson-breadcrumb" aria-label="Breadcrumb">

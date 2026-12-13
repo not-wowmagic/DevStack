@@ -150,7 +150,7 @@ Branch: `feat/pr08-responsive-mobile` off `origin/main` @ `783ab44` (PR7 merge).
 
 | ID  | State | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T77 | done  | Fixed sandbox heights deleted; <=1023px stacks lesson over editor; the lesson row takes its content height (page scrolls), the sandbox is `height: max-content` with an editor floor of `max(35dvh, 224px)`, and the console keeps its 240px. The phone band uses `calc(100dvh - header - tabs)` and a `45dvh` editor. Measured: 390x844 sandbox 728 / editor 528 / console 200; 768x600 sandbox 464 / editor 224 / console 240; `consoleInPane: true`, no clipping. |
+| T77 | done  | Fixed sandbox heights deleted; <=1023px stacks lesson over editor; the lesson row takes its content height (page scrolls), the sandbox is `height: max-content` with an editor floor of `max(35dvh, 224px)`, and the console keeps its 240px. The phone band uses `calc(100dvh - header - tabs)` and a `45dvh` editor. Measured: 390x844 sandbox 727 / editor 527 / console 200; 768x600 sandbox 464 / editor 224 / console 240; `consoleInPane: true`, no clipping. |
 | T78 | done  | Sidebar becomes a modal drawer <900px (`#menu-toggle` -> `#lesson-drawer`). Focus moves into the dialog (close from the menu, search from the search button) and returns to the trigger on close, Tab trapped, Esc and overlay click close, background `inert`, `aria-expanded`/`aria-controls`, `aria-modal`; measured no shell width/x shift on open.                                                                                                              |
 | T79 | done  | Phone tablist (`role=tablist/tab/tabpanel`, automatic activation with arrows/Home/End) switches Lesson/Code; both panes stay mounted so editor draft, console and lesson scroll position survive; `<768` only, 768+ shows both panes. Choice logged in DECISIONS.md.                                                                                                                                                                                                 |
 | T80 | done  | TopNav search icon (<900px) opens the drawer and focuses its search input; drawer search filters the live lesson list (PR3 search state shared). Smallest working phone search path; palette remains PR9.                                                                                                                                                                                                                                                            |
@@ -221,13 +221,13 @@ pyodide remain lazy) · audit **0 vulnerabilities** (dompurify/monaco pair
 dead) · tests 57 passed · Playwright 32/32 · budget HARD gate PASS
 (initial JS ≤120,000 / CSS ≤20,000).
 
-After PR8 (measured in-branch): initial JS gzip 80,358 B (PR7 79,018
-+1,340: drawer, tablist, media-query hook and icons) - CSS gzip 5,391 B
-(PR7 4,804, +587 for the drawer/panes/touch-target layer; still under the
+After PR8 (measured in-branch): initial JS gzip 80,384 B (PR7 79,018
++1,366: drawer, tablist, media-query hook and icons) - CSS gzip 5,406 B
+(PR7 4,804, +602 for the drawer/panes/touch-target layer; still under the
 20,000 budget) - runtime deps unchanged - tests 57 passed - Playwright 74
 collected: 73 passed + 1 intentional skip (coarse-pointer targets run only in
 the touch project) - colour-token gate PASS (30 files, 1 allowlisted literal) -
-budgets PASS (JS 80,358 <= 120,000 / CSS 5,391 <= 20,000).
+budgets PASS (JS 80,384 <= 120,000 / CSS 5,406 <= 20,000).
 
 ## Push auth - resolved (2026-12-13)
 

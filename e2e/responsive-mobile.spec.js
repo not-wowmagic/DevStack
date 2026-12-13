@@ -180,6 +180,28 @@ test('phone: edit and run from the Code pane', async ({ page }) => {
     await expect(page.locator('.console-output')).toContainText('4242', {
         timeout: 15000,
     });
+
+    // S11: a long file must scroll inside the editor, not grow the pane and
+    // push the console below the fold.
+    const longCode = Array.from({ length: 60 }, (_, i) => `console.log(${i})`).join('\n');
+    await page.locator('.cm-content').click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.insertText(longCode);
+    await expect
+        .poll(() =>
+            page.locator('.cm-scroller').evaluate(el => el.scrollHeight > el.clientHeight + 1),
+        )
+        .toBe(true);
+    const longPane = await page.evaluate(() => {
+        const pane = document.querySelector('.sandbox-pane').getBoundingClientRect();
+        const consoleBox = document.querySelector('.console-panel').getBoundingClientRect();
+        return {
+            height: Math.round(pane.height),
+            consoleInside: consoleBox.bottom <= pane.bottom + 1,
+        };
+    });
+    expect(longPane.height).toBeLessThan(760);
+    expect(longPane.consoleInside).toBe(true);
     expect(errors).toEqual([]);
 });
 
@@ -189,10 +211,19 @@ test('phone: back and forward still work after navigating from the drawer', asyn
     await page.goto('/');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
 
+    // Scrolled reading position must not carry into the next lesson.
+    const beforeScroll = await page.locator('.lesson-panel').evaluate(el => {
+        el.scrollTop = el.scrollHeight;
+        return el.scrollTop;
+    });
+    expect(beforeScroll).toBeGreaterThan(50);
+
     await page.click('#menu-toggle');
     await page.click('#lesson-btn-variables');
     await expect(page.locator('.lesson-heading')).toHaveText('Variables');
     await expect(page.locator('#lesson-drawer')).toHaveCount(0);
+    const afterScroll = await page.locator('.lesson-panel').evaluate(el => el.scrollTop);
+    expect(afterScroll).toBe(0);
 
     await page.goBack();
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
@@ -264,29 +295,32 @@ test('crossing 900px closes the drawer and it does not reopen on return', async 
     expect(errors).toEqual([]);
 });
 
-test('320px phone: header triggers do not overlap', async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto('/#/python/intro');
-    await expect(page.locator('.lesson-heading')).toBeVisible();
+test.describe('320px coarse phone header', () => {
+    test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
-    const header = await page.evaluate(() => {
-        const left = document.querySelector('.nav-left').getBoundingClientRect();
-        const right = document.querySelector('.nav-right').getBoundingClientRect();
-        const logo = document.querySelector('.logo');
-        return {
-            leftRight: Math.round(left.right),
-            rightLeft: Math.round(right.left),
-            rightRight: Math.round(right.right),
-            innerWidth: window.innerWidth,
-            logoDisplay: getComputedStyle(logo).display,
-        };
+    test('header triggers do not overlap', async ({ page }) => {
+        const errors = collectErrors(page);
+        await page.goto('/#/python/intro');
+        await expect(page.locator('.lesson-heading')).toBeVisible();
+
+        const header = await page.evaluate(() => {
+            const left = document.querySelector('.nav-left').getBoundingClientRect();
+            const right = document.querySelector('.nav-right').getBoundingClientRect();
+            const logo = document.querySelector('.logo');
+            return {
+                leftRight: Math.round(left.right),
+                rightLeft: Math.round(right.left),
+                rightRight: Math.round(right.right),
+                innerWidth: window.innerWidth,
+                logoDisplay: getComputedStyle(logo).display,
+            };
+        });
+        expect(header.logoDisplay).toBe('none');
+        expect(header.rightLeft).toBeGreaterThanOrEqual(header.leftRight - 1);
+        expect(header.rightRight).toBeLessThanOrEqual(header.innerWidth);
+        expect(await horizontalOverflow(page)).toBe(false);
+        expect(errors).toEqual([]);
     });
-    expect(header.logoDisplay).toBe('none');
-    expect(header.rightLeft).toBeGreaterThanOrEqual(header.leftRight - 1);
-    expect(header.rightRight).toBeLessThanOrEqual(header.innerWidth);
-    expect(await horizontalOverflow(page)).toBe(false);
-    expect(errors).toEqual([]);
 });
 
 test('coarse pointers: header, drawer and pane controls meet the 44px target', async ({

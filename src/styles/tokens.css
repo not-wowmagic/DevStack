@@ -41,7 +41,7 @@
     --sidebar-w: 272px;
     --row-h: 40px;
     --console-header-h: 40px;
-    --tabs-h: 56px;
+    --tabs-h: 57px;
     --gutter: var(--space-5);
     --gutter-sm: var(--space-4);
 
@@ -59,6 +59,6 @@
 @media (pointer: coarse) {
     :root {
         --console-header-h: 44px;
-        --tabs-h: 60px;
+        --tabs-h: 61px;
     }
 }

@@ -16,12 +16,14 @@ const FOCUSABLE =
 
 /**
  * MobileDrawer (PR8/T78): modal lesson navigation under 900px.
- * - Focus moves to the drawer search field on open and returns to the
- *   element that opened it on unmount.
+ * - Focus starts on `initialFocus` (Close from the menu button, Search from
+ *   the search affordance) and returns to the connected, visible trigger on
+ *   unmount.
  * - Escape and an overlay click close it.
  * - Tab is trapped inside the panel; aria-modal hides the background from AT.
- * - Body scroll is locked while open, and the overlay is fixed so opening it
- *   never shifts the page.
+ * - The body already has `overflow: hidden`; the fixed overlay covers the only
+ *   scroller (`.main-view`), which is `inert` while open, so nothing scrolls
+ *   behind the drawer. Opening it never shifts the page.
  */
 function MobileDrawer({
     searchQuery,

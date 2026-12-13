@@ -303,15 +303,18 @@
         font-size: 0.9375rem;
     }
 
-    /* The active pane fills the viewport under the header and the toggle,
-       minus whatever the console panel needs; taller content scrolls. */
+    /* A definite Code-pane height keeps the editor as a scroller: with an
+       auto/max-content height a 40-line file grew the pane to 1306px and
+       pushed the console below the fold (S11). The floor lets short viewports
+       scroll the page instead of squeezing the editor or console. */
     .sandbox-pane {
         flex: 0 0 auto;
-        min-height: calc(100dvh - var(--header-h) - var(--tabs-h));
+        height: calc(100dvh - var(--header-h) - var(--tabs-h));
+        min-height: calc(max(45dvh, 224px) + 200px);
     }
 
     .sandbox-pane .editor-window {
-        min-height: 45dvh;
+        min-height: max(45dvh, 224px);
     }
 
     /* T81: the console is a sibling in the Code pane's flow, never sticky
