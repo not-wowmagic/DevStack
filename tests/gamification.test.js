@@ -62,7 +62,7 @@ describe('T124 levels', () => {
         expect(xpToNext(300)).toBe(0);
         expect(xpToNext(100000)).toBe(0);
         expect(levelForXp(100000).level).toBe(5);
-        expect(Number.isFinite(levelSpan(100000))).toBe(true);
+        expect(levelSpan(100000)).toBe(1);
     });
 });
 
@@ -176,7 +176,7 @@ function progressFor(map) {
 }
 
 describe('T127 badge evaluator', () => {
-    it('defines the six required badges plus one finisher per track', () => {
+    it('defines the four global badges plus one finisher per track', () => {
         const ids = BADGES.map(badge => badge.id);
         expect(ids).toContain('first-check-pass');
         expect(ids).toContain('polyglot');

@@ -114,12 +114,12 @@ describe('T129 import validation', () => {
         ).toBe(false);
     });
 
-    it('rejects huge strings with a friendly error', () => {
+    it('rejects an oversized draft string with the size copy', () => {
         const base = sampleState();
-        const huge = 'x'.repeat(50_001);
+        const huge = 'x'.repeat(5_000_001);
         const result = parse(envelope({ ...base, code: { 'javascript/intro': huge } }));
         expect(result.ok).toBe(false);
-        expect(result.error).toBeTruthy();
+        expect(result.error).toMatch(/too large/i);
     });
 
     it('rejects a file over the size cap before parsing', () => {
@@ -138,7 +138,7 @@ describe('T129 import validation', () => {
         expect(result.state.progress.javascript.extra).toBeUndefined();
     });
 
-    it('sanitises __proto__ and constructor keys', () => {
+    it('rejects __proto__ and constructor keys without polluting anything', () => {
         const raw = JSON.parse(serializeExport(sampleState()));
         for (const [target, key, value] of [
             [raw.state.code, '__proto__', 'polluted'],
@@ -154,15 +154,11 @@ describe('T129 import validation', () => {
             });
         }
         const result = parseImport(JSON.stringify(raw));
-        expect(result.ok).toBe(true);
-        expect(Object.getPrototypeOf(result.state.code)).toBe(Object.prototype);
-        expect(Object.getPrototypeOf(result.state.progress)).toBe(Object.prototype);
-        expect(Object.hasOwn(result.state.code, '__proto__')).toBe(false);
-        expect(Object.hasOwn(result.state.code, 'constructor')).toBe(false);
-        expect(Object.hasOwn(result.state.progress, '__proto__')).toBe(false);
-        expect(Object.hasOwn(result.state.lastLesson, '__proto__')).toBe(false);
-        // The global object is untouched.
+        expect(result.ok).toBe(false);
+        expect(result.error).toBeTruthy();
+        // The global object is untouched either way.
         expect({}.polluted).toBeUndefined();
+        expect(Object.getPrototypeOf({})).toBe(Object.prototype);
     });
 
     it('filters badge ids that this build does not know', () => {

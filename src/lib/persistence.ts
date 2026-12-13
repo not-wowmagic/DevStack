@@ -2,6 +2,7 @@
 // migration-safe `lastLesson` reconciliation field (see DECISIONS.md).
 // Safe-parse contract: missing/corrupt/wrong-shape/future data -> defaults
 // (+ console.warn), never a crash. Future versions are backed up raw first.
+import { XP_FIRST_PASS, XP_MANUAL_COMPLETE } from './store';
 
 export const STORAGE_KEY = 'devstack.v1';
 export const BACKUP_KEY = 'devstack.v1.backup';
@@ -151,17 +152,35 @@ export function parsePersisted(raw: string | null): PersistedState {
         return defaultPersistedState();
     }
     const streakRaw = isRecord(parsed.streak) ? parsed.streak : {};
+    const progress = sanitizeProgress(parsed.progress);
+    // PR12 migration: a PR11 payload has no manualAwarded. Seed both award
+    // lists from real progress and derive the XP they imply, so a returning
+    // learner neither re-earns XP for an old pass nor gets badges without XP.
+    const legacy = parsed.manualAwarded === undefined;
+    const keysFor = (field: 'passed' | 'manuallyCompleted') => [
+        ...new Set(
+            Object.entries(progress).flatMap(([track, entry]) =>
+                entry[field].map(id => `${track}/${id}`),
+            ),
+        ),
+    ];
+    const firstPassAwarded = legacy ? keysFor('passed') : stringArray(parsed.firstPassAwarded);
+    const manualAwarded = legacy ? keysFor('manuallyCompleted') : stringArray(parsed.manualAwarded);
+    const xp = legacy
+        ? firstPassAwarded.length * XP_FIRST_PASS + manualAwarded.length * XP_MANUAL_COMPLETE
+        : finiteNumber(parsed.xp);
     return {
         version: 1,
-        progress: sanitizeProgress(parsed.progress),
+        progress,
         code: sanitizeCodeRecord(parsed.code),
-        xp: finiteNumber(parsed.xp),
-        firstPassAwarded: stringArray(parsed.firstPassAwarded),
+        xp,
+        firstPassAwarded,
         badges: stringArray(parsed.badges),
-        manualAwarded: stringArray(parsed.manualAwarded),
+        manualAwarded,
         streak: {
             lastActiveDate:
-                typeof streakRaw.lastActiveDate === 'string' && streakRaw.lastActiveDate.length > 0
+                typeof streakRaw.lastActiveDate === 'string' &&
+                /^\d{4}-\d{2}-\d{2}$/.test(streakRaw.lastActiveDate)
                     ? streakRaw.lastActiveDate
                     : null,
             current: finiteNumber(streakRaw.current),
@@ -232,5 +251,9 @@ export function savePersisted(
  * the interface does not flash to another theme mid-reset.
  */
 export function resetProgress(state: PersistedState): PersistedState {
-    return { ...defaultPersistedState(), theme: state.theme };
+    return {
+        ...defaultPersistedState(),
+        theme: state.theme,
+        consoleOpen: state.consoleOpen,
+    };
 }

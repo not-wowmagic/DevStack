@@ -4,12 +4,15 @@ import { PROFILE_COPY } from './profileCopy';
 
 // PR12/T129: export envelope and strict import validation. Import rejects
 // wrong versions/shapes/types with friendly copy and leaves the store
-// untouched; unknown keys are dropped and dangerous keys are sanitised.
+// untouched; unknown keys are dropped and dangerous prototype keys reject the
+// whole file. Caps are sized so any state localStorage can hold round-trips.
 
 export const EXPORT_APP = 'DevStack';
 export const EXPORT_VERSION = 1;
-export const MAX_IMPORT_BYTES = 1_000_000;
-const MAX_STRING = 50_000;
+/** 8 MB of JSON: above any state a browser can store, so own exports import. */
+export const MAX_IMPORT_BYTES = 8_000_000;
+/** A single draft/string cap, also above a realistic editor draft. */
+const MAX_STRING = 5_000_000;
 const MAX_LIST = 1_000;
 
 export interface ProgressExport {
@@ -52,7 +55,7 @@ function safeProgress(value: unknown): Record<string, ProgressEntry> | null {
     if (!isRecord(value)) return null;
     const out: Record<string, ProgressEntry> = {};
     for (const [key, raw] of Object.entries(value)) {
-        if (!safeKey(key)) continue;
+        if (!safeKey(key)) return null;
         if (!isRecord(raw)) return null;
         const passed = safeStringArray(raw.passed);
         const manual = safeStringArray(raw.manuallyCompleted);
@@ -67,7 +70,7 @@ function safeStringRecord(value: unknown): Record<string, string> | null {
     if (!isRecord(value)) return null;
     const out: Record<string, string> = {};
     for (const [key, raw] of Object.entries(value)) {
-        if (!safeKey(key)) continue;
+        if (!safeKey(key)) return null;
         if (typeof raw !== 'string' || raw.length > MAX_STRING) return null;
         out[key] = raw;
     }
@@ -78,7 +81,7 @@ function safeArrayRecord(value: unknown): Record<string, string[]> | null {
     if (!isRecord(value)) return null;
     const out: Record<string, string[]> = {};
     for (const [key, raw] of Object.entries(value)) {
-        if (!safeKey(key)) continue;
+        if (!safeKey(key)) return null;
         const list = safeStringArray(raw);
         if (!list) return null;
         out[key] = list;
@@ -90,7 +93,7 @@ function safeHintRecord(value: unknown): Record<string, number> | null {
     if (!isRecord(value)) return null;
     const out: Record<string, number> = {};
     for (const [key, raw] of Object.entries(value)) {
-        if (!safeKey(key)) continue;
+        if (!safeKey(key)) return null;
         const count = safeNumber(raw, 0, 2);
         if (count === null) return null;
         out[key] = Math.floor(count);
@@ -147,10 +150,19 @@ function parseState(value: unknown): PersistedState | null {
     };
 }
 
+function hasOversizedString(value: unknown, depth = 0): boolean {
+    if (depth > 8) return false;
+    if (typeof value === 'string') return value.length > MAX_STRING;
+    if (Array.isArray(value)) return value.some(item => hasOversizedString(item, depth + 1));
+    if (isRecord(value))
+        return Object.values(value).some(item => hasOversizedString(item, depth + 1));
+    return false;
+}
+
 /**
  * Parse an exported JSON string. Unknown keys are dropped; version/shape/type
  * failures reject the whole import so the live store is never partially
- * applied. Dangerous `__proto__`/constructor keys are skipped.
+ * applied. Dangerous `__proto__`/constructor/prototype keys reject the file.
  */
 export function parseImport(raw: string): ImportResult {
     if (raw.length > MAX_IMPORT_BYTES) {
@@ -168,6 +180,9 @@ export function parseImport(raw: string): ImportResult {
     }
     if (parsed.app !== EXPORT_APP || !isRecord(parsed.state)) {
         return { ok: false, error: PROFILE_COPY.importInvalid };
+    }
+    if (hasOversizedString(parsed.state)) {
+        return { ok: false, error: PROFILE_COPY.importSize };
     }
     const state = parseState(parsed.state);
     return state ? { ok: true, state } : { ok: false, error: PROFILE_COPY.importShape };

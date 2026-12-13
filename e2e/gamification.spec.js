@@ -193,11 +193,15 @@ test('two-step reset clears progress, keeps the theme and returns to the first l
     await expect(panel.locator('.profile-reset-confirm')).toContainText(
         'clears XP, streaks, badges, lesson completion and saved code drafts',
     );
-    await expect(panel.locator('#profile-reset-cancel')).toBeFocused();
+    await expect(panel.locator('.profile-reset-confirm')).toContainText(
+        'theme and console preferences stay',
+    );
+    await expect(panel.locator('.profile-reset-confirm')).toBeFocused();
     await panel.locator('#profile-reset-cancel').click();
     await expect(panel.locator('.profile-reset-confirm')).toHaveCount(0);
     await expect(panel).toContainText('10 XP');
 
+    await page.evaluate(() => window.localStorage.setItem('devstack.v1.backup', '{"raw":1}'));
     await panel.locator('#profile-reset').click();
     await panel.locator('#profile-reset-confirm').click();
     await expect(page).toHaveURL(/#\/python\/intro$/);
@@ -215,6 +219,7 @@ test('two-step reset clears progress, keeps the theme and returns to the first l
     expect(state.progress).toEqual({});
     expect(state.code).toEqual({});
     expect(state.theme).toBe('dark');
+    expect(await page.evaluate(() => window.localStorage.getItem('devstack.v1.backup'))).toBeNull();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await closeProfile(page);
     expect(errors).toEqual([]);
@@ -249,6 +254,7 @@ test('a visiting streak extends once per local day and shows neutral copy', asyn
     await expect(page.locator('.lesson-heading')).toBeVisible();
     const panel = await openProfile(page);
     await expect(panel).toContainText('7-day streak');
+    await expect(panel).toContainText('Missing a day just starts a new count');
     await expect(panel).not.toContainText('missed');
     await expect(panel).not.toContainText('lost');
     await expect(panel).toContainText('1 of 9 earned');

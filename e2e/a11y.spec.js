@@ -112,6 +112,7 @@ const PROFILE_SEED = {
     xp: 84,
     firstPassAwarded: ['javascript/intro'],
     badges: ['first-check-pass'],
+    manualAwarded: [],
     progress: {
         javascript: { completed: ['intro'], passed: ['intro'], manuallyCompleted: [] },
     },

@@ -28,7 +28,7 @@ export const PROFILE_COPY = {
     resetButton: 'Reset all progress',
     resetConfirmTitle: 'Reset everything?',
     resetConfirmBody:
-        'This clears XP, streaks, badges, lesson completion and saved code drafts in this browser. Your theme preference stays. This cannot be undone.',
+        'This clears XP, streaks, badges, lesson completion and saved code drafts in this browser. Your theme and console preferences stay. This cannot be undone.',
     resetConfirm: 'Yes, reset my progress',
     resetCancel: 'Keep my progress',
     resetDone: 'Progress reset.',

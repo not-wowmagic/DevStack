@@ -9,6 +9,7 @@ import ProfilePanel from './components/ProfilePanel';
 import { languages, loadLessons } from '@/data/index';
 import type { LanguageId, Lesson } from '@/data/schema';
 import {
+    BACKUP_KEY,
     loadPersisted,
     resetProgress,
     savePersisted,
@@ -29,7 +30,7 @@ import {
     toggleStep,
 } from '@/lib/store';
 import { localDateKey, nextStreak } from '@/lib/streak';
-import { parseImport, serializeExport, type ImportResult } from '@/lib/transfer';
+import { MAX_IMPORT_BYTES, parseImport, serializeExport, type ImportResult } from '@/lib/transfer';
 import { PROFILE_COPY } from '@/lib/profileCopy';
 import type { CheckLanguage } from '@/lib/checks/runCheck';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -386,8 +387,12 @@ function App() {
     };
 
     // PR12/T129: a valid import replaces the store atomically and saves at
-    // once so a reload cannot resurrect the previous profile.
+    // once so a reload cannot resurrect the previous profile. The file size is
+    // checked before reading so a huge pick cannot freeze the tab.
     const handleImport = async (file: File): Promise<ImportResult> => {
+        if (file.size > MAX_IMPORT_BYTES) {
+            return { ok: false, error: PROFILE_COPY.importSize };
+        }
         let raw: string;
         try {
             raw = await file.text();
@@ -405,13 +410,14 @@ function App() {
         return { ok: true, state: next };
     };
 
-    // PR12/T130: reset clears progress but keeps the theme (see DECISIONS).
+    // PR12/T130: reset clears progress but keeps theme + console preferences.
     const handleReset = () => {
         const next = resetProgress(persistedRef.current);
         window.clearTimeout(saveTimer.current);
         saveTimer.current = undefined;
         try {
             window.localStorage.removeItem(STORAGE_KEY);
+            window.localStorage.removeItem(BACKUP_KEY);
         } catch {
             // Private mode: nothing was stored, the in-memory reset still applies.
         }

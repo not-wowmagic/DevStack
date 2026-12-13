@@ -76,7 +76,7 @@ export function levelSpan(xp: number): number {
     const safe = Number.isFinite(xp) ? Math.max(0, xp) : 0;
     const index = LEVELS.findIndex(level => level.level === levelForXp(safe).level);
     const next = LEVELS[index + 1];
-    return next ? next.minXp - LEVELS[index].minXp : Math.max(1, LEVELS[index].minXp + 1);
+    return next ? next.minXp - LEVELS[index].minXp : 1;
 }
 
 export function awardFirstPass(

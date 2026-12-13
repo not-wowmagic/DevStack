@@ -293,16 +293,16 @@ Method: lessons were drafted sequentially (no fan-out used) from the existing pe
 
 Branch: `feat/pr12-gamification-profile` off `origin/main` @ `b92c618` (PR11 merge).
 
-| ID   | Surface             | Evidence                                                                                                                                                                          |
-| ---- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T124 | xp/levels store     | pure levelForXp/xpIntoLevel/xpToNext/levelSpan + award helpers, unit-tested at 0, exact thresholds, one below/above, max and large values                                         |
-| T125 | award on completion | +10 first check pass, +4 first manual complete, keyed `lang/lesson`; repeats award 0; e2e repeat check leaves XP unchanged                                                        |
-| T126 | streak              | local-date maths with injected today; same day, next day, gap reset, longest retained, month/year/leap boundaries, DST-safe day keys, clock-backwards guard                       |
-| T127 | badges              | 9 definitions (first pass, polyglot, ten checks, seven-day, 5 track finishers) + pure evaluator; earned/locked boundaries and idempotence tested                                  |
-| T128 | ProfilePanel        | sidebar slot: level, ARIA progressbar (min/max/now), flame streak, collapsible badge shelf with locked requirements, empty state, theme tokens, 272px layout                      |
-| T129 | export/import       | dated JSON download; strict version/shape/type validation; 1 MB cap; 50k string cap; unknown keys dropped; `__proto__`/`constructor` sanitised; badges filtered; no partial apply |
-| T130 | reset               | two-step inline confirm (no window.confirm); clears progress/XP/badges/streak/drafts/ticks/hints/console, keeps theme; returns to python/intro and focuses main                   |
-| T131 | e2e                 | 12 gamification tests across desktop+mobile; axe adds profile 1440/390 light+dark (56 scans)                                                                                      |
+| ID   | Surface             | Evidence                                                                                                                                                                                                                |
+| ---- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T124 | xp/levels store     | pure levelForXp/xpIntoLevel/xpToNext/levelSpan + award helpers, unit-tested at 0, exact thresholds, one below/above, max and large values                                                                               |
+| T125 | award on completion | +10 first check pass, +4 first manual complete, keyed `lang/lesson`; repeats award 0; PR11 profiles seed awards + implied XP on load; e2e repeat leaves XP unchanged                                                    |
+| T126 | streak              | local-date maths with injected today; same day, next day, gap reset, longest retained, month/year/leap boundaries, DST-safe day keys, clock-backwards guard                                                             |
+| T127 | badges              | 9 definitions (first pass, polyglot, ten checks, seven-day, 5 track finishers) + pure evaluator; earned/locked boundaries and idempotence tested                                                                        |
+| T128 | ProfilePanel        | sidebar slot: level, ARIA progressbar (min/max/now), flame streak, collapsible badge shelf with locked requirements, empty state, theme tokens, 272px layout                                                            |
+| T129 | export/import       | dated JSON download; strict version/shape/type validation; 8 MB raw and 5M-char string caps (above browser storage); unknown keys dropped; `__proto__`/`constructor` reject the file; badges filtered; no partial apply |
+| T130 | reset               | two-step inline confirm (no window.confirm); clears progress/XP/badges/streak/drafts/ticks/hints, keeps theme+console; returns to python/intro and focuses main                                                         |
+| T131 | e2e                 | 12 gamification tests across desktop+mobile; axe adds profile 1440/390 light+dark (56 scans)                                                                                                                            |
 
 XP rules: +10 on the first passing check, +4 on the first manual completion, 0 for any repeat. A lesson first completed manually and later passed keeps both first-event awards (14 XP max); repeats never add. Levels: 1 Newcomer 0, 2 Explorer 50, 3 Builder 120, 4 Confident 220, 5 Maker 300 (data-only table in `src/data/badges.ts`).
 
@@ -310,11 +310,13 @@ Badge evaluator: `first-check-pass` (>=1 passed), `polyglot` (>=1 passed in Java
 
 Activity definition: one visit per local calendar day, recorded when the app opens; `YYYY-MM-DD` is built from local getters (not UTC/ISO) and day arithmetic uses local midday, so DST cannot shift the day. A clock moved backwards leaves the streak unchanged.
 
-Import fixtures (all rejected results: `ok:false`, store untouched): wrong version, non-JSON, non-object/array payloads, arrays where objects belong, wrong scalar types, invalid theme/streak, 50,001-char string, >1 MB raw. Hostile `__proto__`/`constructor` keys are skipped without prototype pollution; unknown keys and unknown badge ids are dropped; a valid export round-trips byte-for-byte at the state level.
+Import fixtures (all rejected results: `ok:false`, store untouched): wrong version, non-JSON, non-object/array payloads, arrays where objects belong, wrong scalar types, invalid theme/streak, >5M-char string, >8 MB raw. Hostile `__proto__`/`constructor` keys reject the whole file (never partially applied, no prototype pollution); unknown keys and unknown badge ids are dropped; a valid export round-trips to an identical state. The file size is checked before reading, so a huge pick cannot freeze the tab. Caps sit above any state localStorage can hold, so the app can import its own exports.
 
-Reset scope: progress, XP, badges, streak, code drafts, step ticks, hint counters, last-lesson memory, console-open state and the `devstack.v1` key are cleared; theme preference is kept so the UI does not flash. Decision logged in DECISIONS.md.
+Migration: a PR11 payload has no `manualAwarded`, so load seeds both award lists from real progress (`lang/lesson` keys) and derives XP as 10 per passed + 4 per manual lesson. A returning learner therefore does not re-earn XP for an old pass, cannot earn the disabled manual award, and gets badges that agree with XP. PR12 payloads keep their stored xp/awards unchanged.
 
-Counts: 139 unit tests; Playwright 190 collected (189 pass + 1 intentional skip); axe 56/56 zero critical/serious (profile 1440/390 light+dark added); initial budgets PASS JS 89,243 / CSS 6,767; track chunks unchanged (no lesson data changed). Screenshots in `docs/pr12-screenshots/` (profile light/dark 1440, profile light/dark 390, badges earned/locked light+dark, reset confirm light+dark, import error).
+Reset scope: progress, XP, badges, streak, code drafts, step ticks, hint counters, last-lesson memory, the `devstack.v1` key and the raw backup key are cleared; theme and console preferences are kept so the UI does not flash or change mid-reset. Decision logged in DECISIONS.md.
+
+Counts: 141 unit tests; Playwright 190 collected (189 pass + 1 intentional skip); axe 56/56 zero critical/serious (profile 1440/390 light+dark added); initial budgets PASS JS 89,405 / CSS 6,791; track chunks unchanged (no lesson data changed). Screenshots in `docs/pr12-screenshots/` (profile light/dark 1440, profile light/dark 390, badges earned/locked light+dark, reset confirm light+dark, import error).
 
 ## Metrics
 

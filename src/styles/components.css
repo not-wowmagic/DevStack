@@ -1622,3 +1622,13 @@
     font-weight: 700;
     color: var(--color-danger);
 }
+.profile-streak-hint {
+    margin-top: calc(-1 * var(--space-1));
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.profile-reset-confirm:focus {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}

@@ -21,24 +21,24 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
     const [confirmReset, setConfirmReset] = useState(false);
     const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
     const fileRef = useRef<HTMLInputElement>(null);
-    const cancelRef = useRef<HTMLButtonElement>(null);
+    const confirmRef = useRef<HTMLDivElement>(null);
     const resetRef = useRef<HTMLButtonElement>(null);
     const firstRender = useRef(true);
-    // Opening the confirm moves focus to the safe choice; cancelling returns
-    // it to the trigger, so the removed button never swallows focus (T128).
+    // Opening the confirm focuses the group so its label and consequence text
+    // are announced before the buttons; cancelling returns to the trigger.
     useEffect(() => {
         if (firstRender.current) {
             firstRender.current = false;
             return;
         }
-        if (confirmReset) cancelRef.current?.focus();
+        if (confirmReset) confirmRef.current?.focus();
         else resetRef.current?.focus();
     }, [confirmReset]);
     const level = levelForXp(state.xp);
     const remaining = xpToNext(state.xp);
     const atMax = remaining === 0;
-    const span = atMax ? 1 : levelSpan(state.xp);
-    const value = atMax ? 1 : xpIntoLevel(state.xp);
+    const span = levelSpan(state.xp);
+    const value = atMax ? span : xpIntoLevel(state.xp);
     const earned = new Set(state.badges);
     const earnedCount = BADGES.filter(badge => earned.has(badge.id)).length;
     const streakText =
@@ -76,6 +76,7 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                 aria-valuemin={0}
                 aria-valuemax={span}
                 aria-valuenow={value}
+                aria-valuetext={atMax ? PROFILE_COPY.maxLevel : `${value} of ${span} XP`}
             >
                 <div
                     className="profile-xp-fill"
@@ -93,7 +94,7 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                       )}
             </p>
 
-            <div className="profile-streak" id="profile-streak" title={PROFILE_COPY.streakHint}>
+            <div className="profile-streak" id="profile-streak">
                 <svg
                     className="profile-flame"
                     viewBox="0 0 24 24"
@@ -108,6 +109,7 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                 </svg>
                 <span>{streakText}</span>
             </div>
+            <p className="profile-streak-hint">{PROFILE_COPY.streakHint}</p>
 
             <details className="profile-badges">
                 <summary id="profile-badges-summary">
@@ -127,9 +129,7 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                                     {has ? PROFILE_COPY.badgeEarned : PROFILE_COPY.badgeLocked}
                                 </span>
                                 <span className="profile-badge-name">{badge.name}</span>
-                                {!has && (
-                                    <span className="profile-badge-req">{badge.requirement}</span>
-                                )}
+                                <span className="profile-badge-req">{badge.requirement}</span>
                             </li>
                         );
                     })}
@@ -158,7 +158,8 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                     type="file"
                     accept="application/json,.json"
                     className="sr-only"
-                    aria-label={PROFILE_COPY.importButton}
+                    tabIndex={-1}
+                    aria-hidden="true"
                     onChange={event => void importFile(event.target.files?.[0])}
                 />
             </div>
@@ -185,11 +186,18 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                     {PROFILE_COPY.resetButton}
                 </button>
             ) : (
-                <div className="profile-reset-confirm" role="group" aria-labelledby="reset-title">
+                <div
+                    className="profile-reset-confirm"
+                    role="group"
+                    aria-labelledby="reset-title"
+                    aria-describedby="reset-body"
+                    tabIndex={-1}
+                    ref={confirmRef}
+                >
                     <p className="profile-reset-title" id="reset-title">
                         {PROFILE_COPY.resetConfirmTitle}
                     </p>
-                    <p>{PROFILE_COPY.resetConfirmBody}</p>
+                    <p id="reset-body">{PROFILE_COPY.resetConfirmBody}</p>
                     <div className="profile-actions">
                         <button
                             type="button"
@@ -206,7 +214,6 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                             type="button"
                             className="btn btn-ghost"
                             id="profile-reset-cancel"
-                            ref={cancelRef}
                             onClick={() => setConfirmReset(false)}
                         >
                             {PROFILE_COPY.resetCancel}
