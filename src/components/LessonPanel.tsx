@@ -31,7 +31,7 @@ function LessonPanel({
     // A new lesson starts at its heading, even when the previous one was
     // scrolled (mobile pane scroller or the desktop lesson column).
     useEffect(() => {
-        panelRef.current?.scrollTo({ top: 0 });
+        if (panelRef.current) panelRef.current.scrollTop = 0;
     }, [lesson?.id]);
 
     if (!lesson) return null;

@@ -169,7 +169,7 @@ function App() {
     // On the stacked bands the page scroller is main-view, so a lesson change
     // must also return it to the top (the panel resets its own scroller).
     useEffect(() => {
-        mainViewRef.current?.scrollTo({ top: 0 });
+        if (mainViewRef.current) mainViewRef.current.scrollTop = 0;
     }, [activeLessonId]);
 
     const navigate = useCallback((next: Route) => {
