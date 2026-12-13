@@ -163,4 +163,38 @@ export const lessons: Lesson[] = [
         solution:
             'function describe(value: string | number): string {\n  if (typeof value === "number") {\n    return "number:" + value;\n  }\n  return "string:" + value;\n}\n\nconsole.log(describe(5));\nconsole.log(describe("x"));',
     },
+    {
+        id: 'typed-collections',
+        title: '5. Typed Arrays & Objects',
+        icon: 'folder',
+        content: {
+            heading: 'Typed Arrays & Objects',
+            intro: 'Interfaces describe object shapes, and Type[] describes arrays of them. This keeps collections consistent as they grow.',
+            concept:
+                'const products: Product[] declares an array where every item matches Product. map can then read name and price safely.',
+            task: 'Define Product { name: string; price: number }. Create two products, Book 12 and Pen 2, then log "Book:12, Pen:2" from a map.',
+            steps: [
+                'Declare the Product interface',
+                'Type the array as Product[] with the exact two items',
+                'Map to name + ":" + price and join with ", "',
+            ],
+            example:
+                'interface Product {\n  name: string;\n  price: number;\n}\n\nconst products: Product[] = [\n  { name: "Book", price: 12 },\n  { name: "Pen", price: 2 },\n];\n\nconsole.log(products.map(p => p.name + ":" + p.price).join(", "));',
+            starterCode:
+                'interface Product {\n  name: string;\n  price: number;\n}\n\n// Create Book/12 and Pen/2, then log the joined map\n',
+            syntaxTable: [
+                { syntax: 'interface Name { ... }', description: 'Describe an object shape' },
+                { syntax: 'Product[]', description: 'Array of Product objects' },
+                { syntax: 'items.map(fn)', description: 'Transform each item' },
+                { syntax: 'items.join(", ")', description: 'Join values into one string' },
+            ],
+        },
+        check: { expectStdoutEquals: 'Book:12, Pen:2' },
+        hints: [
+            'Type the array as Product[] and use exactly Book/12 then Pen/2.',
+            'Map to p.name + ":" + p.price, then .join(", ").',
+        ],
+        solution:
+            'interface Product {\n  name: string;\n  price: number;\n}\n\nconst products: Product[] = [\n  { name: "Book", price: 12 },\n  { name: "Pen", price: 2 },\n];\n\nconsole.log(products.map(p => p.name + ":" + p.price).join(", "));',
+    },
 ];
