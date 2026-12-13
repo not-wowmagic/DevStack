@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { showCodePane } from './helpers';
 
 // PR3/T34: deep links, back/forward, per-track position memory, refresh
 // persistence (progress, code draft, theme), search basics.
@@ -76,6 +77,7 @@ test('code draft survives refresh', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
+    await showCodePane(page);
     // Wait for the lazy CodeMirror editor to actually render before typing —
     // keystrokes sent during load are partially lost.
     await expect(page.locator('.cm-content')).toContainText('Write your first Python program');

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { showCodePane } from './helpers';
 
 // PR4/T48: honest execution per mode — JS worker output, TS stripped run,
 // Python (real runtime + input queue), CSS live preview, Java readonly,
@@ -32,6 +33,7 @@ test('javascript runs in worker and prints output', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/#/javascript/variables');
     await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    await showCodePane(page);
     await page.click('#run-code-btn');
     await expect(page.locator('.console-output')).toContainText('DevStack');
     await expect(page.locator('.console-output')).toContainText('2024');
@@ -42,6 +44,7 @@ test('typescript runs stripped JS with honest copy nearby', async ({ page }) => 
     const errors = collectErrors(page);
     await page.goto('/#/typescript/intro');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to TypeScript');
+    await showCodePane(page);
     await expect(page.locator('.run-note')).toContainText(
         'Runs as JavaScript after types are removed — no type-checking here.',
     );
@@ -55,6 +58,7 @@ test('python runs for real and input() consumes queued lines', async ({ page }, 
     const errors = collectErrors(page);
     await page.goto('/#/python/intro');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
+    await showCodePane(page);
     await page.click('#run-code-btn');
     // First run includes the same-origin Pyodide load (excluded from the
     // 5s in-app run timeout). The wasm is ~9.6 MB, and under parallel
@@ -96,6 +100,7 @@ test('css preview renders lesson HTML with live user CSS', async ({ page }) => {
     const errors = collectErrors(page, ["Blocked script execution in 'about:srcdoc'"]);
     await page.goto('/#/css/intro');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to CSS');
+    await showCodePane(page);
     await expect(page.locator('#run-code-btn')).toHaveCount(0);
     const frame = page.frameLocator('iframe.css-preview');
     await expect(frame.locator('.button')).toHaveText('Click me');
@@ -125,6 +130,7 @@ test('download saves the lesson file with the right extension', async ({ page })
     const errors = collectErrors(page);
     await page.goto('/#/python/intro');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
+    await showCodePane(page);
     const downloadPromise = page.waitForEvent('download');
     await page.click('#download-code-btn');
     const download = await downloadPromise;
@@ -137,6 +143,7 @@ test('java is readonly with badge and working copy, no run', async ({ page, cont
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/#/java/intro');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Java');
+    await showCodePane(page);
     await expect(page.locator('#run-code-btn')).toHaveCount(0);
     await expect(page.locator('.mode-badge')).toContainText("Java doesn't run in the browser");
     await page.click('#copy-code-btn');
@@ -148,6 +155,7 @@ test('infinite loop times out and the worker respawns', async ({ page }, testInf
     const errors = collectErrors(page);
     await page.goto('/#/javascript/variables');
     await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    await showCodePane(page);
     await replaceEditorCode(page, 'Declare variables here', 'while (true) {}');
     await page.click('#run-code-btn');
     await expect(page.locator('.console-output')).toContainText(
