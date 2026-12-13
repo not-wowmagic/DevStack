@@ -12,11 +12,11 @@ Durable architecture decisions with evidence. Baseline measurements: [AUDIT.md](
 
 ## Bundle, editor and execution
 
-- **CodeMirror 6 replaces Monaco.** Minimal hand-picked core (98,389 B gzip) instead of `basic-setup` (262,945 B) and no autocomplete/lint/search we do not ship. Editor chunks stay lazy and the initial budget is a hard CI gate (JS <=120 kB, CSS <=20 kB gzip).
+- **CodeMirror 6 replaces Monaco.** The T49 spike chose a hand-picked minimal core (98,389 B gzip) instead of `basic-setup` (262,945 B); the shipped editor core chunk is now 65,616 B gzip. No autocomplete/lint/search we do not ship. Editor chunks stay lazy and the initial budget is a hard CI gate (JS <=120 kB, CSS <=20 kB gzip).
 - **Sucrase strips TypeScript** (47,819 B lazy) instead of esbuild-wasm (3.8 MB wasm); checks are output-only, and the copy says so.
 - **Pyodide pinned 314.0.8**, copied same-origin by postinstall, loaded lazily in a module worker. There is no CDN path; a failed load is an honest error. Python's runtime is not part of the first page load.
-- **PR13 split:** the command palette (2,001 B gzip) and transfer module (1,193 B gzip) load on demand. Initial JS is 87,866 B gzip; growth vs T01's 60,057 B is React 19 + state/profile, while the multi-MB Monaco/CDN/font payload is gone.
-- **PR13 CLS fix:** the no-JS static summary is absolutely positioned, so `html[data-app-ready]` hiding it cannot move `#root`. Lighthouse CLS went 1.0 -> 0 and mobile performance 75 -> 100.
+- **PR13 split:** the command palette (2,001 B gzip) and transfer module (1,193 B gzip) load on demand. Initial JS is 87,811 B gzip; growth vs T01's 60,057 B is React 19 + state/profile, while the multi-MB Monaco/CDN/font payload is gone.
+- **PR13 CLS fix:** the no-JS static summary is absolutely positioned, so `html[data-app-ready]` hiding it cannot move `#root`. Lighthouse CLS went 1.0 -> 0; mobile performance measured 94-95 on the local production build with Vercel-equivalent compression.
 - **PR13 editor scroller:** CodeMirror's `.cm-scroller` gets `tabindex=0`, `role=group` and a label, with a token focus ring. This fixes the 1280px `scrollable-region-focusable` serious axe finding without changing typing behaviour; the 1280x900 state is in the axe matrix.
 
 ## Security and deployment
@@ -37,4 +37,4 @@ Durable architecture decisions with evidence. Baseline measurements: [AUDIT.md](
 - **Routing:** hash routes, malformed/unknown hash replaces with `#/python/intro` via `replaceState` (no loop); per-track last lesson is remembered.
 - **Responsive:** >1023 desktop rail, 900-1023 rail + stacked panes, 768-899 drawer + stacked, <=767 drawer + single Lesson/Code pane. Breakpoint bounds belong to the larger band.
 - **A11y:** skip link, landmarks, real controls (no click-only divs), APG palette, focus trap/return in drawer and palette, Escape leaves the editor (WCAG 2.1.2), visible token focus rings, 44px coarse targets. axe matrix: 1440/390, light/dark, plus 1280 editor and profile/check/palette/drawer states; zero critical/serious and no disabled rules.
-- **Final verification:** 28/28 runnable solutions pass their real checks, 6/6 CSS previews render markers, 3/3 Java reveals work (`npm run e2e:full-regression`). Mobile Lighthouse: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
+- **Final verification:** 28/28 runnable solutions pass their real checks, 6/6 CSS previews render markers, 3/3 Java reveals work (`npm run e2e:full-regression`). Mobile Lighthouse (local production build, Brotli): Performance **94-95**, Accessibility 100, Best Practices 100, SEO 100.

@@ -1655,3 +1655,10 @@
         max-height: 42vh;
     }
 }
+
+/* PR13 visual review: the flex list overrides the closed-details UA display,
+   so hide it explicitly; otherwise a closed shelf still adds page scroll. */
+.profile-badges:not([open]) .profile-badge-list,
+.profile-badges:not([open]) .profile-empty {
+    display: none;
+}

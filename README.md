@@ -55,7 +55,7 @@ npm ci                 # installs deps and copies the Pyodide runtime to public/
 npm run dev            # Vite dev server
 npm run build          # production build into dist/
 npm run preview        # preview the production build
-npm run ci:local       # full local gate: typecheck, lint, unit, curriculum, checks, build, bundle, gates, e2e + axe
+npm run ci:local       # full local gate: typecheck, lint, unit, audit, curriculum, checks, build, bundle, gates, e2e + axe
 npm run ci:local:fast  # same without Playwright/axe (pre-push hook)
 npm run test:e2e       # Playwright desktop + mobile
 npm run e2e:full-regression  # every runnable lesson solution, every CSS preview, every Java reveal (desktop)

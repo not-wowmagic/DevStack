@@ -4,13 +4,13 @@ Every pull request, its tickets, merge commit and anything skipped. The baseline
 
 ## PR #17 - final polish, docs, proof (T132-T140 + CD5/CD6)
 
-- **T132 bundle:** lazy-loaded the command palette (2,001 B gzip) and the import/export transfer module (1,193 B gzip) off the initial path; initial JS 89,510 -> **87,918 B gzip**, CSS 6,807 -> 6,849 B. Remaining growth vs T01 (60,057 B) is React 19 + the state/profile layer, while the Monaco/CDN/font ship was removed.
+- **T132 bundle:** lazy-loaded the command palette (2,001 B gzip) and the import/export transfer module (1,193 B gzip) off the initial path; initial JS 89,510 -> **87,811 B gzip**, CSS 6,807 -> 6,869 B. Remaining growth vs T01 (60,057 B) is React 19 + the state/profile layer, while the Monaco/CDN/font ship was removed.
 - **T133 Lighthouse:** real mobile Lighthouse runs (13.8.0, Playwright Chromium, production build served with Vercel-equivalent Brotli): **Performance 94-95, Accessibility 100, Best Practices 100, SEO 100**. Top issue fixed: CLS 1.0 -> 0 by making the no-JS static summary absolutely positioned so hiding it cannot push `#root`; the local preview server now compresses like Vercel instead of inflating LCP.
-- **T134 axe + keyboard + labels:** the 1280px `.cm-scroller` `scrollable-region-focusable` is fixed (labelled, keyboard-reachable scroller); the 1280x900 state is in the axe matrix. 60 scans, zero critical/serious; screen-reader name/role/value sweep and a fresh accessibility-audit pass recorded in the PR.
+- **T134 axe + keyboard + labels:** the 1280px `.cm-scroller` `scrollable-region-focusable` is fixed (labelled, keyboard-reachable scroller) and the 1280x900 long-document state is in the axe matrix (it asserts the scroller actually overflows before scanning). 60 scans = 30 states x 2 device profiles, zero critical/serious. A one-off CDP Accessibility-tree sweep covered 5 states / 148 controls with 0 unnamed; the method is recorded in the PR. Keyboard suite re-run.
 - **T135 README:** rewritten to the shipped reality - modes per track (JS run, TS strip-then-run, lazy Pyodide, CSS preview, Java read-only), keyboard shortcuts, local dev, structure, static/local-only storage.
 - **T136 docs:** this CHANGELOG replaced `docs/STATUS.md` (deleted); `CONTRIBUTING.md` rewritten for the real gates and required checks; `DECISIONS.md` trimmed to durable ADRs.
 - **T137 full regression:** `e2e/full-regression.spec.js` and `npm run e2e:full-regression` - 28/28 runnable solutions pass their real checks, all 6 CSS previews render their markers, all 3 Java reveals work (desktop; 30.8 s in CI, 13.7 s warm locally).
-- **T138 screenshots:** final matrix under `docs/pr13-screenshots/` (1440/390 x light/dark x JS/Python/CSS, profile, palette, check fail/pass).
+- **T138 screenshots:** 28 final images under `docs/pr13-screenshots/` (1440/390 x light/dark x JS/Python/CSS, profile, palette, check fail/pass), captured viewport-only. Visual review fixed the 390px profile slot (46vh -> 42vh under 900px) and a closed badge shelf that still added hidden overflow; the CSS lesson column scrolls internally while body overflow is hidden, so CSS shots are viewport-sized. No open alignment defects.
 - **T139 dependencies + audit:** `npm audit` **0 vulnerabilities**; the audit job is no longer report-only and is a required check. Required checks are now `verify`, `build`, `e2e`, `axe`, `audit` (API evidence in DECISIONS).
 - **T140 final report:** the PR body carries the section 14 baseline-vs-final table and the complete PR list.
 - **CD5:** `.github/workflows/weekly.yml` - Monday 06:00 UTC + `workflow_dispatch`, reuses the full CI workflow and runs the standalone full regression; a red run writes a fixing-note summary.
@@ -69,9 +69,9 @@ Merge commit `fca906d`. Baseline audit, Prettier/ESLint/Vitest/Playwright, local
 
 | Metric                          |                                  T01 baseline |                                                       Final (PR #17) |
 | ------------------------------- | --------------------------------------------: | -------------------------------------------------------------------: |
-| Initial JS gzip                 |                                      60,057 B |                                                             87,918 B |
-| Initial CSS gzip                |                                       2,677 B |                                                              6,849 B |
-| Editor chunk gzip               |                    none (Monaco CDN multi-MB) |                                        65,615 B lazy CodeMirror core |
+| Initial JS gzip                 |                                      60,057 B |                                                             87,811 B |
+| Initial CSS gzip                |                                       2,677 B |                                                              6,869 B |
+| Editor chunk gzip               |                    none (Monaco CDN multi-MB) |                                        65,616 B lazy CodeMirror core |
 | Pyodide                         |                                          none |                       ~12.1 MB same-origin, lazy on first Python run |
 | Runtime deps                    |                                             3 |                                                                   13 |
 | Dev deps                        |                                             4 |                                                                   18 |

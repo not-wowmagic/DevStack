@@ -57,6 +57,7 @@ const cases = [
         width: 1280,
         height: 900,
         route: '/#/javascript/variables',
+        state: 'editor-long',
     },
     { name: 'run 390', width: 390, height: 844, route: '/#/javascript/variables' },
     { name: 'css preview 1440', width: 1440, height: 900, route: '/#/css/intro' },
@@ -125,13 +126,43 @@ const PROFILE_SEED = {
     streak: { lastActiveDate: '2026-12-13', current: 7, longest: 7 },
 };
 
+// A long draft makes the editor scroller genuinely scrollable, so the 1280
+// case exercises axe's scrollable-region-focusable rule rather than a short
+// document that fits.
+const LONG_EDITOR = {
+    code: {
+        'javascript/variables': Array.from(
+            { length: 200 },
+            (_, line) => `// filler line ${line + 1}`,
+        ).join('\n'),
+    },
+};
+
 for (const testCase of cases) {
     for (const theme of ['light', 'dark']) {
         test(`axe: ${testCase.name} ${theme}`, async ({ page }) => {
             await page.setViewportSize({ width: testCase.width, height: testCase.height });
-            await seed(page, theme, testCase.state === 'profile' ? PROFILE_SEED : {});
+            const extra =
+                testCase.state === 'profile'
+                    ? PROFILE_SEED
+                    : testCase.state === 'editor-long'
+                      ? LONG_EDITOR
+                      : {};
+            await seed(page, theme, extra);
             await page.goto(testCase.route);
             await expect(page.locator('.lesson-heading')).toBeVisible();
+
+            if (testCase.state === 'editor-long') {
+                const scroller = page.locator('.cm-scroller');
+                await scroller.waitFor();
+                await expect
+                    .poll(() =>
+                        scroller
+                            .evaluate(el => el.scrollHeight > el.clientHeight)
+                            .catch(() => false),
+                    )
+                    .toBe(true);
+            }
 
             if (testCase.state === 'drawer') {
                 await page.click('#menu-toggle');

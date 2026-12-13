@@ -27,7 +27,8 @@ jobs:
         if: >-
             github.event_name == 'workflow_dispatch' ||
             (github.event.deployment_status.state == 'success' &&
-            github.event.deployment_status.environment == 'Production')
+            (github.event.deployment_status.environment == 'Production' ||
+            github.event.deployment_status.environment == 'production'))
         runs-on: ubuntu-latest
         timeout-minutes: 10
         continue-on-error: true
@@ -39,12 +40,18 @@ jobs:
                       URL="${{ inputs.url }}"
                   else
                       ROBOTS="https://dev-stack-mocha.vercel.app/robots.txt"
-                      SITEMAP=$(curl -fsS "$ROBOTS" | awk '/^Sitemap:/{print $2}' | head -1)
-                      if [ -z "$SITEMAP" ]; then
-                          echo "No Sitemap line found in $ROBOTS"
-                          exit 1
-                      fi
-                      URL=$(curl -fsS "$SITEMAP" | sed -n 's/.*<loc>\([^<]*\)<\/loc>.*/\1/p' | head -1)
+                      URL=""
+                      for attempt in $(seq 1 6); do
+                          SITEMAP=$(curl -fsS "$ROBOTS" | awk '/^Sitemap:/{print $2}' | head -1 || true)
+                          if [ -n "$SITEMAP" ]; then
+                              URL=$(curl -fsS "$SITEMAP" | sed -n 's/.*<loc>\([^<]*\)<\/loc>.*/\1/p' | head -1 || true)
+                          fi
+                          if [ -n "$URL" ]; then
+                              break
+                          fi
+                          echo "Resolve attempt $attempt: robots/sitemap not ready; retrying in 10s"
+                          sleep 10
+                      done
                   fi
                   if [ -z "$URL" ]; then
                       echo "Could not resolve a production URL"
