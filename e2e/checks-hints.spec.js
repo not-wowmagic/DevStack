@@ -64,7 +64,7 @@ test('wrong code fails with expected vs actual; solution then passes and persist
     await expect(page.locator('.check-solution-code')).toContainText('Hello, DevStack!');
     await expect(page.locator('.check-solution-code')).toBeFocused();
     await page.click('#use-solution-btn');
-    await page.waitForTimeout(200);
+    await expect(page.locator('#check-btn')).toBeEnabled();
     await check(page);
     await expect(page.locator('.check-result.pass')).toContainText('Nice');
     await expect(page.locator('.check-badge')).toBeVisible();
@@ -184,7 +184,7 @@ test('last Python lesson passes its check and completes the course', async ({ pa
     await page.click('#solution-btn');
     await page.click('#solution-confirm-btn');
     await page.click('#use-solution-btn');
-    await page.waitForTimeout(200);
+    await expect(page.locator('#check-btn')).toBeEnabled();
     await check(page);
     await expect(page.locator('.check-result.pass')).toContainText('Nice', { timeout: 60000 });
     await expect(page.locator('#manual-complete-btn')).toHaveText('Completed');

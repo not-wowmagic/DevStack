@@ -86,7 +86,7 @@ test('new runnable lessons pass through the real workers', async ({ page }) => {
         await page.click('#solution-btn');
         await page.click('#solution-confirm-btn');
         await page.click('#use-solution-btn');
-        await page.waitForTimeout(200);
+        await expect(page.locator('#check-btn')).toBeEnabled();
         await showLessonPane(page);
         await page.click('#check-btn');
         await expect(page.locator('.check-result.pass')).toContainText('Nice', {
