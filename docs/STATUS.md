@@ -172,6 +172,47 @@ Responsive evidence (measured in Playwright, not estimated):
 | 1024x768 | both panes, side by side | 14px        | false               | 240, flow |
 | 1440x900 | both panes, side by side | 14px        | false               | 240, flow |
 
+## PR9 - accessibility, keyboard and command palette
+
+Branch: `feat/pr09-a11y-keyboard-palette` off `origin/main` @ `684c73d` (PR8 merge).
+
+| ID  | State | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T85 | done  | First focusable is a skip link (`#skip-link`, visible on focus, moves focus to `#main-content` without touching the hash router). Landmarks: header, one main, labelled asides (`Course`), labelled navs (Lesson navigation, Breadcrumb); `aria-current="page"` on the active lesson and `aria-current="true"` on the active language option; icon-only buttons named; inline icons `aria-hidden`; course progress is a labelled progressbar. |
+| T86 | done  | Console header is a real full-width `<button id="console-toggle" aria-expanded aria-controls="console-body">`; Enter and Space toggle it; Clear is a sibling above it; no `div`/`span` with `onClick` remains in interactive UI.                                                                                                                                                                                                              |
+| T87 | done  | Lesson steps are native checkboxes inside labels (no fake squares), ticked per `lang/lesson` in the additive v1 `stepChecks` field (sanitised, corrupt-safe). Ticks are guidance only; completion still comes from the manual/passed paths. e2e proves persistence across reload and isolation per lesson.                                                                                                                                    |
+| T88 | done  | `CommandPalette.tsx` (270 lines, no cmdk): Ctrl/Cmd-K opens, cross-track ranking via `searchAllLessons`, track/title/field hint, recents from `lastLesson` (<=5), count, empty state, APG combobox + listbox with `aria-activedescendant`/`aria-selected`, arrows/Home/End/Enter/Esc, focus trap + restore, modal backdrop. Mobile uses the TopNav search affordance.                                                                         |
+| T89 | done  | The fake `⌘ K` chip is a real button (`#search-palette-btn`, accessible name "Search lessons", `aria-keyshortcuts`, `aria-haspopup`, `aria-expanded`) whose visible chip is decorative; a single app-level listener registers Ctrl/Cmd-K and ignores editable targets (inputs, textareas, CodeMirror).                                                                                                                                        |
+| T90 | done  | Concise `role=status` live summary once per run ("JavaScript ran: 2 lines of output", timeout/error variants); the console dump is no longer live. Run button described by the TS strip note / Python runtime note; editor label includes language, mode and "Press Escape to leave the editor".                                                                                                                                              |
+| T91 | done  | Dead "View Documentation" button and `.btn-sidebar-action`/`.sidebar-footer` styles deleted; an empty `#profile-panel-slot` remains for PR12 with no placeholder UI.                                                                                                                                                                                                                                                                          |
+| T92 | done  | axe-core via `@axe-core/playwright`: 28 scans (7 states x 2 themes x 2 projects) all zero critical/serious; no rules disabled. New required CI job `axe`; `test:a11y` wired into `ci:local`. Branch-protection API refused (see below).                                                                                                                                                                                                       |
+| T93 | done  | `e2e/keyboard.spec.js`: skip link -> TopNav -> sidebar -> editor -> Ctrl+Enter run -> Ctrl-K jump -> focus restored, plus the phone drawer/tablist/editor/palette path; asserts visible focus and never `<body>`; zero console errors.                                                                                                                                                                                                        |
+
+Axe matrix (critical/serious counts; every cell **0/0**):
+
+| State           | 1440 light | 1440 dark | 390 light | 390 dark |
+| --------------- | ---------- | --------- | --------- | -------- |
+| Lesson run mode | 0/0        | 0/0       | 0/0       | 0/0      |
+| CSS preview     | 0/0        | 0/0       | —         | —        |
+| Java read-only  | 0/0        | 0/0       | —         | —        |
+| Drawer open     | —          | —         | 0/0       | 0/0      |
+| Palette open    | 0/0        | 0/0       | 0/0       | 0/0      |
+
+28 scans total (each state/theme also runs in the touch project). No axe exception was needed; no rule is disabled.
+
+Branch protection: `gh api -X PATCH repos/not-wowmagic/DevStack/branches/main/protection ...` returned, verbatim:
+
+```
+{
+  "message": "Not Found",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "404"
+}
+gh: Not Found (HTTP 404)
+```
+
+The read API still lists `["verify","build","e2e"]`; `axe` is added to the intended required list in `CONTRIBUTING.md`, and CI now runs the `axe` job.
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
@@ -228,6 +269,16 @@ After PR8 (measured in-branch): initial JS gzip 80,397 B (PR7 79,018
 collected: 73 passed + 1 intentional skip (coarse-pointer targets run only in
 the touch project) - colour-token gate PASS (30 files, 1 allowlisted literal) -
 budgets PASS (JS 80,397 <= 120,000 / CSS 5,406 <= 20,000).
+
+After PR9 (measured in-branch): initial JS gzip 82,565 B (PR8 80,397
++2,168: palette, keyboard/aria plumbing, step checks) - CSS gzip 5,952 B
+(PR8 5,406, +546 for palette, skip link, native checkboxes and console toggle;
+under the 20,000 budget) - runtime deps unchanged; one devDep added
+(`@axe-core/playwright`) - unit tests 61 passed - Playwright 118 collected:
+117 passed + 1 intentional skip (coarse-pointer targets only run in the touch
+project) - axe 28/28 with zero critical/serious - colour-token gate PASS
+(31 files, 1 allowlisted literal) - budgets PASS (JS 82,565 <= 120,000 /
+CSS 5,952 <= 20,000).
 
 ## Push auth - resolved (2026-12-13)
 

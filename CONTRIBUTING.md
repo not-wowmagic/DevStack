@@ -18,8 +18,9 @@ Run the full local CI and only open the PR once it is green — paste the real
 output into the PR body:
 
 ```bash
-npm run ci:local        # lint -> test -> build -> bundle report -> grep gates -> Playwright smoke
-npm run ci:local:fast   # same minus Playwright (what the pre-push hook runs)
+npm run ci:local        # lint -> test -> build -> bundle report -> grep gates -> Playwright smoke + axe
+npm run ci:local:fast   # same minus Playwright/axe (what the pre-push hook runs)
+npm run test:a11y       # axe-core only: zero critical/serious, desktop+mobile, light+dark
 ```
 
 Notes:
@@ -39,7 +40,7 @@ Attempted via `gh api` in PR1; the verbatim API outcome is recorded in
 `docs/DECISIONS.md` and `docs/STATUS.md`. Intended settings:
 
 - Require a pull request before merging; 0 required approvals; dismiss stale approvals.
-- Required status checks: `verify`, `build`, `e2e`.
+- Required status checks: `verify`, `build`, `e2e`, `axe`.
 - No force pushes (`allow_force_pushes: false`).
 
 Never claim protection is on without API evidence (`gh api
