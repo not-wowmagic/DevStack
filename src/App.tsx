@@ -1,8 +1,9 @@
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback, type KeyboardEvent } from 'react';
 import TopNav from './components/TopNav';
 import Sidebar from './components/Sidebar';
 import LessonPanel from './components/LessonPanel';
 import CodeSandbox from './components/CodeSandbox';
+import MobileDrawer from './components/MobileDrawer';
 import { languages, loadLessons } from '@/data/index';
 import type { LanguageId, Lesson } from '@/data/schema';
 import {
@@ -14,9 +15,12 @@ import {
 import { DEFAULT_ROUTE, isSameRoute, parseHash, serializeRoute, type Route } from '@/lib/router';
 import { searchLessons } from '@/lib/search';
 import { deriveCompletedIds, emptyProgressEntry, markManuallyCompleted } from '@/lib/store';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 
 const EMPTY_ENTRY: ProgressEntry = emptyProgressEntry();
 const SAVE_DEBOUNCE_MS = 400;
+
+type MobilePane = 'lesson' | 'code';
 
 function initialRoute(): Route {
     return parseHash(window.location.hash) ?? DEFAULT_ROUTE;
@@ -28,6 +32,13 @@ function App() {
     const [searchQuery, setSearchQuery] = useState('');
     const [lessons, setLessons] = useState<Lesson[]>([]);
     const [persisted, setPersisted] = useState<PersistedState>(() => loadPersisted());
+    // PR8/T78/T79: drawer is transient UI, the mobile pane choice is per
+    // session (not persisted) — the smallest state that keeps both panes
+    // mounted so the editor draft and console output survive a tab switch.
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [mobilePane, setMobilePane] = useState<MobilePane>('lesson');
+    const isMobile = useMediaQuery('(max-width: 767px)');
+    const isDrawerBand = useMediaQuery('(max-width: 899px)');
 
     const persistedRef = useRef(persisted);
     const saveTimer = useRef<number | undefined>(undefined);
@@ -159,18 +170,25 @@ function App() {
         setRoute(next);
     }, []);
 
+    const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+
     const handleLanguageChange = (langId: LanguageId) => {
         if (langId === route.langId) return;
         // Clear synchronously so the loading window never renders the
         // previous track under the new language.
         setLessons([]);
         setSearchQuery('');
+        if (isMobile) setMobilePane('lesson');
         const remembered = persistedRef.current.lastLesson[langId];
         navigate({ langId, lessonId: remembered && remembered.length > 0 ? remembered : 'intro' });
     };
 
     const handleSelectLesson = (id: string) => {
         navigate({ langId: route.langId, lessonId: id });
+        // Picking a lesson means the reader wants the lesson, not the editor;
+        // the drawer closes and returns focus to its trigger.
+        if (isMobile) setMobilePane('lesson');
+        closeDrawer();
     };
 
     const handleNext = () => {
@@ -205,6 +223,35 @@ function App() {
         );
     };
 
+    // T79: roles and hiding exist only where the toggle does, so 768px+ keeps
+    // two ordinary panes with no stale tab semantics.
+    const lessonPanelProps = isMobile
+        ? {
+              role: 'tabpanel' as const,
+              id: 'pane-lesson',
+              'aria-labelledby': 'pane-tab-lesson',
+              hidden: mobilePane !== 'lesson',
+          }
+        : undefined;
+    const codePanelProps = isMobile
+        ? {
+              role: 'tabpanel' as const,
+              id: 'pane-code',
+              'aria-labelledby': 'pane-tab-code',
+              hidden: mobilePane !== 'code',
+          }
+        : undefined;
+
+    // Automatic activation: arrows/Home/End move selection and focus.
+    const handlePaneTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const next: MobilePane =
+            event.key === 'ArrowLeft' || event.key === 'Home' ? 'lesson' : 'code';
+        setMobilePane(next);
+        window.requestAnimationFrame(() => document.getElementById(`pane-tab-${next}`)?.focus());
+    };
+
     return (
         <div className="app-root">
             <TopNav
@@ -220,22 +267,62 @@ function App() {
                         theme: prev.theme === 'dark' ? 'light' : 'dark',
                     }))
                 }
+                drawerOpen={drawerOpen}
+                onOpenDrawer={() => setDrawerOpen(true)}
+                onOpenSearch={() => setDrawerOpen(true)}
             />
 
-            <div className="app-body">
-                <Sidebar
-                    lessons={filteredLessons}
-                    totalCount={lessons.length}
-                    completedCount={completedIds.size}
-                    passedIds={passedIds}
-                    manualIds={manualIds}
-                    activeLesson={activeLessonId}
-                    onSelectLesson={handleSelectLesson}
-                    language={selectedLanguage}
-                    searchQuery={searchQuery}
-                />
+            <div className="app-body" inert={(drawerOpen && isDrawerBand) || undefined}>
+                {!isDrawerBand && (
+                    <Sidebar
+                        lessons={filteredLessons}
+                        totalCount={lessons.length}
+                        completedCount={completedIds.size}
+                        passedIds={passedIds}
+                        manualIds={manualIds}
+                        activeLesson={activeLessonId}
+                        onSelectLesson={handleSelectLesson}
+                        language={selectedLanguage}
+                        searchQuery={searchQuery}
+                    />
+                )}
 
-                <main className="main-view" role="main">
+                <main className="main-view" role="main" data-pane={mobilePane}>
+                    {isMobile && (
+                        <div
+                            className="pane-tabs"
+                            role="tablist"
+                            aria-label="Lesson and code panes"
+                        >
+                            <button
+                                type="button"
+                                role="tab"
+                                id="pane-tab-lesson"
+                                className="pane-tab"
+                                aria-selected={mobilePane === 'lesson'}
+                                aria-controls="pane-lesson"
+                                tabIndex={mobilePane === 'lesson' ? 0 : -1}
+                                onClick={() => setMobilePane('lesson')}
+                                onKeyDown={handlePaneTabKeyDown}
+                            >
+                                Lesson
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                id="pane-tab-code"
+                                className="pane-tab"
+                                aria-selected={mobilePane === 'code'}
+                                aria-controls="pane-code"
+                                tabIndex={mobilePane === 'code' ? 0 : -1}
+                                onClick={() => setMobilePane('code')}
+                                onKeyDown={handlePaneTabKeyDown}
+                            >
+                                Code
+                            </button>
+                        </div>
+                    )}
+
                     <LessonPanel
                         lesson={activeLesson}
                         onNext={handleNext}
@@ -244,6 +331,7 @@ function App() {
                         isCompleted={completedIds.has(activeLessonId)}
                         hasNext={activeLessonIndex >= 0 && activeLessonIndex < lessons.length - 1}
                         hasPrev={activeLessonIndex > 0}
+                        panelProps={lessonPanelProps}
                     />
 
                     <CodeSandbox
@@ -271,9 +359,30 @@ function App() {
                             )
                         }
                         onCodeChange={handleCodeChange}
+                        panelProps={codePanelProps}
                     />
                 </main>
             </div>
+
+            {drawerOpen && isDrawerBand && (
+                <MobileDrawer
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    onClose={closeDrawer}
+                >
+                    <Sidebar
+                        lessons={filteredLessons}
+                        totalCount={lessons.length}
+                        completedCount={completedIds.size}
+                        passedIds={passedIds}
+                        manualIds={manualIds}
+                        activeLesson={activeLessonId}
+                        onSelectLesson={handleSelectLesson}
+                        language={selectedLanguage}
+                        searchQuery={searchQuery}
+                    />
+                </MobileDrawer>
+            )}
         </div>
     );
 }

@@ -76,6 +76,14 @@ const PATHS: Record<IconName, ReactNode> = {
             <path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5" />
         </>
     ),
+    menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+    search: (
+        <>
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </>
+    ),
+    close: <path d="M6 6l12 12M18 6L6 18" />,
 };
 
 export interface LessonIconProps {

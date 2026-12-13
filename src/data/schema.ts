@@ -51,7 +51,10 @@ export type IconName =
     | 'building'
     | 'ruler'
     | 'palette'
-    | 'trophy';
+    | 'trophy'
+    | 'menu'
+    | 'search'
+    | 'close';
 
 export interface Lesson {
     id: string;
