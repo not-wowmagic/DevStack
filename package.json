@@ -23,7 +23,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "postinstall": "node scripts/copy-pyodide.mjs"
+    "postinstall": "node scripts/copy-pyodide.mjs",
+    "test:a11y": "playwright test e2e/a11y.spec.js"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,ts,tsx,css}": "prettier --write",
@@ -47,6 +48,7 @@
     "sucrase": "^3.35.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",

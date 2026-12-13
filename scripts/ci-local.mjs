@@ -18,7 +18,14 @@ const steps = [
     },
     { name: 'grep gates', cmd: [npm, 'run', 'check-grep-gates'] },
     { name: 'colour tokens (no raw hex outside tokens)', cmd: [npm, 'run', 'check-color-tokens'] },
-    ...(fast ? [] : [{ name: 'playwright smoke (desktop+mobile)', cmd: [npm, 'run', 'test:e2e'] }]),
+    ...(fast
+        ? []
+        : [
+              {
+                  name: 'playwright smoke + axe (desktop+mobile)',
+                  cmd: [npm, 'run', 'test:e2e'],
+              },
+          ]),
 ];
 
 console.log(`ci:local${fast ? ' --fast' : ''} — steps: ${steps.map(s => s.name).join(' -> ')}`);

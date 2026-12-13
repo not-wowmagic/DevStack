@@ -173,3 +173,35 @@ test('infinite loop times out and the worker respawns', async ({ page }, testInf
     await expect(page.locator('.console-output')).toContainText('back again');
     expect(errors).toEqual([]);
 });
+
+test('console header is a real expandable button with aria state', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/#/javascript/variables');
+    await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    await showCodePane(page);
+
+    const toggle = page.locator('#console-toggle');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute('aria-controls', 'console-body');
+    await expect(page.locator('#console-body')).toHaveCount(1);
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(errors).toEqual([]);
+});
+
+test('run result is announced once as a concise live summary', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/#/javascript/variables');
+    await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    await showCodePane(page);
+    await page.click('#run-code-btn');
+    await expect(page.locator('.console-output')).toContainText('DevStack');
+    const summary = page.locator('.console-panel > .sr-only');
+    await expect(summary).toHaveAttribute('role', 'status');
+    await expect(summary).toContainText('JavaScript ran: 2 lines of output');
+    expect(errors).toEqual([]);
+});
