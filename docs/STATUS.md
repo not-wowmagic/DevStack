@@ -270,14 +270,14 @@ collected: 73 passed + 1 intentional skip (coarse-pointer targets run only in
 the touch project) - colour-token gate PASS (30 files, 1 allowlisted literal) -
 budgets PASS (JS 80,397 <= 120,000 / CSS 5,406 <= 20,000).
 
-After PR9 (measured in-branch): initial JS gzip 82,565 B (PR8 80,397
-+2,168: palette, keyboard/aria plumbing, step checks) - CSS gzip 5,952 B
+After PR9 (measured in-branch): initial JS gzip 82,602 B (PR8 80,397
++2,205: palette, keyboard/aria plumbing, step checks) - CSS gzip 5,952 B
 (PR8 5,406, +546 for palette, skip link, native checkboxes and console toggle;
 under the 20,000 budget) - runtime deps unchanged; one devDep added
-(`@axe-core/playwright`) - unit tests 61 passed - Playwright 118 collected:
-117 passed + 1 intentional skip (coarse-pointer targets only run in the touch
+(`@axe-core/playwright`) - unit tests 61 passed - Playwright 120 collected:
+119 passed + 1 intentional skip (coarse-pointer targets only run in the touch
 project) - axe 28/28 with zero critical/serious - colour-token gate PASS
-(31 files, 1 allowlisted literal) - budgets PASS (JS 82,565 <= 120,000 /
+(31 files, 1 allowlisted literal) - budgets PASS (JS 82,602 <= 120,000 /
 CSS 5,952 <= 20,000).
 
 ## Push auth - resolved (2026-12-13)
