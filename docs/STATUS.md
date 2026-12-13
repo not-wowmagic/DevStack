@@ -213,6 +213,49 @@ gh: Not Found (HTTP 404)
 
 The read API still lists `["verify","build","e2e"]`; `axe` is added to the intended required list in `CONTRIBUTING.md`, and CI now runs the `axe` job.
 
+## PR10 - auto-checked tasks and hints
+
+Branch: `feat/pr10-checks-hints` off `origin/main` @ `0457a7e` (PR9 merge).
+
+| ID   | State | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T94  | done  | `CheckSpec { stdin?, expectStdoutEquals?, expectStdoutContains? }`; pure `normalizeStdout` (CRLF/CR -> LF, trim line ends, drop trailing blank lines, keep indentation) and table-driven tests incl. multibyte; `runLessonCheck` executes through the PR4 worker (JS/TS 3s strip/run, Python cached Pyodide 5s post-load), accepts optional `stdin` (the harness test exercises input(); no current lesson needs it), and returns `{pass, expected, actual, mode, missing?}`. |
+| T95  | done  | `CheckPanel`: Check button (run mode only), single in-flight with loading/Python-loading state, pass badge, fail expected-vs-actual in a bounded (20-line) monospace block, missing fragments for contains, polite live status, keyboard operable, tokens only.                                                                                                                                                                                                               |
+| T96  | done  | All 5 JavaScript lessons gain a check + two hints + runnable solution. Vitest executes every JS/TS solution through the Node module harness and asserts an unrelated program fails; the CI script repeats all JS/TS solutions with the same harness.                                                                                                                                                                                                                          |
+| T97  | done  | All 7 Python lessons gain check/hints/solution. `scripts/verify-lesson-checks.mjs` runs each solution through the shipped Pyodide package in Node (real runtime); input() support is exercised by the harness test rather than a lesson. No fake grading. ci:local and CI run it.                                                                                                                                                                                             |
+| T98  | done  | Both TS lessons gain checks; the check executes after sucrase strip. CheckPanel shows "Runs as JavaScript after types are removed — this checks output, not type errors."                                                                                                                                                                                                                                                                                                     |
+| T99  | done  | CSS lessons use "I've done the task" manual completion, enabled only after the user's CSS differs from the starter (no preview iframe introspection needed); Java read-only reveals `answer` on demand and records nothing as passed.                                                                                                                                                                                                                                         |
+| T100 | done  | Two progressive hints per run lesson, reveal count persisted (`hintsRevealed`, capped 0–2); solution behind an inline confirmation, shown read-only with Copy and "Use this solution"; `hints`/`solution` are run-mode only and validator-enforced.                                                                                                                                                                                                                           |
+| T101 | done  | Passing a check records `passed`; run-mode manual override opens an explicit "Mark complete without a pass?" confirmation and records `manuallyCompleted` (distinct marker); CSS manual path is its own completion; Next stays enabled; the last lesson passes identically.                                                                                                                                                                                                   |
+| T102 | done  | All check/hint/solution/completion strings live in `src/lib/copy.ts` (friendly, specific, no shame; no literals scattered across the components).                                                                                                                                                                                                                                                                                                                             |
+| T103 | done  | `e2e/checks-hints.spec.js`: wrong code fails with diff, hints reveal 1→2 and persist, solution confirm → use → check passes, markers and reload persistence, manual override after failure, CSS manual guard, Java reveal, last-lesson completion. Axe scans fail/pass/hints states (44/44 zero critical/serious).                                                                                                                                                            |
+
+Per-lesson checks (real execution; all solutions PASS, unrelated code FAIL):
+
+| Lesson                | Mode     | Check                      | Tier                         |
+| --------------------- | -------- | -------------------------- | ---------------------------- |
+| javascript/intro      | run      | equals                     | Node harness + Vitest        |
+| javascript/variables  | run      | equals                     | Node harness + Vitest        |
+| javascript/functions  | run      | equals                     | Node harness + Vitest        |
+| javascript/arrays     | run      | contains                   | Node harness + Vitest        |
+| javascript/objects    | run      | equals                     | Node harness + Vitest        |
+| python/intro          | run      | equals                     | Pyodide Node harness         |
+| python/variables      | run      | contains                   | Pyodide Node harness         |
+| python/functions      | run      | equals                     | Pyodide Node harness         |
+| python/loops          | run      | equals                     | Pyodide Node harness         |
+| python/lists          | run      | equals                     | Pyodide Node harness         |
+| python/dicts          | run      | equals                     | Pyodide Node harness         |
+| python/classes        | run      | equals                     | Pyodide Node harness         |
+| typescript/intro      | run      | equals                     | Node harness (sucrase strip) |
+| typescript/interfaces | run      | equals                     | Node harness (sucrase strip) |
+| java/intro            | readonly | answer reveal (no grading) | browser e2e                  |
+| css/intro             | preview  | manual complete after edit | browser e2e                  |
+| css/flexbox           | preview  | manual complete after edit | browser e2e                  |
+
+Every run-mode row was also executed with an unrelated program (must FAIL); the two contains lessons (javascript/arrays, python/variables) were additionally probed with near-miss partial output (must FAIL).
+
+Normalization contract: CRLF/CR -> LF; trailing spaces/tabs on every line trimmed; trailing blank lines removed; leading indentation preserved; no final newline. Contains fragments are normalized the same way and must each appear anywhere in the actual text.
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
@@ -279,6 +322,14 @@ under the 20,000 budget) - runtime deps unchanged; one devDep added
 project) - axe 28/28 with zero critical/serious - colour-token gate PASS
 (31 files, 1 allowlisted literal) - budgets PASS (JS 82,602 <= 120,000 /
 CSS 5,952 <= 20,000).
+
+After PR10 (measured in-branch): initial JS gzip 85,668 B (PR9 82,602
++3,066: check panel/runner wiring/copy) - CSS gzip 6,384 B (PR9 5,952, +432
+for check/hint/solution states; under the 20,000 budget) - data chunks grow
+with checks/hints/solutions (still lazy per track) - unit tests 90 passed -
+Playwright 150 collected: 149 passed + 1 intentional skip - axe 44/44 zero
+critical/serious - `verify:lesson-checks PASS (14 lessons)` real JS/TS/Python -
+budgets PASS (JS 85,668 <= 120,000 / CSS 6,384 <= 20,000).
 
 ## Push auth - resolved (2026-12-13)
 
