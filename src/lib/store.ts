@@ -1,5 +1,13 @@
 import type { PersistedState, ProgressEntry } from './persistence';
-import { evaluateBadges, LEVELS, type Level } from '@/data/badges';
+import {
+    evaluateBadges,
+    LEVELS,
+    XP_FIRST_PASS,
+    XP_MANUAL_COMPLETE,
+    type Level,
+} from '@/data/badges';
+
+export { XP_FIRST_PASS, XP_MANUAL_COMPLETE };
 
 // PR3/T25: pure progress helpers at the store seam. App holds the state
 // (smallest store that works); these functions own the honest-progress
@@ -44,9 +52,6 @@ export function toggleStep(checked: string[], index: number): string[] {
 // XP rules (section 12): +10 for the first pass of a check, +4 for the first
 // manual completion. Repeats award nothing. The awarded arrays make this
 // idempotent independently of the progress sets (imports included).
-
-export const XP_FIRST_PASS = 10;
-export const XP_MANUAL_COMPLETE = 4;
 
 export function levelForXp(xp: number): Level {
     const safe = Number.isFinite(xp) ? Math.max(0, xp) : 0;

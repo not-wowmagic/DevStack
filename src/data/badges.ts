@@ -4,6 +4,10 @@ import type { LanguageId } from './schema';
 // XP never gates lessons and badges never expire; this module owns names,
 // thresholds and requirement copy. No DOM, storage or time reads.
 
+/** XP rules (section 12): +10 first passing check, +4 first manual completion. */
+export const XP_FIRST_PASS = 10;
+export const XP_MANUAL_COMPLETE = 4;
+
 export interface Level {
     level: number;
     name: string;

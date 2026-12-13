@@ -1632,3 +1632,6 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
+.profile-reset-danger {
+    color: var(--color-danger);
+}

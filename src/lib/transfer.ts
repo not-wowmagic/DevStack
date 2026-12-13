@@ -159,6 +159,16 @@ function hasOversizedString(value: unknown, depth = 0): boolean {
     return false;
 }
 
+function hasDangerousKey(value: unknown, depth = 0): boolean {
+    if (depth > 8 || value === null || typeof value !== 'object') return false;
+    if (Array.isArray(value)) return value.some(item => hasDangerousKey(item, depth + 1));
+    const record = value as Record<string, unknown>;
+    if (['__proto__', 'constructor', 'prototype'].some(key => Object.hasOwn(record, key))) {
+        return true;
+    }
+    return Object.values(record).some(item => hasDangerousKey(item, depth + 1));
+}
+
 /**
  * Parse an exported JSON string. Unknown keys are dropped; version/shape/type
  * failures reject the whole import so the live store is never partially
@@ -180,6 +190,9 @@ export function parseImport(raw: string): ImportResult {
     }
     if (parsed.app !== EXPORT_APP || !isRecord(parsed.state)) {
         return { ok: false, error: PROFILE_COPY.importInvalid };
+    }
+    if (hasDangerousKey(parsed)) {
+        return { ok: false, error: PROFILE_COPY.importShape };
     }
     if (hasOversizedString(parsed.state)) {
         return { ok: false, error: PROFILE_COPY.importSize };

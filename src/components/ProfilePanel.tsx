@@ -109,7 +109,9 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                 </svg>
                 <span>{streakText}</span>
             </div>
-            <p className="profile-streak-hint">{PROFILE_COPY.streakHint}</p>
+            {state.streak.current > 0 && (
+                <p className="profile-streak-hint">{PROFILE_COPY.streakHint}</p>
+            )}
 
             <details className="profile-badges">
                 <summary id="profile-badges-summary">
@@ -202,6 +204,14 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                         <button
                             type="button"
                             className="btn btn-primary"
+                            id="profile-reset-cancel"
+                            onClick={() => setConfirmReset(false)}
+                        >
+                            {PROFILE_COPY.resetCancel}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-ghost profile-reset-danger"
                             id="profile-reset-confirm"
                             onClick={() => {
                                 setConfirmReset(false);
@@ -209,14 +219,6 @@ function ProfilePanel({ state, onExport, onImport, onReset }: ProfilePanelProps)
                             }}
                         >
                             {PROFILE_COPY.resetConfirm}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn btn-ghost"
-                            id="profile-reset-cancel"
-                            onClick={() => setConfirmReset(false)}
-                        >
-                            {PROFILE_COPY.resetCancel}
                         </button>
                     </div>
                 </div>

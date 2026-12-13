@@ -2,7 +2,7 @@
 // migration-safe `lastLesson` reconciliation field (see DECISIONS.md).
 // Safe-parse contract: missing/corrupt/wrong-shape/future data -> defaults
 // (+ console.warn), never a crash. Future versions are backed up raw first.
-import { XP_FIRST_PASS, XP_MANUAL_COMPLETE } from './store';
+import { XP_FIRST_PASS, XP_MANUAL_COMPLETE } from '@/data/badges';
 
 export const STORAGE_KEY = 'devstack.v1';
 export const BACKUP_KEY = 'devstack.v1.backup';

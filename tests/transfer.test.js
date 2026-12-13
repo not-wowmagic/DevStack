@@ -138,25 +138,32 @@ describe('T129 import validation', () => {
         expect(result.state.progress.javascript.extra).toBeUndefined();
     });
 
-    it('rejects __proto__ and constructor keys without polluting anything', () => {
-        const raw = JSON.parse(serializeExport(sampleState()));
-        for (const [target, key, value] of [
-            [raw.state.code, '__proto__', 'polluted'],
-            [raw.state.code, 'constructor', 'polluted'],
-            [raw.state.progress, '__proto__', { passed: ['x'] }],
-            [raw.state.lastLesson, '__proto__', 'x'],
-        ]) {
+    it('rejects __proto__/constructor keys in every record without polluting', () => {
+        const withKey = (target, key, value) =>
             Object.defineProperty(target, key, {
                 value,
                 enumerable: true,
                 configurable: true,
                 writable: true,
             });
+        const cases = [
+            ['progress map', raw => withKey(raw.state.progress, '__proto__', { passed: ['x'] })],
+            ['progress entry', raw => withKey(raw.state.progress.javascript, 'constructor', ['x'])],
+            ['code map', raw => withKey(raw.state.code, '__proto__', 'polluted')],
+            ['code value', raw => withKey(raw.state.code, 'constructor', 'polluted')],
+            ['lastLesson', raw => withKey(raw.state.lastLesson, '__proto__', 'x')],
+            ['stepChecks', raw => withKey(raw.state.stepChecks, 'prototype', ['x'])],
+            ['hintsRevealed', raw => withKey(raw.state.hintsRevealed, 'constructor', 1)],
+            ['state itself', raw => withKey(raw.state, 'constructor', {})],
+            ['envelope itself', raw => withKey(raw, 'prototype', {})],
+        ];
+        for (const [label, mutate] of cases) {
+            const raw = JSON.parse(serializeExport(sampleState()));
+            mutate(raw);
+            const result = parseImport(JSON.stringify(raw));
+            expect(result.ok, label).toBe(false);
         }
-        const result = parseImport(JSON.stringify(raw));
-        expect(result.ok).toBe(false);
-        expect(result.error).toBeTruthy();
-        // The global object is untouched either way.
+        // Nothing global was touched by any attempt.
         expect({}.polluted).toBeUndefined();
         expect(Object.getPrototypeOf({})).toBe(Object.prototype);
     });
