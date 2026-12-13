@@ -36,9 +36,11 @@ test('palette: recents, cross-track search, arrows and Enter', async ({ page }) 
     await expect(page.locator('.palette-option')).toHaveCount(2);
 
     await page.keyboard.type('arrays');
-    await expect(page.locator('.palette-option').first()).toBeVisible();
+    await expect(page.locator('.palette-option')).toHaveCount(2);
     await expect(page.locator('.palette-option').first()).toContainText('JavaScript');
     await expect(page.locator('.palette-option').first()).toContainText('Arrays');
+    await expect(page.locator('.palette-option').nth(1)).toContainText('TypeScript');
+    await expect(page.locator('.palette-option').nth(1)).toContainText('Typed Arrays');
     await page.keyboard.press('Enter');
     await expect(page.locator('.lesson-heading')).toHaveText('Arrays');
 

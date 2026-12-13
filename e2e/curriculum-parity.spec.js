@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { collectErrors, showCodePane, showLessonPane } from './helpers';
 
-// PR11/T118–T123: real preview markers for the new CSS lessons, plus one
-// runtime check per new runnable track and Java answer reveals. Solutions are
-// exercised end-to-end, not pattern-matched.
+// PR11/T118–T121: real preview markers for the new CSS lessons, plus
+// T122–T123 Java answer reveals and one runtime check per new runnable track.
 
 const PREVIEW = {
     'css/variables': async frame => {

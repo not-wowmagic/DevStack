@@ -382,7 +382,7 @@ export const lessons: Lesson[] = [
             ],
             example: 'const name = input();\n\nconsole.log(`Hello, ${name}!`);',
             starterCode:
-                '// Read one line with input(), then log the greeting\nconst name = input();\n',
+                '// Read one line with input(), then log the greeting\n// const name = input();\n',
             syntaxTable: [
                 { syntax: 'input()', description: 'Read the next queued input line' },
                 { syntax: 'const name = input()', description: 'Store the line in a variable' },
