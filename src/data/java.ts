@@ -41,5 +41,6 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        answer: 'Hello, DevStack!\nJava is strongly typed!\n\nThe class prints the String variable, then the literal text. Both come from System.out.println().',
     },
 ];

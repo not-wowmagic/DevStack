@@ -30,6 +30,7 @@ jobs:
             - run: npm run lint
             - run: npm test
             - run: npm run validate:curriculum
+            - run: npm run verify:lesson-checks
 
     build:
         name: build

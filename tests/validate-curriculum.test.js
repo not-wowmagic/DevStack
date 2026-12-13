@@ -26,8 +26,27 @@ function lesson(overrides = {}) {
             starterCode: 'starter code',
             syntaxTable: [{ syntax: 'x', description: 'y' }],
         },
+        check: { expectStdoutEquals: 'ok' },
+        hints: ['First hint', 'Second hint'],
+        solution: 'print("ok")',
         ...overrides,
     };
+}
+
+function previewLesson(overrides = {}) {
+    const base = { ...lesson(overrides) };
+    delete base.check;
+    delete base.hints;
+    delete base.solution;
+    return { ...base, previewHtml: '<p>x</p>', ...overrides };
+}
+
+function readonlyLesson(overrides = {}) {
+    const base = { ...lesson(overrides) };
+    delete base.check;
+    delete base.hints;
+    delete base.solution;
+    return { ...base, answer: 'Expected output', ...overrides };
 }
 
 function track(lessons) {
@@ -36,6 +55,7 @@ function track(lessons) {
 
 const meta = [{ id: 'python', label: 'Python', editorLang: 'python', mode: 'run' }];
 const cssMeta = [{ id: 'css', label: 'CSS', editorLang: 'css', mode: 'preview' }];
+const javaMeta = [{ id: 'java', label: 'Java', editorLang: 'java', mode: 'readonly' }];
 
 describe('validateCurriculum', () => {
     it('accepts the real curriculum', () => {
@@ -81,12 +101,12 @@ describe('validateCurriculum', () => {
     it('requires previewHtml for preview-mode lessons', () => {
         const errors = validateCurriculum({
             languages: cssMeta,
-            curriculum: { css: { lessons: [lesson()] } },
+            curriculum: { css: { lessons: [previewLesson({ previewHtml: undefined })] } },
         });
         expect(errors.some(e => e.includes('previewHtml'))).toBe(true);
         const ok = validateCurriculum({
             languages: cssMeta,
-            curriculum: { css: { lessons: [lesson({ previewHtml: '<p>x</p>' })] } },
+            curriculum: { css: { lessons: [previewLesson()] } },
         });
         expect(ok).toEqual([]);
     });
@@ -102,5 +122,72 @@ describe('validateCurriculum', () => {
     it('flags a track missing from curriculum for a language', () => {
         const errors = validateCurriculum({ languages: meta, curriculum: {} });
         expect(errors.length).toBeGreaterThan(0);
+    });
+
+    // PR10/T94/T100 coherence rules.
+    it('requires check, two hints and solution for run-mode lessons', () => {
+        const missing = validateCurriculum({
+            languages: meta,
+            curriculum: track([
+                lesson({ check: undefined, hints: undefined, solution: undefined }),
+            ]),
+        });
+        expect(missing.some(e => e.includes('needs a check'))).toBe(true);
+        expect(missing.some(e => e.includes('exactly two'))).toBe(true);
+        expect(missing.some(e => e.includes('runnable solution'))).toBe(true);
+
+        const oneHint = validateCurriculum({
+            languages: meta,
+            curriculum: track([lesson({ hints: ['only one'] })]),
+        });
+        expect(oneHint.some(e => e.includes('exactly two'))).toBe(true);
+    });
+
+    it('requires exactly one check mode and non-empty expectations', () => {
+        const both = validateCurriculum({
+            languages: meta,
+            curriculum: track([
+                lesson({
+                    check: { expectStdoutEquals: 'x', expectStdoutContains: ['x'] },
+                }),
+            ]),
+        });
+        expect(both.some(e => e.includes('not both'))).toBe(true);
+
+        const neither = validateCurriculum({
+            languages: meta,
+            curriculum: track([lesson({ check: {} })]),
+        });
+        expect(neither.some(e => e.includes('needs expectStdout'))).toBe(true);
+
+        const emptyContains = validateCurriculum({
+            languages: meta,
+            curriculum: track([lesson({ check: { expectStdoutContains: [] } })]),
+        });
+        expect(emptyContains.some(e => e.includes('expectStdoutContains is empty'))).toBe(true);
+    });
+
+    it('forbids run-only fields on preview and read-only lessons', () => {
+        const preview = validateCurriculum({
+            languages: cssMeta,
+            curriculum: {
+                css: { lessons: [{ ...previewLesson(), check: { expectStdoutEquals: 'x' } }] },
+            },
+        });
+        expect(preview.some(e => e.includes('check only allowed'))).toBe(true);
+
+        const readonly = validateCurriculum({
+            languages: javaMeta,
+            curriculum: { java: { lessons: [{ ...readonlyLesson(), solution: 'x' }] } },
+        });
+        expect(readonly.some(e => e.includes('solution only allowed'))).toBe(true);
+    });
+
+    it('requires answer text for read-only lessons', () => {
+        const errors = validateCurriculum({
+            languages: javaMeta,
+            curriculum: { java: { lessons: [readonlyLesson({ answer: '' })] } },
+        });
+        expect(errors.some(e => e.includes('needs an answer'))).toBe(true);
     });
 });

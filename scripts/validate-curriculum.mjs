@@ -14,6 +14,59 @@ function isNonEmptyString(value) {
     return typeof value === 'string' && value.trim().length > 0;
 }
 
+function validateCheck(where, lesson, mode, errors) {
+    const { check, hints, solution, answer } = lesson;
+    if (mode === 'run') {
+        if (!check || typeof check !== 'object') {
+            errors.push(`${where}: run-mode lesson needs a check`);
+        } else {
+            const equals = typeof check.expectStdoutEquals === 'string';
+            const contains = Array.isArray(check.expectStdoutContains);
+            if (equals && contains) {
+                errors.push(`${where}: check must use equals OR contains, not both`);
+            } else if (!equals && !contains) {
+                errors.push(`${where}: check needs expectStdoutEquals or expectStdoutContains`);
+            }
+            if (equals && check.expectStdoutEquals.trim().length === 0) {
+                errors.push(`${where}: expectStdoutEquals is empty`);
+            }
+            if (contains) {
+                if (check.expectStdoutContains.length === 0) {
+                    errors.push(`${where}: expectStdoutContains is empty`);
+                } else if (check.expectStdoutContains.some(v => !isNonEmptyString(v))) {
+                    errors.push(`${where}: expectStdoutContains entries must be non-empty strings`);
+                }
+            }
+            if (check.stdin !== undefined) {
+                if (!Array.isArray(check.stdin)) {
+                    errors.push(`${where}: check.stdin must be an array`);
+                } else if (check.stdin.some(v => typeof v !== 'string')) {
+                    errors.push(`${where}: check.stdin entries must be strings`);
+                }
+            }
+        }
+        if (!Array.isArray(hints) || hints.length !== 2 || hints.some(h => !isNonEmptyString(h))) {
+            errors.push(`${where}: run-mode lesson needs exactly two non-empty hints`);
+        }
+        if (!isNonEmptyString(solution)) {
+            errors.push(`${where}: run-mode lesson needs a runnable solution`);
+        }
+        if (answer !== undefined) errors.push(`${where}: answer is only for read-only lessons`);
+        return;
+    }
+
+    if (check !== undefined) errors.push(`${where}: check only allowed for run-mode lessons`);
+    if (hints !== undefined) errors.push(`${where}: hints only allowed for run-mode lessons`);
+    if (solution !== undefined) errors.push(`${where}: solution only allowed for run-mode lessons`);
+    if (mode === 'readonly') {
+        if (!isNonEmptyString(answer)) {
+            errors.push(`${where}: read-only lesson needs an answer to reveal`);
+        }
+    } else if (answer !== undefined) {
+        errors.push(`${where}: answer only allowed for read-only lessons`);
+    }
+}
+
 export function validateCurriculum({ languages, curriculum }) {
     const errors = [];
     for (const lang of languages) {
@@ -46,6 +99,8 @@ export function validateCurriculum({ languages, curriculum }) {
             } else if (lesson.previewHtml !== undefined) {
                 errors.push(`${where}: previewHtml only allowed for preview-mode lessons`);
             }
+
+            validateCheck(where, lesson, lang.mode, errors);
 
             const match = /^(\d+)\.\s/.exec(lesson.title ?? '');
             if (!match || Number(match[1]) !== index + 1) {

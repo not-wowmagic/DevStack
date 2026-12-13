@@ -12,13 +12,14 @@ export const lessons: Lesson[] = [
             intro: 'TypeScript is JavaScript with static type annotations. It catches errors at compile time and improves IDE support.',
             concept:
                 'TypeScript compiles to plain JavaScript, so it runs anywhere JavaScript runs.',
-            task: 'Declare a typed variable and log it.',
+            task: 'Declare message: string = "Hello, DevStack!" and version: number = 5. Log message, then "TypeScript v" + version.',
             steps: [
-                'Add a type annotation with : Type',
-                'Assign a compatible value',
-                'Log it to the console',
+                'Add type annotations with : Type',
+                'Assign the exact message and version from the task',
+                'Log the message and the concatenated version line',
             ],
-            example: 'const message: string = "Hello, TypeScript!";\nconsole.log(message);',
+            example:
+                'const message: string = "Hello, DevStack!";\nconst version: number = 5;\nconsole.log(message);\nconsole.log("TypeScript v" + version);',
             starterCode:
                 'const message: string = "Hello, DevStack!";\nconst version: number = 5;\n\nconsole.log(message);\nconsole.log("TypeScript v" + version);',
             syntaxTable: [
@@ -40,6 +41,13 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'Hello, DevStack!\nTypeScript v5' },
+        hints: [
+            'Add type annotations such as const message: string = "...".',
+            'Log the message and then "TypeScript v" + version.',
+        ],
+        solution:
+            'const message: string = "Hello, DevStack!";\nconst version: number = 5;\nconsole.log(message);\nconsole.log("TypeScript v" + version);',
     },
     {
         id: 'interfaces',
@@ -50,14 +58,14 @@ export const lessons: Lesson[] = [
             intro: "Interfaces define the shape of an object. They are TypeScript's primary way to enforce structure.",
             concept:
                 'Interfaces support optional properties (?) and readonly modifiers for immutable fields.',
-            task: 'Define a User interface with name (string) and age (number). Create an object matching it.',
+            task: 'Define a User interface with name: string and age: number. Create { name: "DevStack", age: 1 } and log both on one line.',
             steps: [
-                'Use the interface keyword',
-                'List all required properties with types',
-                'Create an object that implements the interface',
+                'Use the interface keyword with both properties',
+                'Create an object with the exact values from the task',
+                'Log user.name and user.age together — one line is checked',
             ],
             example:
-                'interface User {\n  name: string;\n  age: number;\n}\n\nconst user: User = { name: "Alice", age: 25 };\nconsole.log(user.name);',
+                'interface User {\n  name: string;\n  age: number;\n}\n\nconst user: User = { name: "DevStack", age: 1 };\nconsole.log(user.name, user.age);',
             starterCode:
                 'interface User {\n  name: string;\n  age: number;\n  email?: string; // optional\n}\n\nconst user: User = {\n  name: "DevStack",\n  age: 1,\n};\n\nconsole.log(user.name, user.age);',
             syntaxTable: [
@@ -79,5 +87,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'DevStack 1' },
+        hints: [
+            'Declare interface User with name: string and age: number.',
+            'Create a User object and log user.name and user.age together.',
+        ],
+        solution:
+            'interface User {\n  name: string;\n  age: number;\n}\n\nconst user: User = { name: "DevStack", age: 1 };\nconsole.log(user.name, user.age);',
     },
 ];

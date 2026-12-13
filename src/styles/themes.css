@@ -28,6 +28,8 @@
     --color-success: #047857;
     --color-success-soft: #059669;
     --color-success-bg: #ecfdf5;
+    --color-danger: #b91c1c;
+    --color-danger-bg: #fef2f2;
     --color-focus: #2563eb;
 
     /* Code surfaces (lesson examples, syntax chips) */
@@ -107,6 +109,8 @@
     --color-success: #6ee7b7;
     --color-success-soft: #34d399;
     --color-success-bg: #10362c;
+    --color-danger: #fca5a5;
+    --color-danger-bg: #2a1215;
     --color-focus: #93c5fd;
 
     --color-code-bg: #0d1526;

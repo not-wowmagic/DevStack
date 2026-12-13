@@ -63,6 +63,8 @@ test('manual completion survives refresh', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.lesson-heading')).toHaveText('Welcome to Python');
     await page.click('#manual-complete-btn');
+    // Run-mode manual completion is an explicit override (PR10/T101).
+    await page.click('#confirm-manual-complete-btn');
     await expect(page.locator('#manual-complete-btn')).toHaveText('Completed');
     await page.waitForTimeout(700); // persistence debounce (~400ms)
     const saved = await readPersisted(page);

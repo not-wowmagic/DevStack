@@ -9,7 +9,7 @@ import AxeBuilder from '@axe-core/playwright';
 const STATE = {
     version: 1,
     progress: {},
-    code: {},
+    code: { 'javascript/intro': 'console.log("wrong")' },
     xp: 0,
     firstPassAwarded: [],
     badges: [],
@@ -58,6 +58,34 @@ const cases = [
     { name: 'drawer 390', width: 390, height: 844, route: '/#/python/intro', state: 'drawer' },
     { name: 'palette 1440', width: 1440, height: 900, route: '/#/python/intro', state: 'palette' },
     { name: 'palette 390', width: 390, height: 844, route: '/#/python/intro', state: 'palette' },
+    {
+        name: 'check fail 1440',
+        width: 1440,
+        height: 900,
+        route: '/#/javascript/intro',
+        state: 'check-fail',
+    },
+    {
+        name: 'check fail 390',
+        width: 390,
+        height: 844,
+        route: '/#/javascript/intro',
+        state: 'check-fail',
+    },
+    {
+        name: 'check hints 1440',
+        width: 1440,
+        height: 900,
+        route: '/#/javascript/intro',
+        state: 'check-hints',
+    },
+    {
+        name: 'check pass 1440',
+        width: 1440,
+        height: 900,
+        route: '/#/javascript/intro',
+        state: 'check-pass',
+    },
 ];
 
 for (const testCase of cases) {
@@ -83,6 +111,29 @@ for (const testCase of cases) {
                     'aria-activedescendant',
                     'palette-option-0',
                 );
+            }
+            if (
+                testCase.state === 'check-fail' ||
+                testCase.state === 'check-hints' ||
+                testCase.state === 'check-pass'
+            ) {
+                await page.click('#check-btn');
+                if (testCase.state === 'check-pass') {
+                    await page.click('#solution-btn');
+                    await page.click('#solution-confirm-btn');
+                    await page.click('#use-solution-btn');
+                    await page.waitForTimeout(200);
+                    await page.click('#check-btn');
+                    await expect(page.locator('.check-result.pass')).toBeVisible();
+                } else {
+                    await expect(page.locator('.check-result.fail')).toBeVisible();
+                    if (testCase.state === 'check-hints') {
+                        await page.click('#hint-btn');
+                        await page.click('#hint-btn');
+                        await page.click('#solution-btn');
+                        await expect(page.locator('.check-confirm-title')).toBeVisible();
+                    }
+                }
             }
 
             await scan(page, `${testCase.name} ${theme}`);

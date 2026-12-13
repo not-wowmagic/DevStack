@@ -19,8 +19,10 @@ import {
     deriveCompletedIds,
     emptyProgressEntry,
     markManuallyCompleted,
+    markPassed,
     toggleStep,
 } from '@/lib/store';
+import type { CheckLanguage } from '@/lib/checks/runCheck';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 
 const EMPTY_ENTRY: ProgressEntry = emptyProgressEntry();
@@ -301,6 +303,47 @@ function App() {
         });
     };
 
+    // PR10/T100: reveal progress is recorded per lesson, never penalised.
+    const hintsRevealed = persisted.hintsRevealed[draftKey] ?? 0;
+    const handleRevealHint = () => {
+        updatePersisted(prev => {
+            const current = prev.hintsRevealed[draftKey] ?? 0;
+            if (current >= 2) return prev;
+            return {
+                ...prev,
+                hintsRevealed: { ...prev.hintsRevealed, [draftKey]: current + 1 },
+            };
+        });
+    };
+
+    // PR10/T101: a passing check records the passed set (XP stays PR12).
+    const handleCheckPass = () => {
+        updatePersisted(prev => ({
+            ...prev,
+            progress: {
+                ...prev.progress,
+                [route.langId]: markPassed(
+                    prev.progress[route.langId] ?? EMPTY_ENTRY,
+                    route.lessonId,
+                ),
+            },
+        }));
+    };
+
+    const handleUseSolution = (solution: string) => {
+        updatePersisted(prev =>
+            prev.code[draftKey] === solution
+                ? prev
+                : { ...prev, code: { ...prev.code, [draftKey]: solution } },
+        );
+    };
+
+    const editorLang = selectedLangMeta?.editorLang;
+    const checkLanguage: CheckLanguage =
+        editorLang === 'python' || editorLang === 'typescript' ? editorLang : 'javascript';
+    const currentCode = persisted.code[draftKey] ?? activeLesson?.content?.starterCode ?? '';
+    const hasEditedCode = currentCode !== (activeLesson?.content?.starterCode ?? '');
+
     const handlePaletteSelect = (langId: LanguageId, lessonId: string) => {
         navigate({ langId, lessonId });
         if (isMobile) setMobilePane('lesson');
@@ -435,6 +478,16 @@ function App() {
                         hasPrev={activeLessonIndex > 0}
                         checkedSteps={checkedSteps}
                         onToggleStep={handleToggleStep}
+                        mode={selectedLangMeta?.mode ?? 'run'}
+                        code={currentCode}
+                        checkLanguage={checkLanguage}
+                        isPassed={passedIds.has(activeLessonId)}
+                        hintsRevealed={hintsRevealed}
+                        onRevealHint={handleRevealHint}
+                        onCheckPass={handleCheckPass}
+                        onUseSolution={handleUseSolution}
+                        hasEditedCode={hasEditedCode}
+                        lessonKey={draftKey}
                         panelProps={lessonPanelProps}
                     />
 

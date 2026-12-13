@@ -24,7 +24,8 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "postinstall": "node scripts/copy-pyodide.mjs",
-    "test:a11y": "playwright test e2e/a11y.spec.js"
+    "test:a11y": "playwright test e2e/a11y.spec.js",
+    "verify:lesson-checks": "node --experimental-strip-types scripts/verify-lesson-checks.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,ts,tsx,css}": "prettier --write",
