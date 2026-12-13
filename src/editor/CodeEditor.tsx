@@ -195,6 +195,14 @@ export function CodeEditor({
                 const created = new EditorView({ state, parent: hostRef.current });
                 view = created;
                 viewRef.current = created;
+                // PR13/T134: the scroller is a scrollable region. CodeMirror
+                // leaves it tabindex=-1, which axe reports as
+                // scrollable-region-focusable at 1280px where the editor can
+                // scroll. Make the region a labelled, keyboard-reachable stop;
+                // the textbox inside remains the editing surface.
+                created.scrollDOM.tabIndex = 0;
+                created.scrollDOM.setAttribute('role', 'group');
+                created.scrollDOM.setAttribute('aria-label', 'Code editor scroll area');
                 // Resync props that changed during the awaits (S3/S7): their
                 // effects ran while viewRef was null and were not reapplied.
                 // Covers doc, language, readOnly and theme compartments so a

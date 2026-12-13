@@ -206,6 +206,7 @@ function CommandPalette({ languages, lastLesson, onSelect, onClose }: CommandPal
                         id="palette-input"
                         ref={inputRef}
                         type="text"
+                        name="palette-search"
                         className="palette-input"
                         role="combobox"
                         aria-autocomplete="list"

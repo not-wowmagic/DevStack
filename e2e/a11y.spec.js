@@ -52,6 +52,12 @@ async function scan(page, label) {
 
 const cases = [
     { name: 'run 1440', width: 1440, height: 900, route: '/#/javascript/variables' },
+    {
+        name: 'editor 1280',
+        width: 1280,
+        height: 900,
+        route: '/#/javascript/variables',
+    },
     { name: 'run 390', width: 390, height: 844, route: '/#/javascript/variables' },
     { name: 'css preview 1440', width: 1440, height: 900, route: '/#/css/intro' },
     { name: 'java readonly 1440', width: 1440, height: 900, route: '/#/java/intro' },

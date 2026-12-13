@@ -191,3 +191,23 @@ test('phone: drawer by keyboard, tabs, editor run, palette and focus return', as
     await expect(page.locator('#mobile-search-btn')).toBeFocused();
     expect(errors).toEqual([]);
 });
+
+test('editor scroller is a labelled tab stop and Tab reaches the textbox', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/#/javascript/variables');
+    await expect(page.locator('.lesson-heading')).toBeVisible();
+    const scroller = page.locator('.cm-scroller');
+    await expect(scroller).toHaveAttribute('tabindex', '0');
+    await expect(scroller).toHaveAttribute('role', 'group');
+    await expect(scroller).toHaveAttribute('aria-label', 'Code editor scroll area');
+
+    await scroller.focus();
+    await expect(scroller).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.cm-content')).toBeFocused();
+    await expect(page.locator('.cm-content')).toHaveAttribute('role', 'textbox');
+    // Shift-Tab is CodeMirror's outdent (indentWithTab), not a focus move;
+    // Escape is the documented way out, covered by the desktop path above.
+    expect(errors).toEqual([]);
+});

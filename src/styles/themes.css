@@ -3,9 +3,10 @@
  * palette so the pre-paint document is themed; [data-theme='dark'] overrides
  * the same names. Components never branch on theme.
  *
- * Every rendered pair was checked against WCAG AA (table in STATUS.md),
- * including the always-dark editor/console chrome, which needs its own
- * foreground and focus tokens rather than the light-surface ones.
+ * Every rendered pair was checked against WCAG AA, including the
+ * always-dark editor/console chrome, which needs its own foreground and
+ * focus tokens rather than the light-surface ones. The contrast evidence is
+ * in CHANGELOG.md and DECISIONS.md.
  */
 
 :root {

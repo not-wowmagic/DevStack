@@ -154,8 +154,16 @@ textarea:disabled {
 }
 
 /* No-JS static summary (PR6/T60): readable without JavaScript, hidden from
-   view and the accessibility tree once React has mounted. */
+   view and the accessibility tree once React has mounted. PR13/T133: it is
+   absolutely positioned so it does not push #root down; hiding it therefore
+   causes no layout shift (Lighthouse CLS was 1.0). */
 .static-fallback {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    background: var(--color-bg);
     max-width: 46rem;
     margin: 0 auto;
     padding: var(--space-6) var(--space-5) var(--space-6);
