@@ -287,7 +287,7 @@ Counts: JavaScript 5→10, Python 7→12, TypeScript 2→6, CSS 2→6, Java 1→
 
 Per-track chunk gzip (PR10 → PR11): javascript 2,346 → 4,378; python 2,783 → 4,642; css 1,153 → 2,726; typescript 1,000 → 2,585; java 648 → 1,533. Tracks stay lazy; initial JS moved 2 B and CSS 0 B.
 
-Method: lessons were drafted sequentially (no fan-out used) from the existing per-track exemplars, then each was schema-validated, executed through the Node/Pyodide harness and built before its own commit. Test corrections were limited to CSS-preview timing (srcdoc reload), the palette result count now that "arrays" also matches TypeScript typed collections, and moving the last-Python completion route to modules; no lesson content was rejected and no ticket was skipped.
+Method: lessons were drafted sequentially (no fan-out used) from the existing per-track exemplars, then each was schema-validated, executed through the Node/Pyodide harness and built before its own commit. Test corrections were limited to CSS-preview timing (srcdoc reload), the palette result count now that "arrays" also matches TypeScript typed collections, moving the last-Python completion route to modules, and waiting for the check button after "Use solution" instead of a fixed delay; no lesson content was rejected and no ticket was skipped.
 
 ## Metrics
 
