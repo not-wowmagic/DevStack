@@ -48,6 +48,7 @@ describe('parsePersisted', () => {
             progress: { python: { completed: 'x', passed: [1, 'intro'], manuallyCompleted: [] } },
             code: { 'python/intro': 42 },
             lastLesson: { python: 7 },
+            stepChecks: { 'python/intro': [1, '0'], 'bad/key': 'nope' },
         });
         const state = parsePersisted(raw);
         expect(state.xp).toBe(0);
@@ -57,6 +58,7 @@ describe('parsePersisted', () => {
         expect(state.progress.python.completed).toEqual([]);
         expect(state.code).toEqual({});
         expect(state.lastLesson).toEqual({});
+        expect(state.stepChecks).toEqual({ 'python/intro': ['0'] });
     });
 
     it('keeps a deliberately cleared editor draft (empty string)', () => {
@@ -77,6 +79,7 @@ describe('parsePersisted', () => {
             },
             code: { 'python/intro': 'print("hi")' },
             lastLesson: { python: 'variables' },
+            stepChecks: { 'python/intro': ['0', '2'] },
         };
         expect(parsePersisted(JSON.stringify(good))).toEqual(good);
     });

@@ -31,6 +31,8 @@ export interface PersistedState {
     theme: Theme;
     consoleOpen: boolean;
     lastLesson: Record<string, string>;
+    /** PR9/T87: ticked guidance steps per `lang/lesson` key (additive in v1). */
+    stepChecks: Record<string, string[]>;
 }
 
 export interface StorageLike {
@@ -59,6 +61,7 @@ export function defaultPersistedState(): PersistedState {
         theme: systemTheme(),
         consoleOpen: true,
         lastLesson: {},
+        stepChecks: {},
     };
 }
 
@@ -93,6 +96,15 @@ function sanitizeStringRecord(value: unknown): Record<string, string> {
     const out: Record<string, string> = {};
     for (const [k, v] of Object.entries(value)) {
         if (typeof v === 'string' && v.length > 0) out[k] = v;
+    }
+    return out;
+}
+
+function sanitizeStringArrayRecord(value: unknown): Record<string, string[]> {
+    if (!isRecord(value)) return {};
+    const out: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(value)) {
+        if (Array.isArray(v)) out[k] = stringArray(v);
     }
     return out;
 }
@@ -140,6 +152,7 @@ export function parsePersisted(raw: string | null): PersistedState {
         theme: parsed.theme === 'dark' || parsed.theme === 'light' ? parsed.theme : systemTheme(),
         consoleOpen: typeof parsed.consoleOpen === 'boolean' ? parsed.consoleOpen : true,
         lastLesson: sanitizeStringRecord(parsed.lastLesson),
+        stepChecks: sanitizeStringArrayRecord(parsed.stepChecks),
     };
 }
 

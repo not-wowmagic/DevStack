@@ -31,3 +31,10 @@ export function markPassed(entry: ProgressEntry, lessonId: string): ProgressEntr
     if (entry.passed.includes(lessonId)) return entry;
     return withSyncedCompleted([...entry.passed, lessonId], entry.manuallyCompleted);
 }
+
+/** PR9/T87: toggle a guidance step tick by index, keeping numeric order. */
+export function toggleStep(checked: string[], index: number): string[] {
+    const key = String(index);
+    const next = checked.includes(key) ? checked.filter(v => v !== key) : [...checked, key];
+    return next.sort((a, b) => Number(a) - Number(b));
+}

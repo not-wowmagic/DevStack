@@ -120,6 +120,12 @@ test('phone: drawer opens from the hamburger, traps focus and returns it on Esca
     }));
     expect(layoutAfter).toEqual(layoutBefore);
 
+    // Drawer search still filters its own lesson list (T88 decision).
+    await page.fill('#drawer-search', 'variables');
+    await expect(page.locator('.sidebar-search-count')).toContainText('1 matching');
+    await expect(page.locator('#lesson-btn-variables')).toBeVisible();
+    await page.fill('#drawer-search', '');
+
     // Focus stays inside the dialog across a full Tab cycle.
     for (let i = 0; i < 12; i++) {
         await page.keyboard.press('Tab');
@@ -143,25 +149,25 @@ test('phone: drawer opens from the hamburger, traps focus and returns it on Esca
     expect(errors).toEqual([]);
 });
 
-test('phone: mobile search affordance opens the drawer search and filters lessons', async ({
+test('phone: search affordance opens the cross-track palette and opens a result', async ({
     page,
 }) => {
     const errors = collectErrors(page);
     await gotoPhone(page, '/#/python/intro');
 
     await expect(page.locator('#mobile-search-btn')).toBeVisible();
+    await expect(page.locator('#mobile-search-btn')).toHaveAttribute('aria-haspopup', 'dialog');
     await page.click('#mobile-search-btn');
-    await expect(page.locator('#lesson-drawer')).toBeVisible();
-    await expect(page.locator('#drawer-search')).toBeFocused();
+    await expect(page.locator('#palette-input')).toBeFocused();
+    await page.fill('#palette-input', 'variables');
+    await expect(page.locator('.palette-option').first()).toContainText('JavaScript');
+    await expect(page.locator('.palette-option').first()).toContainText('Variables');
 
-    await page.fill('#drawer-search', 'variables');
-    await expect(page.locator('.sidebar-search-count')).toContainText('1 matching');
-    await expect(page.locator('#lesson-btn-variables')).toBeVisible();
-    await page.click('#lesson-btn-variables');
-
-    await expect(page.locator('#lesson-drawer')).toHaveCount(0);
-    await expect(page.locator('.lesson-heading')).toHaveText('Variables');
-    await expect(page.locator('.lesson-panel')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#palette-input')).toHaveCount(0);
+    await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    // Focus returns to the trigger that opened the palette.
+    await expect(page.locator('#mobile-search-btn')).toBeFocused();
     expect(errors).toEqual([]);
 });
 

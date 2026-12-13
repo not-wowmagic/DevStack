@@ -144,3 +144,27 @@ test('search filters, counts, clears with button and Escape', async ({ page }) =
     await expect(page.locator('#global-search')).toHaveValue('');
     expect(errors).toEqual([]);
 });
+
+test('lesson guidance steps are real persisted checkboxes, per lesson', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/#/javascript/variables');
+    await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    const first = page.locator('.task-check').first();
+    await expect(first).not.toBeChecked();
+    await first.check();
+    await expect(first).toBeChecked();
+    await page.waitForTimeout(700);
+
+    const saved = await readPersisted(page);
+    expect(saved.stepChecks['javascript/variables']).toContain('0');
+
+    await page.reload();
+    await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    await expect(page.locator('.task-check').first()).toBeChecked();
+
+    // Another lesson has its own tick state.
+    await page.goto('/#/javascript/functions');
+    await expect(page.locator('.lesson-heading')).toHaveText('Functions');
+    await expect(page.locator('.task-check').first()).not.toBeChecked();
+    expect(errors).toEqual([]);
+});

@@ -14,7 +14,9 @@ export interface TopNavProps {
     /** Drawer state drives the menu button's aria-expanded (PR8/T78). */
     drawerOpen: boolean;
     onOpenDrawer: () => void;
-    onOpenSearch: () => void;
+    /** T88/T89: both search affordances open the command palette. */
+    onOpenPalette: () => void;
+    paletteOpen: boolean;
 }
 
 /** TopNav – The persistent navigation bar. */
@@ -28,7 +30,8 @@ function TopNav({
     onThemeToggle,
     drawerOpen,
     onOpenDrawer,
-    onOpenSearch,
+    onOpenPalette,
+    paletteOpen,
 }: TopNavProps) {
     const searchRef = useRef<HTMLInputElement>(null);
 
@@ -52,7 +55,9 @@ function TopNav({
                     <LessonIcon name="menu" size={20} />
                 </button>
                 <div className="logo">
-                    <span className="logo-icon">{'</>'}</span>
+                    <span className="logo-icon" aria-hidden="true">
+                        {'</>'}
+                    </span>
                     <span className="logo-text">DevStack</span>
                 </div>
                 {/* Dead #learn link removed in PR3/T32: it collided with hash
@@ -67,6 +72,7 @@ function TopNav({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
+                        aria-hidden="true"
                     >
                         <circle cx="11" cy="11" r="8" />
                         <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -94,7 +100,22 @@ function TopNav({
                             ×
                         </button>
                     ) : (
-                        <kbd className="search-hint">⌘ K</kbd>
+                        <span className="search-hint-wrap">
+                            <button
+                                type="button"
+                                className="search-hint-btn"
+                                id="search-palette-btn"
+                                aria-label="Search lessons"
+                                aria-keyshortcuts="Meta+K Control+K"
+                                aria-haspopup="dialog"
+                                aria-expanded={paletteOpen}
+                                title="Search lessons (Ctrl/Cmd+K)"
+                                onClick={onOpenPalette}
+                            />
+                            <span className="search-hint" aria-hidden="true">
+                                ⌘ K
+                            </span>
+                        </span>
                     )}
                 </div>
             </div>
@@ -105,7 +126,9 @@ function TopNav({
                     className="nav-icon-btn mobile-search-btn"
                     id="mobile-search-btn"
                     aria-label="Search lessons"
-                    onClick={onOpenSearch}
+                    aria-haspopup="dialog"
+                    aria-expanded={paletteOpen}
+                    onClick={onOpenPalette}
                 >
                     <LessonIcon name="search" size={20} />
                 </button>
@@ -122,7 +145,11 @@ function TopNav({
                             aria-label="Select programming language"
                         >
                             {languages.map(lang => (
-                                <option key={lang.id} value={lang.id}>
+                                <option
+                                    key={lang.id}
+                                    value={lang.id}
+                                    aria-current={selectedLanguage === lang.id ? 'true' : undefined}
+                                >
                                     {lang.label}
                                 </option>
                             ))}
@@ -133,6 +160,7 @@ function TopNav({
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
+                            aria-hidden="true"
                         >
                             <polyline points="6 9 12 15 18 9" />
                         </svg>

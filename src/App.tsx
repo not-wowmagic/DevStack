@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar';
 import LessonPanel from './components/LessonPanel';
 import CodeSandbox from './components/CodeSandbox';
 import MobileDrawer from './components/MobileDrawer';
+import CommandPalette from './components/CommandPalette';
 import { languages, loadLessons } from '@/data/index';
 import type { LanguageId, Lesson } from '@/data/schema';
 import {
@@ -14,13 +15,30 @@ import {
 } from '@/lib/persistence';
 import { DEFAULT_ROUTE, isSameRoute, parseHash, serializeRoute, type Route } from '@/lib/router';
 import { searchLessons } from '@/lib/search';
-import { deriveCompletedIds, emptyProgressEntry, markManuallyCompleted } from '@/lib/store';
+import {
+    deriveCompletedIds,
+    emptyProgressEntry,
+    markManuallyCompleted,
+    toggleStep,
+} from '@/lib/store';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 
 const EMPTY_ENTRY: ProgressEntry = emptyProgressEntry();
+const EMPTY_STEPS: string[] = [];
 const SAVE_DEBOUNCE_MS = 400;
 
 type MobilePane = 'lesson' | 'code';
+
+/** Ctrl/Cmd-K must not hijack typing in inputs, textareas or CodeMirror. */
+function isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    const tag = target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (target.isContentEditable) return true;
+    return Boolean(
+        target.closest('[contenteditable="true"]') || target.closest('[role="textbox"]'),
+    );
+}
 
 function initialRoute(): Route {
     return parseHash(window.location.hash) ?? DEFAULT_ROUTE;
@@ -36,7 +54,7 @@ function App() {
     // session (not persisted) — the smallest state that keeps both panes
     // mounted so the editor draft and console output survive a tab switch.
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [drawerFocus, setDrawerFocus] = useState<'search' | 'close'>('close');
+    const [paletteOpen, setPaletteOpen] = useState(false);
     const [mobilePane, setMobilePane] = useState<MobilePane>('lesson');
     const isMobile = useMediaQuery('(max-width: 767px)');
     const isDrawerBand = useMediaQuery('(max-width: 899px)');
@@ -180,6 +198,7 @@ function App() {
     }, []);
 
     const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+    const closePalette = useCallback(() => setPaletteOpen(false), []);
 
     // Crossing 900px while the modal is open must clear the state, otherwise
     // the hidden triggers keep aria-expanded=true and rotating back reopens
@@ -195,10 +214,29 @@ function App() {
         return () => media.removeEventListener('change', onChange);
     }, []);
 
-    const openDrawer = (focus: 'search' | 'close') => {
-        setDrawerFocus(focus);
+    const openDrawer = () => {
         setDrawerOpen(true);
     };
+
+    const openPalette = () => {
+        setDrawerOpen(false);
+        setPaletteOpen(true);
+    };
+
+    // T88/T89: one app-level shortcut. Ignored in editable fields (the
+    // palette's own input, search, CodeMirror), so Esc stays local there.
+    useEffect(() => {
+        const onKeyDown = (event: globalThis.KeyboardEvent) => {
+            if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+            if (event.key.toLowerCase() !== 'k') return;
+            if (isEditableTarget(event.target)) return;
+            event.preventDefault();
+            setDrawerOpen(false);
+            setPaletteOpen(true);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
 
     const handleLanguageChange = (langId: LanguageId) => {
         if (langId === route.langId) return;
@@ -251,6 +289,23 @@ function App() {
         );
     };
 
+    // T87: guidance step ticks are per lesson and purely additive in v1.
+    const checkedSteps = persisted.stepChecks[draftKey] ?? EMPTY_STEPS;
+    const handleToggleStep = (index: number) => {
+        updatePersisted(prev => {
+            const current = prev.stepChecks[draftKey] ?? EMPTY_STEPS;
+            return {
+                ...prev,
+                stepChecks: { ...prev.stepChecks, [draftKey]: toggleStep(current, index) },
+            };
+        });
+    };
+
+    const handlePaletteSelect = (langId: LanguageId, lessonId: string) => {
+        navigate({ langId, lessonId });
+        if (isMobile) setMobilePane('lesson');
+    };
+
     // T79: roles and hiding exist only where the toggle does, so 768px+ keeps
     // two ordinary panes with no stale tab semantics.
     const lessonPanelProps = isMobile
@@ -282,6 +337,17 @@ function App() {
 
     return (
         <div className="app-root">
+            <a
+                className="skip-link"
+                id="skip-link"
+                href="#main-content"
+                onClick={event => {
+                    event.preventDefault();
+                    mainViewRef.current?.focus();
+                }}
+            >
+                Skip to main content
+            </a>
             <TopNav
                 selectedLanguage={selectedLanguage}
                 onLanguageChange={handleLanguageChange}
@@ -296,11 +362,12 @@ function App() {
                     }))
                 }
                 drawerOpen={drawerActive}
-                onOpenDrawer={() => openDrawer('close')}
-                onOpenSearch={() => openDrawer('search')}
+                onOpenDrawer={openDrawer}
+                onOpenPalette={openPalette}
+                paletteOpen={paletteOpen}
             />
 
-            <div className="app-body" inert={drawerActive || undefined}>
+            <div className="app-body" inert={drawerActive || paletteOpen || undefined}>
                 {!isDrawerBand && (
                     <Sidebar
                         lessons={filteredLessons}
@@ -315,7 +382,14 @@ function App() {
                     />
                 )}
 
-                <main className="main-view" role="main" data-pane={mobilePane} ref={mainViewRef}>
+                <main
+                    className="main-view"
+                    id="main-content"
+                    role="main"
+                    tabIndex={-1}
+                    data-pane={mobilePane}
+                    ref={mainViewRef}
+                >
                     {isMobile && (
                         <div
                             className="pane-tabs"
@@ -359,6 +433,8 @@ function App() {
                         isCompleted={completedIds.has(activeLessonId)}
                         hasNext={activeLessonIndex >= 0 && activeLessonIndex < lessons.length - 1}
                         hasPrev={activeLessonIndex > 0}
+                        checkedSteps={checkedSteps}
+                        onToggleStep={handleToggleStep}
                         panelProps={lessonPanelProps}
                     />
 
@@ -397,7 +473,6 @@ function App() {
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
                     onClose={closeDrawer}
-                    initialFocus={drawerFocus}
                 >
                     <Sidebar
                         lessons={filteredLessons}
@@ -411,6 +486,15 @@ function App() {
                         searchQuery={searchQuery}
                     />
                 </MobileDrawer>
+            )}
+
+            {paletteOpen && (
+                <CommandPalette
+                    languages={languages}
+                    lastLesson={persisted.lastLesson}
+                    onSelect={handlePaletteSelect}
+                    onClose={closePalette}
+                />
             )}
         </div>
     );

@@ -4,6 +4,7 @@ import {
     emptyProgressEntry,
     markManuallyCompleted,
     markPassed,
+    toggleStep,
 } from '../src/lib/store';
 import { progressPercent } from '../src/lib/lessonUtils';
 
@@ -58,5 +59,21 @@ describe('store progress math (flipped §2 bugs)', () => {
 
     it('percent is 0 for an empty track', () => {
         expect(progressPercent(deriveCompletedIds(emptyProgressEntry()).size, 0)).toBe(0);
+    });
+});
+
+describe('toggleStep (PR9/T87)', () => {
+    it('ticks, unticks and keeps numeric order', () => {
+        let steps = toggleStep([], 2);
+        steps = toggleStep(steps, 0);
+        expect(steps).toEqual(['0', '2']);
+        steps = toggleStep(steps, 2);
+        expect(steps).toEqual(['0']);
+    });
+
+    it('is immutable', () => {
+        const before = ['1'];
+        expect(toggleStep(before, 0)).toEqual(['0', '1']);
+        expect(before).toEqual(['1']);
     });
 });
