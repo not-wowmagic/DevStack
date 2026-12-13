@@ -96,4 +96,33 @@ export const lessons: Lesson[] = [
             ],
         },
     },
+    {
+        id: 'variables',
+        title: '3. CSS Variables',
+        icon: 'palette',
+        previewHtml:
+            '<div class="card"><h2>DevStack</h2><p>CSS variables keep colours and spacing consistent.</p></div>',
+        content: {
+            heading: 'CSS Variables',
+            intro: 'Custom properties (CSS variables) store values once and reuse them. Change the variable and every rule that reads it updates.',
+            concept:
+                'Declare a variable inside a selector, usually :root, as --name: value. Read it with var(--name) anywhere in the cascade.',
+            task: 'Study how --brand and --pad are declared on :root and consumed by .card. The preview uses the starter CSS.',
+            steps: [
+                'Declare the variables in :root',
+                'Read a value with var(--brand)',
+                'Reuse the same variable in several properties',
+            ],
+            example:
+                ':root {\n  --brand: #3b82f6;\n  --pad: 16px;\n}\n\n.card {\n  background: var(--brand);\n  color: white;\n  padding: var(--pad);\n}',
+            starterCode:
+                ':root {\n  --brand: #3b82f6;\n  --pad: 16px;\n}\n\n.card {\n  background: var(--brand);\n  color: white;\n  padding: var(--pad);\n  border-radius: 12px;\n}',
+            syntaxTable: [
+                { syntax: '--name: value', description: 'Declare a custom property' },
+                { syntax: 'var(--name)', description: 'Read a custom property' },
+                { syntax: ':root { ... }', description: 'Document-wide variable scope' },
+                { syntax: 'var(--name, fallback)', description: 'Fallback when unset' },
+            ],
+        },
+    },
 ];
