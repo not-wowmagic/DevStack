@@ -5,6 +5,7 @@ import {
     defaultPersistedState,
     loadPersisted,
     parsePersisted,
+    resetProgress,
     savePersisted,
 } from '../src/lib/persistence';
 
@@ -116,5 +117,40 @@ describe('load/save with storage', () => {
         };
         expect(loadPersisted(hostile)).toEqual(defaultPersistedState());
         expect(() => savePersisted(defaultPersistedState(), hostile)).not.toThrow();
+    });
+});
+
+describe('PR12 reset and additive migration', () => {
+    it('defaults manualAwarded for a pre-PR12 v1 payload', () => {
+        const old = JSON.stringify({ version: 1, xp: 10, firstPassAwarded: ['intro'] });
+        const state = parsePersisted(old);
+        expect(state.manualAwarded).toEqual([]);
+        expect(state.xp).toBe(10);
+        expect(state.firstPassAwarded).toEqual(['intro']);
+    });
+
+    it('reset clears data but keeps the theme preference', () => {
+        const before = {
+            ...defaultPersistedState(),
+            xp: 84,
+            badges: ['first-check-pass'],
+            progress: {
+                javascript: { completed: ['intro'], passed: ['intro'], manuallyCompleted: [] },
+            },
+            code: { 'javascript/intro': 'x' },
+            streak: { lastActiveDate: '2026-12-13', current: 7, longest: 7 },
+            stepChecks: { 'javascript/intro': ['0'] },
+            hintsRevealed: { 'javascript/intro': 2 },
+            lastLesson: { javascript: 'intro' },
+            consoleOpen: false,
+            theme: 'dark',
+        };
+        const after = resetProgress(before);
+        expect(after).toEqual({ ...defaultPersistedState(), theme: 'dark' });
+        expect(after.xp).toBe(0);
+        expect(after.badges).toEqual([]);
+        expect(after.progress).toEqual({});
+        expect(after.streak).toEqual({ lastActiveDate: null, current: 0, longest: 0 });
+        expect(after.theme).toBe('dark');
     });
 });

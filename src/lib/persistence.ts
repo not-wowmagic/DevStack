@@ -27,6 +27,8 @@ export interface PersistedState {
     xp: number;
     firstPassAwarded: string[];
     badges: string[];
+    /** PR12/T125: lessons whose first manual completion awarded XP. */
+    manualAwarded: string[];
     streak: Streak;
     theme: Theme;
     consoleOpen: boolean;
@@ -59,6 +61,7 @@ export function defaultPersistedState(): PersistedState {
         xp: 0,
         firstPassAwarded: [],
         badges: [],
+        manualAwarded: [],
         streak: { lastActiveDate: null, current: 0, longest: 0 },
         theme: systemTheme(),
         consoleOpen: true,
@@ -155,6 +158,7 @@ export function parsePersisted(raw: string | null): PersistedState {
         xp: finiteNumber(parsed.xp),
         firstPassAwarded: stringArray(parsed.firstPassAwarded),
         badges: stringArray(parsed.badges),
+        manualAwarded: stringArray(parsed.manualAwarded),
         streak: {
             lastActiveDate:
                 typeof streakRaw.lastActiveDate === 'string' && streakRaw.lastActiveDate.length > 0
@@ -220,4 +224,13 @@ export function savePersisted(
     } catch {
         console.warn('devstack: persisted state could not be saved');
     }
+}
+
+/**
+ * PR12/T130 reset scope: clear progress, XP, badges, streak, code drafts,
+ * ticks, hints, console and last-lesson memory; keep the theme preference so
+ * the interface does not flash to another theme mid-reset.
+ */
+export function resetProgress(state: PersistedState): PersistedState {
+    return { ...defaultPersistedState(), theme: state.theme };
 }

@@ -32,6 +32,20 @@ describe('curriculum shape', () => {
         expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(37);
     });
 
+    it('track-finisher totals match the real curriculum (PR12 badges)', async () => {
+        const { TRACK_TOTALS } = await import('../src/data/badges');
+        expect(TRACK_TOTALS).toEqual({
+            javascript: 10,
+            python: 12,
+            typescript: 6,
+            java: 3,
+            css: 6,
+        });
+        for (const [id, track] of Object.entries(curriculum)) {
+            expect(TRACK_TOTALS[id]).toBe(track.lessons.length);
+        }
+    });
+
     it('every lesson has the fields LessonPanel/CodeSandbox render', () => {
         for (const track of Object.values(curriculum)) {
             for (const lesson of track.lessons) {

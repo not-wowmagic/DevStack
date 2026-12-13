@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Lesson } from '@/data/schema';
 import { progressPercent } from '../lib/lessonUtils';
 import { LessonIcon } from './icons';
@@ -14,6 +15,8 @@ export interface SidebarProps {
     onSelectLesson: (id: string) => void;
     language: string;
     searchQuery: string;
+    /** PR12 ProfilePanel mount point (empty for other callers). */
+    profile?: ReactNode;
 }
 
 /** Sidebar – Vertical lesson navigation menu. */
@@ -27,6 +30,7 @@ function Sidebar({
     onSelectLesson,
     language,
     searchQuery,
+    profile,
 }: SidebarProps) {
     return (
         <aside className="sidebar" aria-label="Course">
@@ -119,8 +123,10 @@ function Sidebar({
                 )}
             </nav>
 
-            {/* PR12 mounts ProfilePanel here; nothing renders until then. */}
-            <div id="profile-panel-slot" />
+            {/* PR12 mounts ProfilePanel here. */}
+            <div id="profile-panel-slot" className="profile-slot">
+                {profile}
+            </div>
         </aside>
     );
 }
