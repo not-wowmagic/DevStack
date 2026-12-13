@@ -179,8 +179,8 @@ test('Java read-only lesson reveals its expected answer and records nothing', as
 test('last Python lesson passes its check and completes the course', async ({ page }) => {
     test.setTimeout(90_000);
     const errors = collectErrors(page);
-    await page.goto('/#/python/classes');
-    await expect(page.locator('.lesson-heading')).toHaveText('Classes & Objects');
+    await page.goto('/#/python/modules');
+    await expect(page.locator('.lesson-heading')).toHaveText('Modules');
     await page.click('#solution-btn');
     await page.click('#solution-confirm-btn');
     await page.click('#use-solution-btn');

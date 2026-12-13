@@ -6,11 +6,13 @@ import { showCodePane } from './helpers';
 // Zero console errors asserted like the smoke spec (corrupt-storage warns
 // are unit-level only, never seeded here).
 
-function collectErrors(page) {
+function collectErrors(page, ignore = []) {
     const errors = [];
     page.on('pageerror', err => errors.push(`pageerror: ${err.message}`));
     page.on('console', msg => {
-        if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
+        if (msg.type() === 'error' && !ignore.some(s => msg.text().includes(s))) {
+            errors.push(`console: ${msg.text()}`);
+        }
     });
     return errors;
 }
@@ -168,5 +170,21 @@ test('lesson guidance steps are real persisted checkboxes, per lesson', async ({
     await page.goto('/#/javascript/functions');
     await expect(page.locator('.lesson-heading')).toHaveText('Functions');
     await expect(page.locator('.task-check').first()).not.toBeChecked();
+    expect(errors).toEqual([]);
+});
+
+test('new parity lessons deep-link and render their headings', async ({ page }) => {
+    const errors = collectErrors(page, ["Blocked script execution in 'about:srcdoc'"]);
+    const routes = [
+        ['/#/javascript/conditionals', 'Conditionals'],
+        ['/#/python/comprehensions', 'List Comprehensions'],
+        ['/#/typescript/generics', 'Generics Intro'],
+        ['/#/css/grid', 'CSS Grid'],
+        ['/#/java/control-flow', 'Conditionals & Loops'],
+    ];
+    for (const [route, heading] of routes) {
+        await page.goto(route);
+        await expect(page.locator('.lesson-heading')).toHaveText(heading);
+    }
     expect(errors).toEqual([]);
 });

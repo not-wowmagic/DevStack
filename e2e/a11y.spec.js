@@ -55,6 +55,12 @@ const cases = [
     { name: 'run 390', width: 390, height: 844, route: '/#/javascript/variables' },
     { name: 'css preview 1440', width: 1440, height: 900, route: '/#/css/intro' },
     { name: 'java readonly 1440', width: 1440, height: 900, route: '/#/java/intro' },
+    {
+        name: 'new lesson 1440',
+        width: 1440,
+        height: 900,
+        route: '/#/python/comprehensions',
+    },
     { name: 'drawer 390', width: 390, height: 844, route: '/#/python/intro', state: 'drawer' },
     { name: 'palette 1440', width: 1440, height: 900, route: '/#/python/intro', state: 'palette' },
     { name: 'palette 390', width: 390, height: 844, route: '/#/python/intro', state: 'palette' },

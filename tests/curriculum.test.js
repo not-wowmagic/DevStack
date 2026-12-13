@@ -6,8 +6,8 @@ for (const lang of languages) {
     curriculum[lang.id] = { lessons: await loadLessons(lang.id) };
 }
 
-// Characterises CURRENT curriculum shape (PR1/T05). Counts are the AUDIT.md
-// baseline: python 7, javascript 5, typescript 2, java 1, css 2 (17 total).
+// Characterises CURRENT curriculum shape. PR11 parity: javascript 10,
+// python 12, typescript 6, java 3, css 6 (37 total).
 
 describe('curriculum shape', () => {
     it('exports the five languages in current order', () => {
@@ -28,8 +28,8 @@ describe('curriculum shape', () => {
         const counts = Object.fromEntries(
             Object.entries(curriculum).map(([id, track]) => [id, track.lessons.length]),
         );
-        expect(counts).toEqual({ javascript: 5, python: 7, typescript: 2, java: 1, css: 2 });
-        expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(17);
+        expect(counts).toEqual({ javascript: 10, python: 12, typescript: 6, java: 3, css: 6 });
+        expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(37);
     });
 
     it('every lesson has the fields LessonPanel/CodeSandbox render', () => {
