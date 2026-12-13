@@ -78,6 +78,8 @@ test('no-JS visitors get the static course summary, not a blank page', async ({ 
     await expect(fallback.locator('h1')).toContainText('Learn Python, JavaScript');
     await expect(fallback).toContainText('Python, 12 lessons');
     await expect(fallback).toContainText('JavaScript, 10 lessons');
+    await expect(fallback).toContainText('TypeScript, 6 lessons');
+    await expect(fallback).toContainText('Java, 3 lessons');
     await expect(fallback).toContainText('CSS, 6 lessons');
     await expect(fallback).toContainText('localStorage');
     // The React root stays empty without JavaScript; the static block is the page.
