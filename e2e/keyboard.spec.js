@@ -113,6 +113,21 @@ test('desktop: skip link, tab order, palette jump, editor run, focus return', as
     expect(errors).toEqual([]);
 });
 
+test('Escape from preview-mode editor lands on a real control, not body', async ({ page }) => {
+    // Sandboxed srcdoc logs a blocked-script notice by design; filter that.
+    const errors = collectErrors(page, ["Blocked script execution in 'about:srcdoc'"]);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/#/css/intro');
+    await expect(page.locator('.lesson-heading')).toHaveText('Welcome to CSS');
+    await page.locator('.cm-content').focus();
+    await page.keyboard.press('Escape');
+    const info = await focus(page);
+    expect(info.isBody).toBe(false);
+    // Preview has no Run button; the console toggle is the enabled target.
+    expect(info.id).toBe('console-toggle');
+    expect(errors).toEqual([]);
+});
+
 test('phone: drawer by keyboard, tabs, editor run, palette and focus return', async ({ page }) => {
     const errors = collectErrors(page);
     await page.setViewportSize({ width: 390, height: 844 });

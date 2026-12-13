@@ -15,7 +15,7 @@ const FOCUSABLE =
 /**
  * MobileDrawer (PR8/T78): modal lesson navigation under 900px.
  * - Focus starts on Close and returns to the connected, visible trigger on
- *   unmount. Search is the palette's job now, so this drawer focuses the list.
+ *   unmount. Its search filters this list; cross-track search is the palette.
  * - Escape and an overlay click close it.
  * - Tab is trapped inside the panel; aria-modal hides the background from AT.
  * - The body already has `overflow: hidden`; the fixed overlay covers the only
@@ -24,7 +24,6 @@ const FOCUSABLE =
  */
 function MobileDrawer({ searchQuery, onSearchChange, onClose, children }: MobileDrawerProps) {
     const panelRef = useRef<HTMLDivElement>(null);
-    const searchRef = useRef<HTMLInputElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -118,7 +117,6 @@ function MobileDrawer({ searchQuery, onSearchChange, onClose, children }: Mobile
                             <line x1="21" y1="21" x2="16.65" y2="16.65" />
                         </svg>
                         <input
-                            ref={searchRef}
                             type="search"
                             className="search-input"
                             id="drawer-search"

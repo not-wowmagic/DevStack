@@ -145,13 +145,14 @@ export function CodeEditor({
                             indentWithTab,
                             {
                                 // WCAG 2.1.2: Tab indent must not trap focus.
-                                // Move to a real control, never leave it on body.
+                                // Move to an enabled control, never leave it on
+                                // body (run may be disabled while running).
                                 key: 'Escape',
                                 run: view => {
                                     const root =
-                                        view.contentDOM.closest('.editor-window') ?? document;
+                                        view.contentDOM.closest('.sandbox-pane') ?? document;
                                     const target = root.querySelector<HTMLElement>(
-                                        '#run-code-btn, #console-toggle',
+                                        '#run-code-btn:not([disabled]), #console-toggle',
                                     );
                                     view.contentDOM.blur();
                                     target?.focus();

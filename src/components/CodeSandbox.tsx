@@ -205,7 +205,7 @@ function CodeSandbox({
             setOutput([{ type: 'error', text: message }]);
             setHasError(true);
             onConsoleOpenChange(true);
-            announce(message);
+            if (mode !== 'preview') announce(message);
         }
     }, [code, mode, onConsoleOpenChange, announce]);
 
