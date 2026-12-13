@@ -71,4 +71,32 @@ export const lessons: Lesson[] = [
         },
         answer: 'Ada is 25\nPrice: 9.99\n\nThe println calls concatenate text with the int and double. Java prints 25 without a decimal point and 9.99 as stored.',
     },
+    {
+        id: 'control-flow',
+        title: '3. Conditionals & Loops',
+        icon: 'refresh',
+        content: {
+            heading: 'Conditionals & Loops',
+            intro: 'Java combines if/else with for loops for repeated decisions. The loop counter drives the condition on each pass.',
+            concept:
+                'The modulo operator % returns the remainder. i % 2 == 0 is true for even numbers, so the branch alternates as the loop counts.',
+            task: 'Predict the three lines printed for i = 1 to 3, then reveal the answer. This is a reading lesson; the code does not run in the browser.',
+            steps: [
+                'Trace the for loop from 1 through 3',
+                'Check i % 2 inside each pass',
+                'Reveal the answer and compare',
+            ],
+            example:
+                'public class Main {\n  public static void main(String[] args) {\n    for (int i = 1; i <= 3; i++) {\n      if (i % 2 == 0) {\n        System.out.println(i + " is even");\n      } else {\n        System.out.println(i + " is odd");\n      }\n    }\n  }\n}',
+            starterCode:
+                'public class Main {\n  public static void main(String[] args) {\n    for (int i = 1; i <= 3; i++) {\n      if (i % 2 == 0) {\n        System.out.println(i + " is even");\n      } else {\n        System.out.println(i + " is odd");\n      }\n    }\n  }\n}',
+            syntaxTable: [
+                { syntax: 'for (int i = 1; i <= 3; i++)', description: 'Count from 1 to 3' },
+                { syntax: 'if (condition) { ... }', description: 'Branch on a boolean' },
+                { syntax: 'else { ... }', description: 'Alternative branch' },
+                { syntax: 'i % 2 == 0', description: 'True for even numbers' },
+            ],
+        },
+        answer: '1 is odd\n2 is even\n3 is odd\n\nEach pass prints the counter and its parity: 1 % 2 is 1, 2 % 2 is 0, 3 % 2 is 1.',
+    },
 ];
