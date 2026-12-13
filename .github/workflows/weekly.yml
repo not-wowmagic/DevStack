@@ -1,0 +1,76 @@
+name: Weekly full pipeline
+
+# CD5: weekly proof that main still passes the whole gate, including the full
+# lesson regression. A red scheduled run is never ignored: open a
+# diagnosing-bugs ticket and record it in CHANGELOG.md/DECISIONS.md, per
+# CONTRIBUTING.md ("Scheduled failures").
+
+on:
+    schedule:
+        # Mondays 06:00 UTC - the weekly regression runs on main.
+        - cron: '0 6 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: weekly-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    pipeline:
+        # Reuses the required CI workflow: verify + build + e2e (which now
+        # includes the full-regression spec) + axe + required audit.
+        uses: ./.github/workflows/ci.yml
+
+    full-regression:
+        # Explicit standalone proof, runnable on its own if the pipeline is
+        # triaged: every runnable lesson solution, every CSS preview, every
+        # Java reveal.
+        name: full lesson regression
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - name: Cache Playwright browsers
+              id: playwright-cache
+              uses: actions/cache@v4
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+                  restore-keys: |
+                      playwright-${{ runner.os }}-
+            - name: Install Playwright Chromium
+              if: steps.playwright-cache.outputs.cache-hit != 'true'
+              run: npx playwright install --with-deps chromium
+            - name: Install Playwright system deps
+              if: steps.playwright-cache.outputs.cache-hit == 'true'
+              run: npx playwright install-deps chromium
+            - run: npm run e2e:full-regression
+            - name: Upload traces on failure
+              if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: full-regression-results
+                  path: test-results/
+                  if-no-files-found: ignore
+                  retention-days: 14
+
+    note-on-failure:
+        name: scheduled failure note
+        needs: [pipeline, full-regression]
+        if: failure()
+        runs-on: ubuntu-latest
+        steps:
+            - name: Record that the scheduled run failed
+              run: |
+                  echo "## Weekly pipeline failed" >> "$GITHUB_STEP_SUMMARY"
+                  echo "" >> "$GITHUB_STEP_SUMMARY"
+                  echo "Open a diagnosing-bugs ticket and record it in CHANGELOG.md/DECISIONS.md." >> "$GITHUB_STEP_SUMMARY"
+                  echo "A red scheduled run is never ignored (CD5)." >> "$GITHUB_STEP_SUMMARY"

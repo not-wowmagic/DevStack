@@ -6,6 +6,7 @@ on:
     pull_request:
         branches: [main]
     workflow_dispatch:
+    workflow_call:
 
 permissions:
     contents: read
@@ -131,7 +132,5 @@ jobs:
                   node-version: 22
                   cache: npm
             - run: npm ci
-            # Report-only in PR1: findings surface in the run log until the
-            # PR2 major-upgrade ADR clears them; never blocks merge here.
-            - continue-on-error: true
-              run: npm audit
+            # PR13/T139: audit is required (0 vulnerabilities today).
+            - run: npm audit

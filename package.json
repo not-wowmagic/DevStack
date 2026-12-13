@@ -25,7 +25,8 @@
     "prepare": "husky",
     "postinstall": "node scripts/copy-pyodide.mjs",
     "test:a11y": "playwright test e2e/a11y.spec.js",
-    "verify:lesson-checks": "node --experimental-strip-types scripts/verify-lesson-checks.mjs"
+    "verify:lesson-checks": "node --experimental-strip-types scripts/verify-lesson-checks.mjs",
+    "e2e:full-regression": "playwright test e2e/full-regression.spec.js --project=desktop"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,ts,tsx,css}": "prettier --write",
