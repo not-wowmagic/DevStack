@@ -18,6 +18,7 @@ const indexURL = pyodideDir;
 // fragments): a plausible partial answer must fail.
 const NEAR_MISS = {
     'javascript/arrays': 'console.log("JavaScript");\nconsole.log("Python");',
+    'javascript/conditionals': 'console.log("Fail");',
     'python/variables': 'print("Name: DevStack")',
 };
 

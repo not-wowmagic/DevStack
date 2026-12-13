@@ -229,4 +229,38 @@ export const lessons: Lesson[] = [
         solution:
             'const person = { name: "DevStack User", age: 20, hobby: "coding" };\nconsole.log(person.name);\nconsole.log(person.age);\nconsole.log(person.hobby);',
     },
+    {
+        id: 'conditionals',
+        title: '6. Conditionals',
+        icon: 'list',
+        content: {
+            heading: 'Conditionals',
+            intro: 'Conditionals let a program choose a path. if runs code when a condition is true; else covers everything else.',
+            concept:
+                'Comparisons like >= produce a boolean. JavaScript treats an if body as one statement, so braces keep multi-line branches clear.',
+            task: 'For score = 72, print "Pass" when score is at least 60, otherwise "Fail".',
+            steps: [
+                'Compare score with 60 using >=',
+                'Print "Pass" in the if branch',
+                'Print "Fail" in the else branch',
+            ],
+            example:
+                'const score = 72;\n\nif (score >= 60) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}',
+            starterCode:
+                'const score = 72;\n\n// Print "Pass" when score is at least 60; otherwise print "Fail"\n',
+            syntaxTable: [
+                { syntax: 'if (condition) {}', description: 'Run code when the condition is true' },
+                { syntax: 'else {}', description: 'Run code when the if did not match' },
+                { syntax: 'else if (condition) {}', description: 'Check another condition first' },
+                { syntax: 'a >= b', description: 'Comparison producing true or false' },
+            ],
+        },
+        check: { expectStdoutEquals: 'Pass' },
+        hints: [
+            'Use if (score >= 60) as the condition.',
+            'Both branches need a console.log; only one line should print.',
+        ],
+        solution:
+            'const score = 72;\n\nif (score >= 60) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}',
+    },
 ];

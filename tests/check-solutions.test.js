@@ -12,6 +12,7 @@ const runnableTracks = languages.filter(lang => lang.mode === 'run' && lang.id !
 
 const NEAR_MISS = {
     'javascript/arrays': 'console.log("JavaScript");\nconsole.log("Python");',
+    'javascript/conditionals': 'console.log("Fail");',
 };
 
 const cases = [];
