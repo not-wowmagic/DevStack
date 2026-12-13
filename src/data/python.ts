@@ -287,4 +287,35 @@ export const lessons: Lesson[] = [
         solution:
             'class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\n    def drive(self):\n        print(f"{self.brand} is driving!")\n\nmy_car = Car("Tesla")\nmy_car.drive()',
     },
+    {
+        id: 'conditionals',
+        title: '8. Conditionals',
+        icon: 'list',
+        content: {
+            heading: 'Conditionals',
+            intro: 'Python chooses a path with if, elif and else. Indentation defines which lines belong to each branch.',
+            concept:
+                'A condition is any expression that evaluates to True or False. The colon opens a block, and consistent indentation keeps it together.',
+            task: 'For score = 72, print Pass when score is at least 60, otherwise print Fail.',
+            steps: [
+                'Compare score with 60 using >=',
+                'Print Pass in the if block',
+                'Print Fail in the else block',
+            ],
+            example: 'score = 72\n\nif score >= 60:\n    print("Pass")\nelse:\n    print("Fail")',
+            starterCode: 'score = 72\n\n# Print Pass when score is at least 60; otherwise Fail\n',
+            syntaxTable: [
+                { syntax: 'if condition:', description: 'Run an indented block when true' },
+                { syntax: 'elif condition:', description: 'Check another condition next' },
+                { syntax: 'else:', description: 'Fallback when nothing matched' },
+                { syntax: 'a >= b', description: 'Comparison returning True or False' },
+            ],
+        },
+        check: { expectStdoutEquals: 'Pass' },
+        hints: [
+            'Use if score >= 60: and indent the print by four spaces.',
+            'The else block prints Fail; only one line should appear.',
+        ],
+        solution: 'score = 72\n\nif score >= 60:\n    print("Pass")\nelse:\n    print("Fail")',
+    },
 ];

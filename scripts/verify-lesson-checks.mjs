@@ -23,6 +23,7 @@ const NEAR_MISS = {
     'javascript/strings': 'console.log(`Hello, Ada!`);',
     'javascript/errors': 'console.log("DevStack");',
     'javascript/input': 'console.log("Hello, DevStack!");',
+    'python/conditionals': 'print("Fail")',
     'python/variables': 'print("Name: DevStack")',
 };
 
