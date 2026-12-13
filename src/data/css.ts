@@ -185,4 +185,36 @@ export const lessons: Lesson[] = [
             ],
         },
     },
+    {
+        id: 'transitions',
+        title: '6. Transitions & Animation',
+        icon: 'refresh',
+        previewHtml:
+            '<div class="demo"><button class="pulse">Hover me</button><p class="note">Transitions ease property changes.</p></div>',
+        content: {
+            heading: 'Transitions & Animation',
+            intro: 'Transitions animate a property between two states, such as hover. They make small interactions feel responsive without a timeline.',
+            concept:
+                'transition: property duration easing applies to a state change. The element still has a normal final style; the transition only interpolates the change.',
+            task: 'Study the button: it is blue at rest and darkens on hover with a 200ms transition. The final resting style never depends on the animation.',
+            steps: [
+                'Declare the resting styles',
+                'Add transition with a property and duration',
+                'Override the property in :hover',
+            ],
+            example:
+                '.pulse {\n  background: #3b82f6;\n  transition: background 200ms ease, transform 200ms ease;\n}\n\n.pulse:hover {\n  background: #2563eb;\n  transform: translateY(-2px);\n}',
+            starterCode:
+                '.demo {\n  padding: 24px;\n}\n\n.pulse {\n  background: #3b82f6;\n  color: white;\n  border: none;\n  padding: 12px 24px;\n  border-radius: 8px;\n  transition: background 200ms ease, transform 200ms ease;\n}\n\n.pulse:hover {\n  background: #2563eb;\n  transform: translateY(-2px);\n}\n\n.note {\n  color: #0f172a;\n  margin-top: 12px;\n}',
+            syntaxTable: [
+                { syntax: 'transition: property 200ms ease', description: 'Animate one property' },
+                { syntax: ':hover', description: 'State that triggers the change' },
+                {
+                    syntax: 'transform: translateY(-2px)',
+                    description: 'Move without affecting layout',
+                },
+                { syntax: '@keyframes name { ... }', description: 'Multi-step animation timeline' },
+            ],
+        },
+    },
 ];
