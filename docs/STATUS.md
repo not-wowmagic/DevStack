@@ -316,7 +316,7 @@ Migration: a PR11 payload has no `manualAwarded`, so load seeds both award lists
 
 Reset scope: progress, XP, badges, streak, code drafts, step ticks, hint counters, last-lesson memory, the `devstack.v1` key and the raw backup key are cleared; theme and console preferences are kept so the UI does not flash or change mid-reset. Decision logged in DECISIONS.md.
 
-Counts: 141 unit tests; Playwright 190 collected (189 pass + 1 intentional skip); axe 56/56 zero critical/serious (profile 1440/390 light+dark added); initial budgets PASS JS 89,405 / CSS 6,791; track chunks unchanged (no lesson data changed). Screenshots in `docs/pr12-screenshots/` (profile light/dark 1440, profile light/dark 390, badges earned/locked light+dark, reset confirm light+dark, import error).
+Counts: 141 unit tests; Playwright 190 collected (189 pass + 1 intentional skip); axe 56/56 zero critical/serious (profile 1440/390 light+dark added); initial budgets PASS JS 89,514 / CSS 6,796; track chunks unchanged (no lesson data changed). Screenshots in `docs/pr12-screenshots/` (profile light/dark 1440, profile light/dark 390, badges earned/locked light+dark, reset confirm light+dark, import error).
 
 ## Metrics
 

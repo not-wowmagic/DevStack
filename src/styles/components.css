@@ -1635,3 +1635,7 @@
 .profile-reset-danger {
     color: var(--color-danger);
 }
+.profile-reset-danger:hover:not(:disabled),
+.profile-reset-danger:active:not(:disabled) {
+    color: var(--color-danger);
+}

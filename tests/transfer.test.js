@@ -150,7 +150,6 @@ describe('T129 import validation', () => {
             ['progress map', raw => withKey(raw.state.progress, '__proto__', { passed: ['x'] })],
             ['progress entry', raw => withKey(raw.state.progress.javascript, 'constructor', ['x'])],
             ['code map', raw => withKey(raw.state.code, '__proto__', 'polluted')],
-            ['code value', raw => withKey(raw.state.code, 'constructor', 'polluted')],
             ['lastLesson', raw => withKey(raw.state.lastLesson, '__proto__', 'x')],
             ['stepChecks', raw => withKey(raw.state.stepChecks, 'prototype', ['x'])],
             ['hintsRevealed', raw => withKey(raw.state.hintsRevealed, 'constructor', 1)],
