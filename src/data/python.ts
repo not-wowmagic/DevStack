@@ -31,6 +31,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'Hello, DevStack!' },
+        hints: [
+            'Use print() with the greeting inside quotes.',
+            'The whole program can be one line: print("Hello, DevStack!").',
+        ],
+        solution: 'print("Hello, DevStack!")',
     },
     {
         id: 'variables',
@@ -41,14 +47,13 @@ export const lessons: Lesson[] = [
             intro: 'Python has no keyword to declare variables. Simply assign a value and Python infers the type.',
             concept:
                 'Python uses dynamic typing and duck typing — if it quacks like a duck, it is a duck!',
-            task: 'Create variables for your name and age. Print them using an f-string.',
+            task: 'Create variables for a name and age. Print two labelled lines: "Name: <name>" and "Age: <age>" using f-strings.',
             steps: [
                 'Assign values with =',
                 'Use f-strings for formatted output',
-                'Run the code to see results',
+                'Print the Name: and Age: labels',
             ],
-            example:
-                'name = "Alice"\nage = 25\nprint(f"My name is {name} and I am {age} years old.")',
+            example: 'name = "DevStack"\nage = 1\nprint(f"Name: {name}")\nprint(f"Age: {age}")',
             starterCode:
                 'name = "DevStack"\nage = 1\n\nprint(f"Name: {name}")\nprint(f"Age: {age}")',
             syntaxTable: [
@@ -66,6 +71,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutContains: ['Name:', 'Age:'] },
+        hints: [
+            'Assign name and age, then use an f-string to include both.',
+            'Print two labelled lines such as f"Name: {name}" and f"Age: {age}".',
+        ],
+        solution: 'name = "DevStack"\nage = 1\nprint(f"Name: {name}")\nprint(f"Age: {age}")',
     },
     {
         id: 'functions',
@@ -76,13 +87,14 @@ export const lessons: Lesson[] = [
             intro: 'Functions in Python are defined with the def keyword. Indentation is used instead of curly braces.',
             concept:
                 'Python supports default parameter values and keyword arguments, making function calls very flexible.',
-            task: 'Write a function greet(name) that returns a greeting string.',
+            task: 'Write greet(name) returning "Hello, <name>!". Print greet("DevStack") then greet() so the default World is used.',
             steps: [
                 'Use def to declare the function',
-                'Add a parameter in parentheses',
-                'Use return to return a value',
+                'Add a parameter and a default of "World"',
+                'Print greet("DevStack") and greet() — two lines are checked',
             ],
-            example: 'def greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Alice"))',
+            example:
+                'def greet(name="World"):\n    return f"Hello, {name}!"\n\nprint(greet("DevStack"))\nprint(greet())',
             starterCode:
                 'def greet(name="World"):\n    return f"Hello, {name}!"\n\nprint(greet("DevStack"))\nprint(greet())',
             syntaxTable: [
@@ -100,6 +112,13 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'Hello, DevStack!\nHello, World!' },
+        hints: [
+            'use def greet(name) and return an f-string that includes the name.',
+            'Call greet("DevStack") and greet() so the default is used for the second line.',
+        ],
+        solution:
+            'def greet(name="World"):\n    return f"Hello, {name}!"\n\nprint(greet("DevStack"))\nprint(greet())',
     },
     {
         id: 'loops',
@@ -129,6 +148,9 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: '0\n1\n2\n3\n4' },
+        hints: ['range(5) produces 0 through 4.', 'The loop body must print the loop variable i.'],
+        solution: 'for i in range(5):\n    print(i)',
     },
     {
         id: 'lists',
@@ -139,11 +161,11 @@ export const lessons: Lesson[] = [
             intro: 'Lists are ordered, mutable collections of items. They are one of the most versatile data structures in Python.',
             concept:
                 'List comprehensions provide a concise way to create lists based on existing lists.',
-            task: 'Create a list of 3 items, add a new one with append(), and print the second item.',
+            task: 'Create fruits = ["apple", "banana"], append "cherry", then print the second item.',
             steps: [
-                'Define a list with []',
-                'Use .append(val) to add an item',
-                'Access the second item using index 1',
+                'Define the list with the two starter fruits',
+                'Use .append("cherry") to add the third',
+                'Print index 1 with print(fruits[1]) — the check expects banana',
             ],
             example:
                 'fruits = ["apple", "banana"]\nfruits.append("cherry")\nprint(fruits[1]) # banana',
@@ -168,6 +190,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'banana' },
+        hints: [
+            'After fruits.append("cherry"), the list is ["apple", "banana", "cherry"].',
+            'Print the second item with index 1: print(fruits[1]).',
+        ],
+        solution: 'fruits = ["apple", "banana"]\nfruits.append("cherry")\nprint(fruits[1])',
     },
     {
         id: 'dicts',
@@ -178,15 +206,15 @@ export const lessons: Lesson[] = [
             intro: 'Dictionaries store data in key-value pairs. They are highly efficient for looking up data by a unique key.',
             concept:
                 'Keys in a dictionary must be immutable (like strings or numbers) but values can be anything.',
-            task: 'Create a dictionary for a user with "name" and "email", then print the name.',
+            task: 'Create a dictionary with "name": "DevStack" and an "email" key, then print the name.',
             steps: [
                 'Define a dict with {}',
-                'Use key: value syntax',
-                'Access value with user["name"]',
+                'Use the exact name DevStack and an email value',
+                'Print user["name"] — the check expects DevStack',
             ],
-            example: 'user = {"name": "Alice", "id": 1}\nprint(user["name"])',
+            example: 'user = {"name": "DevStack", "email": "dev@example.com"}\nprint(user["name"])',
             starterCode:
-                'user = {\n    "name": "DevStack",\n    "active": True\n}\n# Print the name attribute\nprint(user["name"])',
+                'user = {\n    "name": "DevStack",\n    "email": "dev@example.com"\n}\n# Print the name attribute\nprint(user["name"])',
             syntaxTable: [
                 {
                     syntax: '{key: val}',
@@ -206,6 +234,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'DevStack' },
+        hints: [
+            'The value lives under the "name" key.',
+            'Access it with user["name"] and print that value.',
+        ],
+        solution: 'user = {"name": "DevStack", "email": "dev@example.com"}\nprint(user["name"])',
     },
     {
         id: 'classes',
@@ -216,14 +250,14 @@ export const lessons: Lesson[] = [
             intro: 'Object-Oriented Programming (OOP) allows you to group data and functions into reusable "classes".',
             concept:
                 "The __init__ method is a special method called a constructor, used to initialize an object's state.",
-            task: 'Create a simple Car class with a "brand" attribute and a "drive" method.',
+            task: 'Create a Car class with a brand attribute and drive(). drive() must print "<brand> is driving!"; call it on Car("Tesla").',
             steps: [
                 'Use the class keyword',
-                'Define __init__ with self',
-                'Add a method that prints a message',
+                'Define __init__ with self and store brand',
+                'Print f"{self.brand} is driving!" and call it with "Tesla"',
             ],
             example:
-                'class Dog:\n    def __init__(self, name):\n        self.name = name\n\nd = Dog("Buddy")\nprint(d.name)',
+                'class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\n    def drive(self):\n        print(f"{self.brand} is driving!")\n\nmy_car = Car("Tesla")\nmy_car.drive()',
             starterCode:
                 'class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\n    def drive(self):\n        print(f"{self.brand} is driving!")\n\nmy_car = Car("Tesla")\nmy_car.drive()',
             syntaxTable: [
@@ -245,5 +279,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'Tesla is driving!' },
+        hints: [
+            'Define Car with __init__(self, brand) and store self.brand.',
+            'drive() should print f"{self.brand} is driving!" and be called on a Car("Tesla").',
+        ],
+        solution:
+            'class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\n    def drive(self):\n        print(f"{self.brand} is driving!")\n\nmy_car = Car("Tesla")\nmy_car.drive()',
     },
 ];

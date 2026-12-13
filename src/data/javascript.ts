@@ -36,6 +36,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'Hello, DevStack!' },
+        hints: [
+            'Call console.log() with the exact greeting inside quotes.',
+            'One line is enough: console.log("Hello, DevStack!").',
+        ],
+        solution: 'console.log("Hello, DevStack!");',
     },
     {
         id: 'variables',
@@ -46,13 +52,13 @@ export const lessons: Lesson[] = [
             intro: 'Variables are named containers for storing data. In modern JavaScript we use let for mutable values and const for constants.',
             concept:
                 'JavaScript is dynamically typed — a variable can hold any type of value, and its type can change at runtime.',
-            task: 'Declare a variable called name and assign your name to it. Then log it.',
+            task: 'Declare a variable called name, assign the string "DevStack", then log the variable.',
             steps: [
                 'Use const or let to declare a variable',
-                'Assign a string value with =',
-                'Use console.log() to print it',
+                'Assign "DevStack" with =',
+                'Use console.log(name); only that one line is checked',
             ],
-            example: 'const name = "Alice";\nlet age = 25;\nconsole.log(name, age);',
+            example: 'const name = "DevStack";\nconsole.log(name);',
             starterCode:
                 '// Declare variables here\nconst name = "DevStack";\nlet year = 2024;\n\nconsole.log(name);\nconsole.log(year);',
             syntaxTable: [
@@ -70,6 +76,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'DevStack' },
+        hints: [
+            'Declare the value once, e.g. const name = "DevStack".',
+            'Log the variable itself, not the year: console.log(name).',
+        ],
+        solution: 'const name = "DevStack";\nconsole.log(name);',
     },
     {
         id: 'functions',
@@ -80,14 +92,14 @@ export const lessons: Lesson[] = [
             intro: 'Functions are reusable blocks of code that perform a specific task. They can accept inputs (parameters) and return outputs.',
             concept:
                 'Arrow functions (=>) are a concise syntax introduced in ES6. They are widely preferred in modern JavaScript.',
-            task: 'Write a function called add that takes two numbers and returns their sum. Call it and log the result.',
+            task: 'Write a function called add that returns the sum of two numbers. Call add(10, 20) and add(3, 7), logging each result.',
             steps: [
                 'Define the function with function or arrow syntax',
-                'Use the return keyword to return the result',
-                'Call the function with two numbers',
+                'Use the return keyword to return the sum',
+                'Log add(10, 20) then add(3, 7) — the check expects 30 and 10',
             ],
             example:
-                '// Arrow function\nconst add = (a, b) => a + b;\nconsole.log(add(3, 5)); // 8',
+                '// Arrow function\nconst add = (a, b) => a + b;\nconsole.log(add(10, 20));\nconsole.log(add(3, 7));',
             starterCode:
                 '// Define your add function here\nconst add = (a, b) => {\n  return a + b;\n};\n\nconsole.log(add(10, 20));\nconsole.log(add(3, 7));',
             syntaxTable: [
@@ -109,6 +121,13 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: '30\n10' },
+        hints: [
+            'Define add(a, b) and return a + b, not the arguments themselves.',
+            'Call add(10, 20) then add(3, 7), logging each result.',
+        ],
+        solution:
+            'const add = (a, b) => a + b;\nconsole.log(add(10, 20));\nconsole.log(add(3, 7));',
     },
     {
         id: 'arrays',
@@ -119,14 +138,14 @@ export const lessons: Lesson[] = [
             intro: 'Arrays are ordered lists of values. They can hold any type of data and their size is dynamic in JavaScript.',
             concept:
                 'Arrays in JavaScript have powerful built-in methods like .map(), .filter(), and .reduce() for functional programming.',
-            task: 'Create an array of your favorite languages, then log each one using forEach.',
+            task: 'Create langs = ["JavaScript", "Python", "Rust"], then log each one using forEach.',
             steps: [
                 'Create an array using square brackets []',
-                'Add string items separated by commas',
-                'Use .forEach() to loop through the items',
+                'Add the three languages in that order',
+                'Log each item with langs.forEach(lang => console.log(lang))',
             ],
             example:
-                'const fruits = ["apple", "banana", "cherry"];\nfruits.forEach(f => console.log(f));',
+                'const langs = ["JavaScript", "Python", "Rust"];\nlangs.forEach(lang => console.log(lang));',
             starterCode:
                 'const langs = ["JavaScript", "Python", "Rust"];\n\n// Loop through and log each language\nlangs.forEach(lang => {\n  console.log(lang);\n});\n\nconsole.log("Total:", langs.length);',
             syntaxTable: [
@@ -152,6 +171,13 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutContains: ['JavaScript', 'Python', 'Rust'] },
+        hints: [
+            'Keep the three languages in an array.',
+            'forEach runs a function once per item: langs.forEach(lang => console.log(lang)).',
+        ],
+        solution:
+            'const langs = ["JavaScript", "Python", "Rust"];\nlangs.forEach(lang => console.log(lang));',
     },
     {
         id: 'objects',
@@ -162,14 +188,14 @@ export const lessons: Lesson[] = [
             intro: 'Objects store data as key-value pairs. They are the fundamental building block for structuring data in JavaScript.',
             concept:
                 'Destructuring assignment lets you unpack values from objects into distinct variables using a clean, concise syntax.',
-            task: 'Create an object describing yourself with name, age, and a hobby. Log each property.',
+            task: 'Create person = { name: "DevStack User", age: 20, hobby: "coding" }, then log each property on its own line.',
             steps: [
                 'Use curly braces {} to define an object',
-                'Add properties as key: value pairs',
-                'Access properties with dot notation',
+                'Use exactly the three values in the task',
+                'Log name, age and hobby — one value per line',
             ],
             example:
-                'const person = { name: "Alice", age: 25 };\nconsole.log(person.name);\nconsole.log(person.age);',
+                'const person = { name: "DevStack User", age: 20, hobby: "coding" };\nconsole.log(person.name);\nconsole.log(person.age);\nconsole.log(person.hobby);',
             starterCode:
                 'const person = {\n  name: "DevStack User",\n  age: 20,\n  hobby: "coding",\n};\n\nconsole.log(person.name);\nconsole.log(person.hobby);\n\n// Destructuring\nconst { name, age } = person;\nconsole.log(name, age);',
             syntaxTable: [
@@ -195,5 +221,12 @@ export const lessons: Lesson[] = [
                 },
             ],
         },
+        check: { expectStdoutEquals: 'DevStack User\n20\ncoding' },
+        hints: [
+            'Give the object name, age and hobby properties.',
+            'Log name, age and hobby in that order, one value per line — the check compares all three lines.',
+        ],
+        solution:
+            'const person = { name: "DevStack User", age: 20, hobby: "coding" };\nconsole.log(person.name);\nconsole.log(person.age);\nconsole.log(person.hobby);',
     },
 ];

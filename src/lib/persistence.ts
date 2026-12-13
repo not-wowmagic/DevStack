@@ -33,6 +33,8 @@ export interface PersistedState {
     lastLesson: Record<string, string>;
     /** PR9/T87: ticked guidance steps per `lang/lesson` key (additive in v1). */
     stepChecks: Record<string, string[]>;
+    /** PR10/T100: number of hints revealed per `lang/lesson` (0-2). */
+    hintsRevealed: Record<string, number>;
 }
 
 export interface StorageLike {
@@ -62,6 +64,7 @@ export function defaultPersistedState(): PersistedState {
         consoleOpen: true,
         lastLesson: {},
         stepChecks: {},
+        hintsRevealed: {},
     };
 }
 
@@ -105,6 +108,17 @@ function sanitizeStringArrayRecord(value: unknown): Record<string, string[]> {
     const out: Record<string, string[]> = {};
     for (const [k, v] of Object.entries(value)) {
         if (Array.isArray(v)) out[k] = stringArray(v);
+    }
+    return out;
+}
+
+function sanitizeHintRecord(value: unknown): Record<string, number> {
+    if (!isRecord(value)) return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(value)) {
+        if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+            out[k] = Math.min(2, Math.floor(v));
+        }
     }
     return out;
 }
@@ -153,6 +167,7 @@ export function parsePersisted(raw: string | null): PersistedState {
         consoleOpen: typeof parsed.consoleOpen === 'boolean' ? parsed.consoleOpen : true,
         lastLesson: sanitizeStringRecord(parsed.lastLesson),
         stepChecks: sanitizeStringArrayRecord(parsed.stepChecks),
+        hintsRevealed: sanitizeHintRecord(parsed.hintsRevealed),
     };
 }
 

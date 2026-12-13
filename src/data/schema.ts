@@ -19,12 +19,13 @@ export interface SyntaxRow {
     description: string;
 }
 
-// Placeholder for the PR4 runner's machine-checked expectations.
-// TODO(PR4/PR10): tighten into a discriminated union once the runner
-// semantics exist; do not invent fake check rules against it now.
+/** PR10/T94: an honest stdout check run through the PR4 runner. */
 export interface CheckSpec {
-    kind: string;
-    expected?: string;
+    /** Lines fed to input()/stdin, in call order. */
+    stdin?: string[];
+    /** Exactly one of equals/contains is set (validator enforces). */
+    expectStdoutEquals?: string;
+    expectStdoutContains?: string[];
 }
 
 export interface LessonContent {
@@ -36,7 +37,6 @@ export interface LessonContent {
     example: string;
     starterCode: string;
     syntaxTable: SyntaxRow[];
-    checks?: CheckSpec[];
 }
 
 export type IconName =
@@ -63,6 +63,14 @@ export interface Lesson {
     /** Preview-mode tracks only (CSS): HTML rendered around the user's CSS. */
     previewHtml?: string;
     content: LessonContent;
+    /** Run-mode lessons only: real stdout check (PR10). */
+    check?: CheckSpec;
+    /** Two progressive hints, run-mode only. */
+    hints?: [string, string];
+    /** Runnable reference solution, run-mode only. */
+    solution?: string;
+    /** Read-only tracks only: expected outcome revealed on demand. */
+    answer?: string;
 }
 
 export interface LanguageTrack {
