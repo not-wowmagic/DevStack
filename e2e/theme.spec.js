@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { showCodePane } from './helpers';
 
 // PR7/T72: theme toggle drives data-theme, restyles CodeMirror live (no
 // reload), persists across reload, follows the system preference when unset,
@@ -19,6 +20,7 @@ test('toggle switches the theme and CodeMirror re-themes without a reload', asyn
     const errors = trackErrors(page);
     await page.goto('/#/javascript/variables');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await showCodePane(page);
     await expect(page.locator('.cm-editor')).toBeVisible();
 
     const lightBg = await cmStyle(page, 'backgroundColor');
@@ -74,6 +76,7 @@ test('keyboard focus shows a visible ring on the toggle', async ({ page }) => {
 
 test('chrome buttons stay readable on the dark editor header', async ({ page }) => {
     await page.goto('/#/javascript/variables');
+    await showCodePane(page);
     await expect(page.locator('#copy-code-btn')).toBeVisible();
     const contrast = await page.locator('#copy-code-btn').evaluate(el => {
         const parse = c =>

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { showCodePane } from './helpers';
 
 // PR6/T63+T66: the whole suite now runs behind the vercel.json header set.
 // This spec asserts the headers themselves, that no CSP violation fires, and
@@ -60,6 +61,7 @@ test('app is fully interactive under the CSP with zero violations', async ({ pag
     });
     await page.goto('/#/javascript/variables');
     await expect(page.locator('.lesson-heading')).toHaveText('Variables & Constants');
+    await showCodePane(page);
     await expect(page.locator('.cm-content')).toBeVisible();
     await page.click('#run-code-btn');
     await expect(page.locator('.console-output')).toContainText('DevStack');

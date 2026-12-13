@@ -24,6 +24,8 @@ export interface CodeSandboxProps {
     consoleOpen: boolean;
     onConsoleOpenChange: (open: boolean) => void;
     onCodeChange: (code: string) => void;
+    /** Mobile tab semantics (`role=tabpanel`, `hidden`) from App (PR8/T79). */
+    panelProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
 // Mode strings live here (single constants area for sandbox copy, T47).
@@ -74,6 +76,7 @@ function CodeSandbox({
     consoleOpen,
     onConsoleOpenChange,
     onCodeChange,
+    panelProps,
 }: CodeSandboxProps) {
     const [code, setCode] = useState(initialCode);
     const [output, setOutput] = useState<OutputLine[]>([]);
@@ -230,7 +233,7 @@ function CodeSandbox({
     };
 
     return (
-        <div className="sandbox-pane">
+        <div className="sandbox-pane" {...panelProps}>
             {/* Editor Window */}
             <div className="editor-window">
                 {/* Editor Header */}

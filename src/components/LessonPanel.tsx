@@ -1,3 +1,4 @@
+import { useEffect, useRef, type HTMLAttributes } from 'react';
 import type { Lesson } from '@/data/schema';
 import SyntaxTable from './SyntaxTable';
 import { LessonIcon } from './icons';
@@ -10,6 +11,8 @@ export interface LessonPanelProps {
     isCompleted: boolean;
     hasNext: boolean;
     hasPrev: boolean;
+    /** Mobile tab semantics (`role=tabpanel`, `hidden`) from App (PR8/T79). */
+    panelProps?: HTMLAttributes<HTMLElement>;
 }
 
 /** LessonPanel – Reusable lesson content display component. */
@@ -21,12 +24,26 @@ function LessonPanel({
     isCompleted,
     hasNext,
     hasPrev,
+    panelProps,
 }: LessonPanelProps) {
+    const panelRef = useRef<HTMLElement>(null);
+
+    // A new lesson starts at its heading, even when the previous one was
+    // scrolled (mobile pane scroller or the desktop lesson column).
+    useEffect(() => {
+        if (panelRef.current) panelRef.current.scrollTop = 0;
+    }, [lesson?.id]);
+
     if (!lesson) return null;
     const { content } = lesson;
 
     return (
-        <section className="lesson-panel" aria-label="Lesson content">
+        <section
+            className="lesson-panel"
+            aria-label="Lesson content"
+            ref={panelRef}
+            {...panelProps}
+        >
             <div className="lesson-panel-inner">
                 {/* Breadcrumb */}
                 <nav className="lesson-breadcrumb" aria-label="Breadcrumb">

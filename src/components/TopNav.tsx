@@ -11,6 +11,10 @@ export interface TopNavProps {
     onSearchChange: (query: string) => void;
     theme: Theme;
     onThemeToggle: () => void;
+    /** Drawer state drives the menu button's aria-expanded (PR8/T78). */
+    drawerOpen: boolean;
+    onOpenDrawer: () => void;
+    onOpenSearch: () => void;
 }
 
 /** TopNav – The persistent navigation bar. */
@@ -22,6 +26,9 @@ function TopNav({
     onSearchChange,
     theme,
     onThemeToggle,
+    drawerOpen,
+    onOpenDrawer,
+    onOpenSearch,
 }: TopNavProps) {
     const searchRef = useRef<HTMLInputElement>(null);
 
@@ -33,6 +40,17 @@ function TopNav({
     return (
         <header className="top-nav">
             <div className="nav-left">
+                <button
+                    type="button"
+                    className="nav-icon-btn menu-toggle"
+                    id="menu-toggle"
+                    aria-label="Open lesson menu"
+                    aria-expanded={drawerOpen}
+                    aria-controls="lesson-drawer"
+                    onClick={onOpenDrawer}
+                >
+                    <LessonIcon name="menu" size={20} />
+                </button>
                 <div className="logo">
                     <span className="logo-icon">{'</>'}</span>
                     <span className="logo-text">DevStack</span>
@@ -82,6 +100,15 @@ function TopNav({
             </div>
 
             <div className="nav-right">
+                <button
+                    type="button"
+                    className="nav-icon-btn mobile-search-btn"
+                    id="mobile-search-btn"
+                    aria-label="Search lessons"
+                    onClick={onOpenSearch}
+                >
+                    <LessonIcon name="search" size={20} />
+                </button>
                 <div className="lang-dropdown-wrapper">
                     <label htmlFor="lang-select" className="lang-label">
                         Language:

@@ -841,3 +841,206 @@
     background: var(--color-console-header);
     border-bottom: 1px solid var(--color-border);
 }
+
+/* ------------------------------------------------------- Mobile navigation */
+/* Hamburger and search affordances: rendered in TopNav, hidden by default and
+   shown from the drawer band down (layout.css). */
+.nav-icon-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.nav-icon-btn:hover {
+    background: var(--color-subtle-strong);
+}
+
+.nav-icon-btn:active {
+    background: var(--color-subtle);
+}
+
+/* Shown only from the drawer band down. Declared here (after the display:none
+   base) because the media query in layout.css would lose to this file's
+   later, equal-specificity rule. */
+@media (max-width: 899px) {
+    .nav-icon-btn.menu-toggle,
+    .nav-icon-btn.mobile-search-btn {
+        display: inline-flex;
+    }
+}
+
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    background: var(--color-overlay);
+}
+
+.drawer-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(88vw, 340px);
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: var(--color-subtle);
+    border-right: 1px solid var(--color-border);
+    box-shadow: var(--shadow-drawer);
+    animation: drawer-slide-in var(--transition-base);
+}
+
+@keyframes drawer-slide-in {
+    from {
+        transform: translateX(-16px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.drawer-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--header-h);
+    padding: 0 var(--space-4);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.drawer-title {
+    font-size: var(--text-md);
+    font-weight: 700;
+}
+
+.drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text);
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.drawer-close:hover {
+    background: var(--color-subtle-strong);
+    border-color: var(--color-border);
+}
+
+.drawer-search {
+    flex: 0 0 auto;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* The drawer owns the rail's width; the desktop .sidebar sizing must not win. */
+.drawer-panel .sidebar {
+    display: flex;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-right: none;
+    background: transparent;
+}
+
+/* --------------------------------------------------- Mobile pane toggle */
+.pane-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    flex: 0 0 auto;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.pane-tab {
+    flex: 1;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-muted);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.pane-tab:hover {
+    background: var(--color-subtle-strong);
+    color: var(--color-text);
+}
+
+.pane-tab[aria-selected='true'] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.pane-tab[aria-selected='true']:hover {
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary);
+}
+
+/* ------------------------------------------------------- Touch targets */
+/* PR8/T82: coarse pointers get 44px targets on every interactive control in
+   the header, drawer, sidebar, pane toggle and console rows. */
+@media (pointer: coarse) {
+    .theme-toggle,
+    .nav-icon-btn,
+    .drawer-close,
+    .editor-icon-btn,
+    .console-clear-btn,
+    .search-clear {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .btn,
+    .btn-run,
+    .btn-sidebar-action,
+    .sidebar-item,
+    .lang-select,
+    .search-input,
+    .stdin-input,
+    .pane-tab {
+        min-height: 44px;
+    }
+
+    /* iOS zooms the page when a <16px field gets focus; the drawer focuses
+       this search input on open (S6). */
+    .search-input,
+    .stdin-input {
+        font-size: var(--text-base);
+    }
+}

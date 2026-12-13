@@ -192,32 +192,76 @@
     height: var(--console-header-h);
 }
 
-/* Breakpoints: unchanged behaviour (PR8 owns the drawer). */
-@media (max-width: 1024px) {
+/* Breakpoints (PR8/T83) — three bands, one convention, each boundary width
+ * belongs to the larger band:
+ *   1024px and up  desktop: sidebar rail + lesson/editor side by side
+ *   900–1023px     tablet: sidebar rail stays in flow, panes stack
+ *   768–899px      large phone/small tablet: stacked panes, drawer nav
+ *   <=767px        phone: Lesson/Code segmented toggle, drawer nav
+ * Media queries use inclusive integer bounds (1023/899/767) so no rule pair
+ * can silently overlap or leave a gap at the boundary itself.
+ */
+@media (max-width: 1023px) {
     .main-view {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
+        grid-template-rows: auto auto;
+        align-content: start;
         overflow-y: auto;
     }
 
+    /* The lesson row must take its content height so the page (main-view)
+       scrolls; with the inherited overflow-y:auto the row collapsed to a
+       109px nested scroller at 768 and hid the lesson text (S1). */
     .lesson-panel {
         border-right: none;
         border-bottom: 1px solid var(--color-border);
         padding: var(--gutter-sm);
+        overflow-y: visible;
     }
 
+    /* No fixed pane height: the sandbox must size to its content (editor floor
+       + console). A pane min-height captured the row and let children overflow;
+       max-content makes the flex column take both children's heights. */
     .sandbox-pane {
-        height: 600px;
+        height: max-content;
+    }
+
+    .sandbox-pane .editor-window {
+        min-height: max(35dvh, 224px);
+    }
+
+    /* Keep the declared console height in stacked bands too: without this the
+       panel shrinks (measured 131px at 844x390) instead of the page scrolling. */
+    .console-panel {
+        flex: 0 0 auto;
     }
 }
 
-@media (max-width: 768px) {
-    :root {
-        --gutter: var(--space-4);
+/* Drawer band: the rail leaves the flow and the TopNav grows a menu button. */
+@media (max-width: 899px) {
+    .app-body > .sidebar {
+        display: none;
     }
 
-    .sidebar {
+    .nav-center {
         display: none;
+    }
+
+    .lang-label {
+        display: none;
+    }
+
+    .nav-left,
+    .nav-right {
+        gap: var(--space-2);
+    }
+}
+
+/* Phone band: one pane at a time behind a segmented toggle, console in flow. */
+@media (max-width: 767px) {
+    :root {
+        --gutter: var(--space-4);
+        --cm-font-size: 16px;
     }
 
     .top-nav {
@@ -229,29 +273,25 @@
         gap: var(--space-2);
     }
 
-    .nav-center,
-    .lang-label {
-        display: none;
-    }
-
     .logo-text {
         font-size: var(--text-base);
     }
 
-    .nav-right {
-        gap: var(--space-1);
-    }
-
-    /* Let the stacked column grow to its content instead of clipping the
-       lesson mid-paragraph under the sticky console. */
     .main-view {
-        grid-template-rows: auto auto;
-        align-content: start;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        align-content: initial;
     }
 
     .lesson-panel {
+        /* Own scroller on phones: switching to Code (display:none) must not
+           reset the reading position when the reader comes back (S5). */
+        flex: 1 1 auto;
+        min-height: 0;
         padding: var(--gutter);
-        overflow-y: visible;
+        overflow-y: auto;
+        border-bottom: none;
     }
 
     .lesson-heading {
@@ -263,30 +303,40 @@
         font-size: 0.9375rem;
     }
 
-    /* The stacked mobile layout gives the lesson panel all the row space, so
-       the sandbox must size to its own content (editor floor + console panel)
-       instead of inheriting 0 height or being capped at a vh guess. */
+    /* A definite Code-pane height keeps the editor as a scroller: with an
+       auto/max-content height a 40-line file grew the pane to 1306px and
+       pushed the console below the fold (S11). The floor lets short viewports
+       scroll the page instead of squeezing the editor or console. */
     .sandbox-pane {
-        /* editor floor 320 + console panel 200: the pane owns both boxes and
-           the page scrolls, so neither child is squeezed or clipped. */
-        height: auto;
-        min-height: 520px;
         flex: 0 0 auto;
+        height: calc(100dvh - var(--header-h) - var(--tabs-h));
+        min-height: calc(max(45dvh, 224px) + 200px);
     }
 
-    /* Scoped past components.css's `.editor-window { min-height: 0 }`, which
-       is imported later at equal specificity (the floor was inert). */
     .sandbox-pane .editor-window {
-        min-height: 320px;
+        min-height: max(45dvh, 224px);
     }
 
-    /* The editor floor must not be paid for by shrinking the console: keep the
-       panel at its declared height and let the sandbox grow (sol-loop S15). */
+    /* T81: the console is a sibling in the Code pane's flow, never sticky
+       over the editor or the lesson text. */
     .console-panel {
-        height: 200px;
         flex: 0 0 auto;
-        position: sticky;
-        bottom: 0;
-        z-index: 50;
+        height: 200px;
+        position: static;
+    }
+}
+
+/* The mobile logo mark alone is enough under 600px; the full wordmark plus
+   five touch-sized controls would otherwise squeeze the header. Below 360px
+   even the mark overlaps the search button, so it leaves the flow entirely. */
+@media (max-width: 599px) {
+    .logo-text {
+        display: none;
+    }
+}
+
+@media (max-width: 359px) {
+    .logo {
+        display: none;
     }
 }
