@@ -24,6 +24,7 @@ const NEAR_MISS = {
     'javascript/errors': 'console.log("DevStack");',
     'javascript/input': 'console.log("Hello, DevStack!");',
     'python/conditionals': 'print("Fail")',
+    'python/strings': 'print("  DevStack  ")',
     'python/variables': 'print("Name: DevStack")',
 };
 

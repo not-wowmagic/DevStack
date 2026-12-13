@@ -318,4 +318,35 @@ export const lessons: Lesson[] = [
         ],
         solution: 'score = 72\n\nif score >= 60:\n    print("Pass")\nelse:\n    print("Fail")',
     },
+    {
+        id: 'strings',
+        title: '9. String Methods',
+        icon: 'book',
+        content: {
+            heading: 'String Methods',
+            intro: 'Strings carry methods for common cleanup: strip removes surrounding whitespace, upper changes case, replace swaps text.',
+            concept:
+                'Methods return a new string; the original is unchanged. Chain them left to right to clean then format in one line.',
+            task: 'Given raw = "  DevStack  ", print DEVSTACK using strip() and upper() together.',
+            steps: [
+                'Call raw.strip() to remove the spaces',
+                'Chain .upper() for uppercase',
+                'Print the final string',
+            ],
+            example: 'raw = "  DevStack  "\nprint(raw.strip().upper())',
+            starterCode: 'raw = "  DevStack  "\n\n# Clean the spaces and print uppercase\n',
+            syntaxTable: [
+                { syntax: 'text.strip()', description: 'Remove leading/trailing whitespace' },
+                { syntax: 'text.upper()', description: 'Uppercase copy' },
+                { syntax: 'text.replace(a, b)', description: 'Replace one substring with another' },
+                { syntax: 'text.split(sep)', description: 'Split into a list' },
+            ],
+        },
+        check: { expectStdoutEquals: 'DEVSTACK' },
+        hints: [
+            'strip() first, then upper(); either order works for this example.',
+            'Print the chained result, not the original raw string.',
+        ],
+        solution: 'raw = "  DevStack  "\nprint(raw.strip().upper())',
+    },
 ];
