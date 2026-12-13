@@ -1,47 +1,76 @@
 # Contributing
 
-## Development setup
+## Setup
 
-Requires Node >= 20 (see `engines` in `package.json` and `.nvmrc`). Package
-manager is npm — do not switch to pnpm/bun; CI and Vercel both build with npm.
+Requires Node `>=22.12` (see `engines` and `.nvmrc`). Use npm; CI and Vercel both build with npm.
 
 ```bash
 npm ci
-npm run dev      # local dev server
-npm run build    # production build into dist/
-npm run preview  # preview the production build
+npm run dev
 ```
 
-## Before opening a PR (required)
+`npm ci` also copies the pinned Pyodide runtime into `public/pyodide/` (gitignored). Without it, Python lessons cannot run locally.
 
-Run the full local CI and only open the PR once it is green — paste the real
-output into the PR body:
+## Before opening a PR
+
+Run the full local gate and paste the real output into the PR body:
 
 ```bash
-npm run ci:local        # lint -> test -> build -> bundle report -> grep gates -> Playwright smoke + axe
-npm run ci:local:fast   # same minus Playwright/axe (what the pre-push hook runs)
-npm run test:a11y       # axe-core only: zero critical/serious, desktop+mobile, light+dark
+npm run ci:local        # typecheck, lint, unit, audit, curriculum, lesson checks, build, bundle, grep/colour gates, e2e + axe
+npm run ci:local:fast   # same without Playwright/axe; this is the pre-push hook
 ```
 
-Notes:
+Useful focused commands:
 
-- No typecheck until PR2; `ci:local` substitutes lint-only until then.
-- `node scripts/check-bundle.mjs` prints the per-chunk gzip table;
-  `--budget` adds budget PASS/FAIL lines (enforcement starts PR5).
-- The pre-push hook runs `ci:local:fast`. Bypass is only
-  `SKIP_CI_LOCAL=1 git push` **plus** a dated justification line in
-  `docs/STATUS.md` in the same PR (`SKIP_CI_LOCAL=1` + date + reason; the
-  hook pattern-matches this, placeholder dates do not count).
-- Format with `npm run format` (Prettier, config in `.prettierrc.json`).
+```bash
+npm test                       # Vitest unit tests
+npm run test:e2e               # Playwright desktop + mobile
+npm run e2e:full-regression    # all 28 runnable solutions, 6 CSS previews, 3 Java reveals
+npm run test:a11y              # axe-core, zero critical/serious
+npm run verify:lesson-checks   # real Node/Pyodide execution of every solution and near-miss
+npm run check-bundle -- --budget
+npm run validate:curriculum
+```
 
-## Branch protection on `main` (intended)
+The pre-push hook runs `ci:local:fast`. Bypass only with `SKIP_CI_LOCAL=1` **plus** a dated justification line in `CHANGELOG.md` in the same PR (the hook matches `SKIP_CI_LOCAL=1`, the date and the reason; placeholders do not count).
 
-Attempted via `gh api` in PR1; the verbatim API outcome is recorded in
-`docs/DECISIONS.md` and `docs/STATUS.md`. Intended settings:
+Formatting is Prettier (`npm run format`); staged files are formatted by Husky/lint-staged on commit.
 
-- Require a pull request before merging; 0 required approvals; dismiss stale approvals.
-- Required status checks: `verify`, `build`, `e2e`, `axe`.
-- No force pushes (`allow_force_pushes: false`).
+## Tickets and branches
 
-Never claim protection is on without API evidence (`gh api
-repos/not-wowmagic/DevStack/branches/main/protection` returning 200).
+- One branch per PR off the current `origin/main`: `feat/prNN-short-name` (or `fix/...`).
+- Name the tickets in commits and the PR body. Keep commits atomic and green at each step.
+- Do not rewrite `main`; never force-push it.
+- Lessons live in `src/data/<track>.ts`; the validator and real-execution verifier are the source of truth for their shape and checks.
+
+## Merge gate (section 6A)
+
+A PR merges only when its **head SHA** is green and the required checks pass. Required checks on `main` are:
+
+`verify`, `build`, `e2e`, `axe`, `audit`
+
+Branch protection also requires a pull request, dismisses stale approvals, and blocks force pushes and deletion. The API evidence is recorded in `DECISIONS.md`.
+
+`e2e` now includes `e2e/full-regression.spec.js` (desktop), so every PR proves all 28 runnable lesson solutions, all 6 CSS previews and all 3 Java reveals.
+
+## PR body expectations
+
+Use the repository's PR sections:
+
+- **Problem** - what is wrong or missing, with evidence.
+- **Change** - what changed and why.
+- **Scope** - tickets covered and explicitly not covered.
+- **Verification** - real command output, test tables and screenshots where visual.
+- **Skills** - the skills used, when the workflow calls for them.
+- **Screenshots** - before/after or final evidence; one line explaining why a visual change has none when it doesn't.
+- **Metrics delta** - bundle, tests, audit, lesson counts as relevant.
+- **Skipped and decisions** - anything skipped with the reason and ADR link; never silently omit a gate.
+
+Production is **https://dev-stack-mocha.vercel.app/**. Preview deployments are protection-gated; the post-merge production probe is the decisive deploy check.
+
+## Scheduled and production workflows
+
+- `.github/workflows/weekly.yml` runs the full pipeline every Monday 06:00 UTC and on demand, including the standalone full lesson regression.
+- `.github/workflows/production-smoke.yml` runs after successful production deployments and on demand: it resolves the URL from `robots.txt` -> `sitemap.xml`, retries for deploy lag, and asserts HTTP 200 plus the static fallback marker. It is report-only.
+
+**Scheduled failures are never ignored.** If a weekly or production-smoke run is red, open a diagnosing-bugs ticket and record the evidence and ticket in `CHANGELOG.md` and `DECISIONS.md` in the next PR. The workflow summary says this too.
