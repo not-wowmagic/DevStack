@@ -15,7 +15,7 @@ Durable architecture decisions with evidence. Baseline measurements: [AUDIT.md](
 - **CodeMirror 6 replaces Monaco.** The T49 spike chose a hand-picked minimal core (98,389 B gzip) instead of `basic-setup` (262,945 B); the shipped editor core chunk is now 65,616 B gzip. No autocomplete/lint/search we do not ship. Editor chunks stay lazy and the initial budget is a hard CI gate (JS <=120 kB, CSS <=20 kB gzip).
 - **Sucrase strips TypeScript** (47,819 B lazy) instead of esbuild-wasm (3.8 MB wasm); checks are output-only, and the copy says so.
 - **Pyodide pinned 314.0.8**, copied same-origin by postinstall, loaded lazily in a module worker. There is no CDN path; a failed load is an honest error. Python's runtime is not part of the first page load.
-- **PR13 split:** the command palette (2,001 B gzip) and transfer module (1,193 B gzip) load on demand. Initial JS is 87,811 B gzip; growth vs T01's 60,057 B is React 19 + state/profile, while the multi-MB Monaco/CDN/font payload is gone.
+- **PR13 split:** the command palette (2,001 B gzip) and transfer module (1,193 B gzip) load on demand. Initial JS is 87,804 B gzip; growth vs T01's 60,057 B is React 19 + state/profile, while the multi-MB Monaco/CDN/font payload is gone.
 - **PR13 CLS fix:** the no-JS static summary is absolutely positioned, so `html[data-app-ready]` hiding it cannot move `#root`. Lighthouse CLS went 1.0 -> 0; mobile performance measured 94-95 on the local production build with Vercel-equivalent compression.
 - **PR13 editor scroller:** CodeMirror's `.cm-scroller` gets `tabindex=0`, `role=group` and a label, with a token focus ring. This fixes the 1280px `scrollable-region-focusable` serious axe finding without changing typing behaviour; the 1280x900 state is in the axe matrix.
 

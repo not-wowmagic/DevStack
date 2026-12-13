@@ -118,3 +118,22 @@ test('JavaScript stdin lesson shows the Input lines panel', async ({ page }) => 
     await showCodePane(page);
     await expect(page.locator('#stdin-input')).toBeVisible();
 });
+
+test('CSS lesson pages do not create hidden document scroll', async ({ page }) => {
+    // PR13/T138: the sr-only CSS guard is absolutely positioned; without a
+    // positioned ancestor it escaped every overflow clip and made the whole
+    // document scroll into blank space (measured 1332 at 1440, 1537 at 390).
+    for (const [width, height] of [
+        [1440, 900],
+        [390, 844],
+    ]) {
+        await page.setViewportSize({ width, height });
+        await page.goto('/#/css/intro');
+        await expect(page.locator('.lesson-heading')).toHaveText('Welcome to CSS');
+        const metrics = await page.evaluate(() => ({
+            scrollHeight: document.documentElement.scrollHeight,
+            innerHeight: window.innerHeight,
+        }));
+        expect(metrics.scrollHeight, `CSS document scroll at ${width}`).toBe(metrics.innerHeight);
+    }
+});
