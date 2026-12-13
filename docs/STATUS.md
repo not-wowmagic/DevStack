@@ -221,13 +221,13 @@ pyodide remain lazy) · audit **0 vulnerabilities** (dompurify/monaco pair
 dead) · tests 57 passed · Playwright 32/32 · budget HARD gate PASS
 (initial JS ≤120,000 / CSS ≤20,000).
 
-After PR8 (measured in-branch): initial JS gzip 80,384 B (PR7 79,018
-+1,366: drawer, tablist, media-query hook and icons) - CSS gzip 5,406 B
+After PR8 (measured in-branch): initial JS gzip 80,397 B (PR7 79,018
++1,379: drawer, tablist, media-query hook and icons) - CSS gzip 5,406 B
 (PR7 4,804, +602 for the drawer/panes/touch-target layer; still under the
 20,000 budget) - runtime deps unchanged - tests 57 passed - Playwright 74
 collected: 73 passed + 1 intentional skip (coarse-pointer targets run only in
 the touch project) - colour-token gate PASS (30 files, 1 allowlisted literal) -
-budgets PASS (JS 80,384 <= 120,000 / CSS 5,406 <= 20,000).
+budgets PASS (JS 80,397 <= 120,000 / CSS 5,406 <= 20,000).
 
 ## Push auth - resolved (2026-12-13)
 
