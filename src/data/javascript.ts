@@ -331,4 +331,38 @@ export const lessons: Lesson[] = [
         solution:
             'const firstName = "Ada";\nconst lastName = "Lovelace";\n\nconsole.log(`Hello, ${firstName} ${lastName}!`);',
     },
+    {
+        id: 'errors',
+        title: '9. Errors & try/catch',
+        icon: 'gear',
+        content: {
+            heading: 'Errors & try/catch',
+            intro: 'Some failures are expected, such as invalid JSON from a user. try/catch lets a program handle them instead of crashing.',
+            concept:
+                'Code in try runs normally. If it throws, control jumps to catch with the error. A catch block can return a safe fallback.',
+            task: 'Write getName(text) that returns the parsed name, or "Invalid" when JSON.parse throws. Print it for \'{"name":"DevStack"}\' and for \'not json\'.',
+            steps: [
+                'Parse the text inside try',
+                'Return parsed.name',
+                'Return "Invalid" from catch',
+            ],
+            example:
+                'function getName(text) {\n  try {\n    return JSON.parse(text).name;\n  } catch {\n    return "Invalid";\n  }\n}\n\nconsole.log(getName(\'{"name":"DevStack"}\'));\nconsole.log(getName("not json"));',
+            starterCode:
+                'function getName(text) {\n  // Parse text and return its name; return "Invalid" on failure\n}\n\nconsole.log(getName(\'{"name":"DevStack"}\'));\nconsole.log(getName("not json"));',
+            syntaxTable: [
+                { syntax: 'try {}', description: 'Run code that might throw' },
+                { syntax: 'catch (error) {}', description: 'Handle a thrown error' },
+                { syntax: 'throw new Error("msg")', description: 'Raise an error deliberately' },
+                { syntax: 'JSON.parse(text)', description: 'Parse JSON, throws when invalid' },
+            ],
+        },
+        check: { expectStdoutEquals: 'DevStack\nInvalid' },
+        hints: [
+            'Put JSON.parse(text).name inside try and return it.',
+            'The catch branch should return the exact string "Invalid".',
+        ],
+        solution:
+            'function getName(text) {\n  try {\n    return JSON.parse(text).name;\n  } catch {\n    return "Invalid";\n  }\n}\n\nconsole.log(getName(\'{"name":"DevStack"}\'));\nconsole.log(getName("not json"));',
+    },
 ];

@@ -21,6 +21,7 @@ const NEAR_MISS = {
     'javascript/conditionals': 'console.log("Fail");',
     'javascript/loops': 'for (let i = 0; i <= 4; i++) console.log(i);',
     'javascript/strings': 'console.log(`Hello, Ada!`);',
+    'javascript/errors': 'console.log("DevStack");',
     'python/variables': 'print("Name: DevStack")',
 };
 
