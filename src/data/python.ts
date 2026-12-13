@@ -384,4 +384,41 @@ export const lessons: Lesson[] = [
         ],
         solution: 'numbers = [1, 2, 3, 4]\nprint([n * n for n in numbers])',
     },
+    {
+        id: 'errors',
+        title: '11. Errors & try/except',
+        icon: 'gear',
+        content: {
+            heading: 'Errors & try/except',
+            intro: 'Invalid data is normal. try/except lets a function recover instead of crashing the whole program.',
+            concept:
+                'Run risky code in try. If a matching exception is raised, the except block runs; return a safe fallback from there.',
+            task: 'Write safe_int(text) returning int(text), or 0 when ValueError is raised. Print safe_int("42") and safe_int("x").',
+            steps: [
+                'Put int(text) inside try and return it',
+                'Catch ValueError specifically',
+                'Return 0 from the except block',
+            ],
+            example:
+                'def safe_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(safe_int("42"))\nprint(safe_int("x"))',
+            starterCode:
+                'def safe_int(text):\n    # Return int(text), or 0 when conversion fails\n    pass\n\nprint(safe_int("42"))\nprint(safe_int("x"))',
+            syntaxTable: [
+                { syntax: 'try:', description: 'Run code that may raise' },
+                { syntax: 'except ValueError:', description: 'Handle a specific exception' },
+                { syntax: 'raise ValueError("msg")', description: 'Raise deliberately' },
+                {
+                    syntax: 'int(text)',
+                    description: 'Convert text, raises ValueError when invalid',
+                },
+            ],
+        },
+        check: { expectStdoutEquals: '42\n0' },
+        hints: [
+            'Return int(text) inside try.',
+            'Catch ValueError and return 0; two lines should print.',
+        ],
+        solution:
+            'def safe_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(safe_int("42"))\nprint(safe_int("x"))',
+    },
 ];

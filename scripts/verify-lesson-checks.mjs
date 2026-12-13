@@ -26,6 +26,7 @@ const NEAR_MISS = {
     'python/conditionals': 'print("Fail")',
     'python/strings': 'print("  DevStack  ")',
     'python/comprehensions': 'print([1, 4, 9])',
+    'python/errors': 'print(42)',
     'python/variables': 'print("Name: DevStack")',
 };
 
