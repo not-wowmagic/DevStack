@@ -1432,3 +1432,210 @@
     font-size: var(--text-xs);
     color: var(--color-muted);
 }
+
+/* ------------------------------------------------------------------ */
+/* PR12 profile panel (sidebar slot)                                   */
+/* Compact at 272px: level + XP bar, one-line streak, collapsible      */
+/* badge shelf, transfer actions. Tokens only, both themes.            */
+/* ------------------------------------------------------------------ */
+.profile-slot {
+    border-top: 1px solid var(--color-border);
+    flex: 0 0 auto;
+    max-height: 46vh;
+    overflow-y: auto;
+}
+
+.profile-slot:empty {
+    display: none;
+}
+
+.profile-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--text-sm);
+}
+
+.profile-title {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.profile-level {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.profile-xp {
+    height: 6px;
+    background: var(--color-border);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.profile-xp-fill {
+    height: 100%;
+    background: var(--color-primary);
+    border-radius: 3px;
+    transition: width var(--transition-base);
+}
+
+.profile-meta {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-streak {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+}
+
+.profile-flame {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    color: var(--color-success);
+}
+
+.profile-badges summary {
+    cursor: pointer;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.profile-badges summary:hover {
+    color: var(--color-primary);
+}
+
+.profile-empty {
+    margin-top: var(--space-1);
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.profile-badge-list {
+    list-style: none;
+    margin-top: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.profile-badge {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.profile-badge.earned {
+    background: var(--color-success-bg);
+    border-color: var(--color-success-soft);
+}
+
+.profile-badge-state {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.profile-badge.earned .profile-badge-state {
+    color: var(--color-success);
+}
+
+.profile-badge-name {
+    font-weight: 600;
+    font-size: var(--text-xs);
+}
+
+.profile-badge-req {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.profile-actions .btn {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+}
+
+.profile-hint {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.profile-status {
+    font-size: var(--text-xs);
+}
+
+.profile-status.ok {
+    color: var(--color-success);
+}
+
+.profile-status.error {
+    color: var(--color-danger);
+}
+
+.profile-reset-link {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.profile-reset-link:hover {
+    color: var(--color-danger);
+}
+
+.profile-reset-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--color-danger);
+    background: var(--color-danger-bg);
+    border-radius: var(--radius-sm);
+}
+
+.profile-reset-title {
+    font-weight: 700;
+    color: var(--color-danger);
+}
+.profile-streak-hint {
+    margin-top: calc(-1 * var(--space-1));
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+}
+
+.profile-reset-confirm:focus {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+.profile-reset-danger {
+    color: var(--color-danger);
+}
+.profile-reset-danger:hover:not(:disabled),
+.profile-reset-danger:active:not(:disabled) {
+    color: var(--color-danger);
+}

@@ -5,6 +5,7 @@ import {
     defaultPersistedState,
     loadPersisted,
     parsePersisted,
+    resetProgress,
     savePersisted,
 } from '../src/lib/persistence';
 
@@ -52,7 +53,9 @@ describe('parsePersisted', () => {
             hintsRevealed: { 'python/intro': 5, 'java/intro': -2, 'css/intro': 'x' },
         });
         const state = parsePersisted(raw);
-        expect(state.xp).toBe(0);
+        // No manualAwarded = PR11 payload; the sanitized pass seeds 10 XP.
+        expect(state.xp).toBe(10);
+        expect(state.manualAwarded).toEqual([]);
         expect(state.theme).toBe(defaultPersistedState().theme);
         expect(state.consoleOpen).toBe(true);
         expect(state.progress.python.passed).toEqual(['intro']);
@@ -116,5 +119,94 @@ describe('load/save with storage', () => {
         };
         expect(loadPersisted(hostile)).toEqual(defaultPersistedState());
         expect(() => savePersisted(defaultPersistedState(), hostile)).not.toThrow();
+    });
+});
+
+describe('PR12 reset and additive migration', () => {
+    it('migrates a PR11 profile by seeding awards and the XP they imply', () => {
+        const old = JSON.stringify({
+            version: 1,
+            xp: 0,
+            progress: {
+                javascript: {
+                    completed: ['intro', 'variables', 'arrays'],
+                    passed: ['intro', 'variables'],
+                    manuallyCompleted: ['arrays'],
+                },
+                python: {
+                    completed: ['intro'],
+                    passed: ['intro'],
+                    manuallyCompleted: [],
+                },
+            },
+        });
+        const state = parsePersisted(old);
+        expect(state.firstPassAwarded).toEqual([
+            'javascript/intro',
+            'javascript/variables',
+            'python/intro',
+        ]);
+        expect(state.manualAwarded).toEqual(['javascript/arrays']);
+        expect(state.xp).toBe(3 * 10 + 4);
+    });
+
+    it('keeps PR12 xp and award lists once manualAwarded is present', () => {
+        const current = JSON.stringify({
+            version: 1,
+            xp: 10,
+            firstPassAwarded: ['javascript/intro'],
+            manualAwarded: [],
+            progress: {
+                javascript: {
+                    completed: ['intro', 'variables'],
+                    passed: ['intro', 'variables'],
+                    manuallyCompleted: [],
+                },
+            },
+        });
+        const state = parsePersisted(current);
+        expect(state.xp).toBe(10);
+        expect(state.firstPassAwarded).toEqual(['javascript/intro']);
+    });
+
+    it('defaults a malformed stored streak date to null', () => {
+        const state = parsePersisted(
+            JSON.stringify({
+                version: 1,
+                manualAwarded: [],
+                streak: { lastActiveDate: '2026-5-9', current: 3, longest: 3 },
+            }),
+        );
+        expect(state.streak.lastActiveDate).toBeNull();
+    });
+
+    it('reset clears data but keeps theme and console preferences', () => {
+        const before = {
+            ...defaultPersistedState(),
+            xp: 84,
+            badges: ['first-check-pass'],
+            progress: {
+                javascript: { completed: ['intro'], passed: ['intro'], manuallyCompleted: [] },
+            },
+            code: { 'javascript/intro': 'x' },
+            streak: { lastActiveDate: '2026-12-13', current: 7, longest: 7 },
+            stepChecks: { 'javascript/intro': ['0'] },
+            hintsRevealed: { 'javascript/intro': 2 },
+            lastLesson: { javascript: 'intro' },
+            consoleOpen: false,
+            theme: 'dark',
+        };
+        const after = resetProgress(before);
+        expect(after).toEqual({
+            ...defaultPersistedState(),
+            theme: 'dark',
+            consoleOpen: false,
+        });
+        expect(after.xp).toBe(0);
+        expect(after.badges).toEqual([]);
+        expect(after.progress).toEqual({});
+        expect(after.streak).toEqual({ lastActiveDate: null, current: 0, longest: 0 });
+        expect(after.theme).toBe('dark');
+        expect(after.consoleOpen).toBe(false);
     });
 });

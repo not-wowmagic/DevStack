@@ -19,10 +19,10 @@ const STATE = {
     stepChecks: {},
 };
 
-async function seed(page, theme) {
+async function seed(page, theme, extra = {}) {
     await page.addInitScript(
         args => window.localStorage.setItem('devstack.v1', JSON.stringify(args)),
-        { ...STATE, theme },
+        { ...STATE, theme, ...extra },
     );
 }
 
@@ -92,13 +92,38 @@ const cases = [
         route: '/#/javascript/intro',
         state: 'check-pass',
     },
+    {
+        name: 'profile 1440',
+        width: 1440,
+        height: 900,
+        route: '/#/javascript/intro',
+        state: 'profile',
+    },
+    {
+        name: 'profile 390',
+        width: 390,
+        height: 844,
+        route: '/#/javascript/intro',
+        state: 'profile',
+    },
 ];
+
+const PROFILE_SEED = {
+    xp: 84,
+    firstPassAwarded: ['javascript/intro'],
+    badges: ['first-check-pass'],
+    manualAwarded: [],
+    progress: {
+        javascript: { completed: ['intro'], passed: ['intro'], manuallyCompleted: [] },
+    },
+    streak: { lastActiveDate: '2026-12-13', current: 7, longest: 7 },
+};
 
 for (const testCase of cases) {
     for (const theme of ['light', 'dark']) {
         test(`axe: ${testCase.name} ${theme}`, async ({ page }) => {
             await page.setViewportSize({ width: testCase.width, height: testCase.height });
-            await seed(page, theme);
+            await seed(page, theme, testCase.state === 'profile' ? PROFILE_SEED : {});
             await page.goto(testCase.route);
             await expect(page.locator('.lesson-heading')).toBeVisible();
 
@@ -144,6 +169,16 @@ for (const testCase of cases) {
                 }
             }
 
+            if (testCase.state === 'profile') {
+                if (testCase.width < 900) {
+                    await page.click('#menu-toggle');
+                    await expect(page.locator('#lesson-drawer')).toBeVisible();
+                }
+                const panel = page.locator('#profile-panel');
+                await expect(panel).toBeVisible();
+                await panel.locator('.profile-badges summary').click();
+                await expect(panel.locator('.profile-badge.locked').first()).toBeVisible();
+            }
             if (testCase.route.includes('/css/')) {
                 await expect(page.frameLocator('iframe.css-preview').locator('body')).toBeVisible();
                 await page.waitForTimeout(600);

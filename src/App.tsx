@@ -5,29 +5,44 @@ import LessonPanel from './components/LessonPanel';
 import CodeSandbox from './components/CodeSandbox';
 import MobileDrawer from './components/MobileDrawer';
 import CommandPalette from './components/CommandPalette';
+import ProfilePanel from './components/ProfilePanel';
 import { languages, loadLessons } from '@/data/index';
 import type { LanguageId, Lesson } from '@/data/schema';
 import {
+    BACKUP_KEY,
     loadPersisted,
+    resetProgress,
     savePersisted,
+    STORAGE_KEY,
     type PersistedState,
     type ProgressEntry,
 } from '@/lib/persistence';
 import { DEFAULT_ROUTE, isSameRoute, parseHash, serializeRoute, type Route } from '@/lib/router';
 import { searchLessons } from '@/lib/search';
 import {
+    awardFirstPass,
+    awardManualComplete,
     deriveCompletedIds,
     emptyProgressEntry,
     markManuallyCompleted,
     markPassed,
+    newlyEarnedBadges,
     toggleStep,
 } from '@/lib/store';
+import { localDateKey, nextStreak } from '@/lib/streak';
+import { MAX_IMPORT_BYTES, parseImport, serializeExport, type ImportResult } from '@/lib/transfer';
+import { PROFILE_COPY } from '@/lib/profileCopy';
 import type { CheckLanguage } from '@/lib/checks/runCheck';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 
 const EMPTY_ENTRY: ProgressEntry = emptyProgressEntry();
 const EMPTY_STEPS: string[] = [];
 const SAVE_DEBOUNCE_MS = 400;
+
+function withEarnedBadges(state: PersistedState): PersistedState {
+    const earned = newlyEarnedBadges(state);
+    return earned.length === 0 ? state : { ...state, badges: [...state.badges, ...earned] };
+}
 
 type MobilePane = 'lesson' | 'code';
 
@@ -58,6 +73,7 @@ function App() {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [mobilePane, setMobilePane] = useState<MobilePane>('lesson');
+    const [announcement, setAnnouncement] = useState('');
     const isMobile = useMediaQuery('(max-width: 767px)');
     const isDrawerBand = useMediaQuery('(max-width: 899px)');
     const drawerActive = drawerOpen && isDrawerBand;
@@ -67,7 +83,8 @@ function App() {
     const mainViewRef = useRef<HTMLElement>(null);
 
     const updatePersisted = useCallback((mutator: (prev: PersistedState) => PersistedState) => {
-        const next = mutator(persistedRef.current);
+        const mutated = mutator(persistedRef.current);
+        const next = withEarnedBadges(mutated);
         if (next === persistedRef.current) return;
         persistedRef.current = next;
         setPersisted(next);
@@ -270,16 +287,25 @@ function App() {
     };
 
     const handleManualComplete = () => {
-        updatePersisted(prev => ({
-            ...prev,
-            progress: {
-                ...prev.progress,
-                [route.langId]: markManuallyCompleted(
-                    prev.progress[route.langId] ?? EMPTY_ENTRY,
-                    route.lessonId,
-                ),
-            },
-        }));
+        updatePersisted(prev => {
+            const award = awardManualComplete(
+                prev.xp,
+                prev.manualAwarded,
+                `${route.langId}/${route.lessonId}`,
+            );
+            return {
+                ...prev,
+                xp: award.xp,
+                manualAwarded: award.manualAwarded,
+                progress: {
+                    ...prev.progress,
+                    [route.langId]: markManuallyCompleted(
+                        prev.progress[route.langId] ?? EMPTY_ENTRY,
+                        route.lessonId,
+                    ),
+                },
+            };
+        });
     };
 
     const draftKey = `${route.langId}/${route.lessonId}`;
@@ -316,18 +342,94 @@ function App() {
         });
     };
 
-    // PR10/T101: a passing check records the passed set (XP stays PR12).
+    // PR12/T125: first pass awards +10 XP; repeats award nothing. The
+    // awarded list is keyed lang/lesson (lesson ids repeat across tracks).
+    const awardKey = draftKey;
     const handleCheckPass = () => {
-        updatePersisted(prev => ({
-            ...prev,
-            progress: {
-                ...prev.progress,
-                [route.langId]: markPassed(
-                    prev.progress[route.langId] ?? EMPTY_ENTRY,
-                    route.lessonId,
-                ),
-            },
-        }));
+        updatePersisted(prev => {
+            const award = awardFirstPass(prev.xp, prev.firstPassAwarded, awardKey);
+            return {
+                ...prev,
+                xp: award.xp,
+                firstPassAwarded: award.firstPassAwarded,
+                progress: {
+                    ...prev.progress,
+                    [route.langId]: markPassed(
+                        prev.progress[route.langId] ?? EMPTY_ENTRY,
+                        route.lessonId,
+                    ),
+                },
+            };
+        });
+    };
+
+    // PR12/T126: an app open counts as one visit per local day.
+    useEffect(() => {
+        updatePersisted(prev => {
+            const streak = nextStreak(prev.streak, localDateKey(new Date()));
+            return streak === prev.streak ? prev : { ...prev, streak };
+        });
+    }, [updatePersisted]);
+
+    // PR12/T129: export is a plain download of the current state.
+    const handleExport = () => {
+        const blob = new Blob([serializeExport(persistedRef.current)], {
+            type: 'application/json',
+        });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = PROFILE_COPY.exportFilename(localDateKey(new Date()));
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    // PR12/T129: a valid import replaces the store atomically and saves at
+    // once so a reload cannot resurrect the previous profile. The file size is
+    // checked before reading so a huge pick cannot freeze the tab.
+    const handleImport = async (file: File): Promise<ImportResult> => {
+        if (file.size > MAX_IMPORT_BYTES) {
+            return { ok: false, error: PROFILE_COPY.importSize };
+        }
+        let raw: string;
+        try {
+            raw = await file.text();
+        } catch {
+            return { ok: false, error: PROFILE_COPY.importReadFailed };
+        }
+        const result = parseImport(raw);
+        if (!result.ok) return result;
+        const next = withEarnedBadges(result.state);
+        window.clearTimeout(saveTimer.current);
+        saveTimer.current = undefined;
+        persistedRef.current = next;
+        setPersisted(next);
+        savePersisted(next);
+        return { ok: true, state: next };
+    };
+
+    // PR12/T130: reset clears progress but keeps theme + console preferences.
+    const handleReset = () => {
+        const next = resetProgress(persistedRef.current);
+        window.clearTimeout(saveTimer.current);
+        saveTimer.current = undefined;
+        try {
+            window.localStorage.removeItem(STORAGE_KEY);
+            window.localStorage.removeItem(BACKUP_KEY);
+        } catch {
+            // Private mode: nothing was stored, the in-memory reset still applies.
+        }
+        persistedRef.current = next;
+        setPersisted(next);
+        savePersisted(next);
+        setSearchQuery('');
+        navigate(DEFAULT_ROUTE);
+        if (isMobile) setMobilePane('lesson');
+        setDrawerOpen(false);
+        setAnnouncement(PROFILE_COPY.resetDone);
+        window.requestAnimationFrame(() => mainViewRef.current?.focus());
     };
 
     const handleUseSolution = (solution: string) => {
@@ -378,6 +480,15 @@ function App() {
         window.requestAnimationFrame(() => document.getElementById(`pane-tab-${next}`)?.focus());
     };
 
+    const profilePanel = (
+        <ProfilePanel
+            state={persisted}
+            onExport={handleExport}
+            onImport={handleImport}
+            onReset={handleReset}
+        />
+    );
+
     return (
         <div className="app-root">
             <a
@@ -391,6 +502,9 @@ function App() {
             >
                 Skip to main content
             </a>
+            <p className="sr-only" id="app-announcer" role="status" aria-live="polite">
+                {announcement}
+            </p>
             <TopNav
                 selectedLanguage={selectedLanguage}
                 onLanguageChange={handleLanguageChange}
@@ -422,6 +536,7 @@ function App() {
                         onSelectLesson={handleSelectLesson}
                         language={selectedLanguage}
                         searchQuery={searchQuery}
+                        profile={profilePanel}
                     />
                 )}
 
@@ -537,6 +652,7 @@ function App() {
                         onSelectLesson={handleSelectLesson}
                         language={selectedLanguage}
                         searchQuery={searchQuery}
+                        profile={profilePanel}
                     />
                 </MobileDrawer>
             )}
