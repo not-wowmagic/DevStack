@@ -129,4 +129,38 @@ export const lessons: Lesson[] = [
         solution:
             'function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet("DevStack"));',
     },
+    {
+        id: 'unions',
+        title: '4. Unions & Narrowing',
+        icon: 'ruler',
+        content: {
+            heading: 'Unions & Narrowing',
+            intro: 'A union type accepts more than one shape. TypeScript narrows it inside a typeof check so each branch is safe.',
+            concept:
+                'string | number means either. if (typeof value === "number") narrows the type in that branch; the else branch knows it is a string.',
+            task: 'Write describe(value: string | number): string returning "number:<v>" or "string:<v>". Log describe(5) then describe("x").',
+            steps: [
+                'Declare the parameter as string | number',
+                'Use typeof value === "number" to narrow',
+                'Return the prefixed string and log both calls',
+            ],
+            example:
+                'function describe(value: string | number): string {\n  if (typeof value === "number") {\n    return "number:" + value;\n  }\n  return "string:" + value;\n}\n\nconsole.log(describe(5));\nconsole.log(describe("x"));',
+            starterCode:
+                'function describe(value: string | number): string {\n  // Return "number:<v>" for numbers and "string:<v>" for strings\n}\n\nconsole.log(describe(5));\nconsole.log(describe("x"));',
+            syntaxTable: [
+                { syntax: 'string | number', description: 'Union of two types' },
+                { syntax: 'typeof value === "number"', description: 'Narrow by runtime type' },
+                { syntax: 'value.toFixed()', description: 'Safe after number narrowing' },
+                { syntax: 'return ...', description: 'Both paths must return a string' },
+            ],
+        },
+        check: { expectStdoutEquals: 'number:5\nstring:x' },
+        hints: [
+            'Check typeof value === "number" first.',
+            'Return "number:" + value or "string:" + value; two lines are expected.',
+        ],
+        solution:
+            'function describe(value: string | number): string {\n  if (typeof value === "number") {\n    return "number:" + value;\n  }\n  return "string:" + value;\n}\n\nconsole.log(describe(5));\nconsole.log(describe("x"));',
+    },
 ];
