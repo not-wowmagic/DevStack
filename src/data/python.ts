@@ -421,4 +421,35 @@ export const lessons: Lesson[] = [
         solution:
             'def safe_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(safe_int("42"))\nprint(safe_int("x"))',
     },
+    {
+        id: 'modules',
+        title: '12. Modules',
+        icon: 'building',
+        content: {
+            heading: 'Modules',
+            intro: 'A module is a ready-made toolkit. import math gives access to functions like sqrt and factorial without writing them yourself.',
+            concept:
+                'Import a module once, then call its functions with dot notation: math.sqrt(81). The standard library ships with Python.',
+            task: 'Import math, then print math.sqrt(81) and math.factorial(5), one per line.',
+            steps: [
+                'Write import math at the top',
+                'Print math.sqrt(81)',
+                'Print math.factorial(5)',
+            ],
+            example: 'import math\n\nprint(math.sqrt(81))\nprint(math.factorial(5))',
+            starterCode: '# Import math, then print sqrt(81) and factorial(5)\n',
+            syntaxTable: [
+                { syntax: 'import math', description: 'Load the math module' },
+                { syntax: 'math.sqrt(x)', description: 'Square root (returns a float)' },
+                { syntax: 'math.factorial(n)', description: 'Product of 1..n' },
+                { syntax: 'from math import sqrt', description: 'Import one function directly' },
+            ],
+        },
+        check: { expectStdoutEquals: '9.0\n120' },
+        hints: [
+            'Use import math, not from math import *.',
+            'sqrt returns a float, so the first line is 9.0; factorial(5) is 120.',
+        ],
+        solution: 'import math\n\nprint(math.sqrt(81))\nprint(math.factorial(5))',
+    },
 ];

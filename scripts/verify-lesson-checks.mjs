@@ -27,6 +27,7 @@ const NEAR_MISS = {
     'python/strings': 'print("  DevStack  ")',
     'python/comprehensions': 'print([1, 4, 9])',
     'python/errors': 'print(42)',
+    'python/modules': 'print(9.0)',
     'python/variables': 'print("Name: DevStack")',
 };
 
