@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import type { LanguageId, LanguageMeta } from '@/data/schema';
+import type { Theme } from '@/lib/persistence';
+import { LessonIcon } from './icons';
 
 export interface TopNavProps {
     selectedLanguage: LanguageId;
@@ -7,6 +9,8 @@ export interface TopNavProps {
     languages: LanguageMeta[];
     searchQuery: string;
     onSearchChange: (query: string) => void;
+    theme: Theme;
+    onThemeToggle: () => void;
 }
 
 /** TopNav – The persistent navigation bar. */
@@ -16,6 +20,8 @@ function TopNav({
     languages,
     searchQuery,
     onSearchChange,
+    theme,
+    onThemeToggle,
 }: TopNavProps) {
     const searchRef = useRef<HTMLInputElement>(null);
 
@@ -50,6 +56,7 @@ function TopNav({
                     <input
                         ref={searchRef}
                         type="text"
+                        className="search-input"
                         placeholder="Search lessons, concepts..."
                         id="global-search"
                         aria-label="Search"
@@ -69,7 +76,7 @@ function TopNav({
                             ×
                         </button>
                     ) : (
-                        <kbd>⌘ K</kbd>
+                        <kbd className="search-hint">⌘ K</kbd>
                     )}
                 </div>
             </div>
@@ -104,6 +111,17 @@ function TopNav({
                         </svg>
                     </div>
                 </div>
+                <button
+                    type="button"
+                    className="theme-toggle"
+                    id="theme-toggle"
+                    onClick={onThemeToggle}
+                    aria-label="Dark mode"
+                    aria-pressed={theme === 'dark'}
+                    title="Dark mode"
+                >
+                    <LessonIcon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
+                </button>
             </div>
         </header>
     );

@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "check-bundle": "node scripts/check-bundle.mjs",
     "check-grep-gates": "node scripts/check-grep-gates.mjs",
+    "check-color-tokens": "node scripts/check-color-tokens.mjs",
     "ci:local": "node scripts/ci-local.mjs",
     "ci:local:fast": "node scripts/ci-local.mjs --fast",
     "format": "prettier --write .",

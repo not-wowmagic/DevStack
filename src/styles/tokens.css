@@ -1,0 +1,50 @@
+/*
+ * Design tokens (PR7/T67): the set every component reads. Colour values are
+ * declared once, in themes.css, where :root carries the light palette and
+ * [data-theme='dark'] overrides the same names. Nothing else may declare a
+ * colour; a raw literal anywhere else fails the colour-token gate.
+ *
+ * Non-colour scales (space, type, radius, elevation, structure, motion) live
+ * here because they are theme-independent.
+ */
+
+:root {
+    /* Space scale (4/8/12/16/24/32) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+
+    /* Radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    /* Type */
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-md: 1.125rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 2.25rem;
+    --leading-tight: 1.25;
+    --leading-body: 1.6;
+    --measure: 68ch;
+
+    /* Structure */
+    --header-h: 56px;
+    --sidebar-w: 272px;
+    --row-h: 40px;
+    --console-header-h: 40px;
+    --gutter: var(--space-5);
+    --gutter-sm: var(--space-4);
+
+    /* Motion */
+    --transition-fast: 120ms ease-out;
+    --transition-base: 160ms ease-out;
+}

@@ -1,0 +1,153 @@
+/*
+ * Base layer (PR7/T69): reset, document typography, interactive affordances,
+ * focus visibility, motion preferences. Colours come only from tokens.
+ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 100%;
+}
+
+body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+}
+
+/* Type scale (T70). One h1 per view is the product/lesson heading; section
+   titles are h2; sub-items h3. Sizes live here so components stay semantic. */
+h1,
+h2,
+h3 {
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.lesson-heading {
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
+}
+
+.sidebar-course-title,
+.lesson-section-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+}
+
+.static-fallback h1 {
+    font-size: var(--text-xl);
+}
+
+.static-fallback h2 {
+    font-size: var(--text-md);
+}
+
+/* Interactive affordance: every enabled control shows a pointer, every
+   disabled one says so with the cursor (R-39). */
+a[href],
+button,
+select,
+summary,
+label[for],
+input[type='checkbox'],
+input[type='radio'] {
+    cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled {
+    cursor: not-allowed;
+}
+
+/* Keyboard focus: one visible ring everywhere, themed, never removed without
+   a replacement (R-32). */
+:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* Motion: transitions stay at or under 160ms and stop under reduced motion
+   (T73). Non-essential animation is disabled entirely. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+    width: var(--space-2);
+    height: var(--space-2);
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
+}
+
+/* No-JS static summary (PR6/T60): readable without JavaScript, hidden from
+   view and the accessibility tree once React has mounted. */
+.static-fallback {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) var(--space-6);
+    color: var(--color-text);
+    line-height: var(--leading-body);
+}
+
+.static-fallback h1 {
+    margin: var(--space-4) 0;
+}
+
+.static-fallback h2 {
+    margin: var(--space-5) 0 var(--space-2);
+}
+
+.static-fallback ul {
+    padding-left: var(--space-5);
+}
+
+.static-fallback ul li {
+    margin: var(--space-1) 0;
+}
+
+.static-brand {
+    font-weight: 700;
+    font-size: var(--text-md);
+}
+
+.static-tagline {
+    color: var(--color-muted);
+}
+
+html[data-app-ready] .static-fallback {
+    display: none;
+}

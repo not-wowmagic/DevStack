@@ -57,7 +57,7 @@ function LessonPanel({
                 </div>
 
                 {/* Task */}
-                <h3 className="lesson-section-title">Your Task</h3>
+                <h2 className="lesson-section-title">Your Task</h2>
                 <p className="lesson-task">{content.task}</p>
 
                 {/* Checklist */}
@@ -71,7 +71,7 @@ function LessonPanel({
                 </ul>
 
                 {/* Example Code Block */}
-                <h3 className="lesson-section-title">Example</h3>
+                <h2 className="lesson-section-title">Example</h2>
                 <div className="code-example-block">
                     <div className="code-example-header">
                         <span className="code-file-label">example</span>
@@ -84,7 +84,7 @@ function LessonPanel({
                 {/* Syntax Reference Table */}
                 {content.syntaxTable && content.syntaxTable.length > 0 && (
                     <>
-                        <h3 className="lesson-section-title">Syntax Reference</h3>
+                        <h2 className="lesson-section-title">Syntax Reference</h2>
                         <SyntaxTable rows={content.syntaxTable} />
                     </>
                 )}
