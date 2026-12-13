@@ -82,17 +82,20 @@ function CodeSandbox({
     const [output, setOutput] = useState<OutputLine[]>([]);
     const [isRunning, setIsRunning] = useState(false);
     const [hasError, setHasError] = useState(false);
+    const [announcement, setAnnouncement] = useState('');
     const [inputText, setInputText] = useState('');
     const [previewCss, setPreviewCss] = useState(initialCode);
     const [showUndo, setShowUndo] = useState(false);
     const preResetRef = useRef('');
     const undoTimerRef = useRef<number | undefined>(undefined);
     const revokeTimersRef = useRef<number[]>([]);
+    const announceTimerRef = useRef<number | undefined>(undefined);
 
     useEffect(() => {
         return () => {
             // Read the ref at unmount (S10): fired timers replace the array.
             revokeTimersRef.current.forEach(id => window.clearTimeout(id));
+            window.clearTimeout(announceTimerRef.current);
         };
     }, []);
     const outputRef = useRef<HTMLDivElement>(null);
@@ -114,6 +117,12 @@ function CodeSandbox({
     }, [lessonId, initialCode]);
     /* eslint-enable react-hooks/set-state-in-effect */
 
+    const announce = useCallback((text: string) => {
+        window.clearTimeout(announceTimerRef.current);
+        setAnnouncement('');
+        announceTimerRef.current = window.setTimeout(() => setAnnouncement(text), 60);
+    }, []);
+
     const runCode = useCallback(async () => {
         if (mode !== 'run' || isRunning) return;
         setIsRunning(true);
@@ -121,6 +130,7 @@ function CodeSandbox({
         onConsoleOpenChange(true); // Open console when running code
         const timestamp = new Date().toLocaleTimeString();
         const systemLine: OutputLine = { type: 'system', text: `▶ Ran at ${timestamp}` };
+        const languageLabel = LABEL_BY_LANGUAGE[language] ?? language;
 
         try {
             const result =
@@ -156,15 +166,22 @@ function CodeSandbox({
             }
             setOutput([systemLine, ...logs]);
             setHasError(Boolean(result.error) || Boolean(result.timedOut));
+
+            const count = result.lines.length;
+            announce(
+                result.loadTimedOut
+                    ? `${languageLabel} error: the runtime took too long to load`
+                    : result.timedOut
+                      ? `${languageLabel} stopped: took too long (possible infinite loop)`
+                      : result.error
+                        ? `${languageLabel} error: ${`${result.error.name}: ${result.error.message}`.slice(0, 120)}`
+                        : `${languageLabel} ran: ${count} ${count === 1 ? 'line' : 'lines'} of output`,
+            );
         } catch (err) {
-            setOutput([
-                systemLine,
-                {
-                    type: 'error',
-                    text: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
-                },
-            ]);
+            const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+            setOutput([systemLine, { type: 'error', text: message }]);
             setHasError(true);
+            announce(`${languageLabel} error: ${message.slice(0, 120)}`);
         }
 
         setIsRunning(false);
@@ -173,7 +190,7 @@ function CodeSandbox({
                 outputRef.current.scrollTop = outputRef.current.scrollHeight;
             }
         }, 50);
-    }, [code, language, mode, inputText, isRunning, onConsoleOpenChange]);
+    }, [code, language, mode, inputText, isRunning, onConsoleOpenChange, announce]);
 
     const copyCode = useCallback(async () => {
         try {
@@ -239,7 +256,7 @@ function CodeSandbox({
                 {/* Editor Header */}
                 <div className="editor-header">
                     <div className="editor-tabs">
-                        <button className="editor-tab active" id="editor-tab-main">
+                        <span className="editor-tab active" id="editor-tab-main">
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -247,6 +264,7 @@ function CodeSandbox({
                                 strokeWidth="2"
                                 width="13"
                                 height="13"
+                                aria-hidden="true"
                             >
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                 <polyline points="14 2 14 8 20 8" />
@@ -261,7 +279,7 @@ function CodeSandbox({
                                     : language === 'java'
                                       ? 'java'
                                       : 'css'}
-                        </button>
+                        </span>
                     </div>
                     <div className="editor-header-actions">
                         {mode !== 'readonly' && (
@@ -279,6 +297,7 @@ function CodeSandbox({
                                     strokeWidth="2"
                                     width="15"
                                     height="15"
+                                    aria-hidden="true"
                                 >
                                     <polyline points="1 4 1 10 7 10" />
                                     <path d="M3.51 15a9 9 0 1 0 .49-4.5" />
@@ -318,7 +337,14 @@ function CodeSandbox({
                             <span className="mode-badge">{COPY.readonlyBadge}</span>
                         )}
                         {mode === 'run' && language === 'typescript' && (
-                            <span className="run-note">{COPY.tsNote}</span>
+                            <span className="run-note" id="ts-run-note">
+                                {COPY.tsNote}
+                            </span>
+                        )}
+                        {mode === 'run' && language === 'python' && (
+                            <span className="sr-only" id="python-run-note">
+                                The first run loads the Python runtime.
+                            </span>
                         )}
                         {mode === 'run' && (
                             <button
@@ -327,8 +353,21 @@ function CodeSandbox({
                                 disabled={isRunning}
                                 id="run-code-btn"
                                 aria-label="Run code"
+                                aria-describedby={
+                                    language === 'typescript'
+                                        ? 'ts-run-note'
+                                        : language === 'python'
+                                          ? 'python-run-note'
+                                          : undefined
+                                }
                             >
-                                <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    width="15"
+                                    height="15"
+                                    aria-hidden="true"
+                                >
                                     <path d="M8 5v14l11-7z" />
                                 </svg>
                                 {isRunning ? 'Running...' : 'Run Code'}
@@ -349,7 +388,7 @@ function CodeSandbox({
                         language={langId}
                         readOnly={mode === 'readonly'}
                         theme={theme}
-                        ariaLabel={`${LABEL_BY_LANGUAGE[language] ?? language} code editor${mode === 'readonly' ? ', read-only' : mode === 'preview' ? ', live CSS preview' : ''}`}
+                        ariaLabel={`${LABEL_BY_LANGUAGE[language] ?? language} code editor${mode === 'readonly' ? ', read-only' : mode === 'preview' ? ', live CSS preview' : ''}. Press Escape to leave the editor.`}
                         onRun={mode === 'run' ? runCode : undefined}
                     />
                 </div>
@@ -359,34 +398,28 @@ function CodeSandbox({
             <div
                 className={`console-panel ${hasError ? 'has-error' : ''} ${!consoleOpen ? 'collapsed' : ''}`}
             >
-                <div
-                    className="console-header"
-                    onClick={() => onConsoleOpenChange(!consoleOpen)}
-                    style={{ cursor: 'pointer' }}
-                >
-                    <div className="console-header-left">
-                        <span
-                            className={`console-dot ${hasError ? 'error' : output.length ? 'active' : ''}`}
-                        />
-                        <span className="console-title">
-                            {mode === 'preview' ? 'Preview' : 'Console Output'}
+                <div className="console-header">
+                    <button
+                        type="button"
+                        className={`console-header-toggle ${consoleOpen && mode === 'run' ? 'has-clear' : ''}`}
+                        id="console-toggle"
+                        aria-expanded={consoleOpen}
+                        aria-controls="console-body"
+                        onClick={() => onConsoleOpenChange(!consoleOpen)}
+                    >
+                        <span className="console-header-left">
+                            <span
+                                className={`console-dot ${hasError ? 'error' : output.length ? 'active' : ''}`}
+                                aria-hidden="true"
+                            />
+                            <span className="console-title">
+                                {mode === 'preview' ? 'Preview' : 'Console Output'}
+                            </span>
                         </span>
-                    </div>
-                    <div className="console-header-right">
-                        {consoleOpen && mode === 'run' && (
-                            <button
-                                className="console-clear-btn"
-                                onClick={e => {
-                                    e.stopPropagation();
-                                    clearOutput();
-                                }}
-                                id="clear-console-btn"
-                                aria-label="Clear console"
-                            >
-                                Clear
-                            </button>
-                        )}
-                        <span className={`console-toggle-icon ${consoleOpen ? 'open' : ''}`}>
+                        <span
+                            className={`console-toggle-icon ${consoleOpen ? 'open' : ''}`}
+                            aria-hidden="true"
+                        >
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -394,71 +427,107 @@ function CodeSandbox({
                                 strokeWidth="2"
                                 width="14"
                                 height="14"
+                                aria-hidden="true"
                             >
                                 <polyline points="18 15 12 9 6 15" />
                             </svg>
                         </span>
-                    </div>
+                    </button>
+                    {consoleOpen && mode === 'run' && (
+                        <button
+                            className="console-clear-btn"
+                            onClick={clearOutput}
+                            id="clear-console-btn"
+                            aria-label="Clear console"
+                        >
+                            Clear
+                        </button>
+                    )}
                 </div>
-                {consoleOpen &&
-                    (mode === 'preview' ? (
-                        <>
-                            {output.length > 0 && (
-                                <div className="copy-feedback" role="status">
-                                    {output[output.length - 1].text}
-                                </div>
-                            )}
-                            <CssPreview previewHtml={previewHtml ?? ''} css={previewCss} />
-                        </>
-                    ) : (
-                        <>
-                            {mode === 'run' && language === 'python' && (
-                                <div className="stdin-box">
-                                    <label htmlFor="stdin-input">Input lines</label>
-                                    <textarea
-                                        id="stdin-input"
-                                        className="stdin-input"
-                                        rows={2}
-                                        value={inputText}
-                                        onChange={e => setInputText(e.target.value)}
-                                        placeholder="One line per input() call"
-                                    />
-                                </div>
-                            )}
-                            <div
-                                className="console-output"
-                                ref={outputRef}
-                                aria-live="polite"
-                                aria-label="Console output"
-                            >
-                                {output.length === 0 ? (
-                                    <span className="console-placeholder">
-                                        {mode === 'readonly'
-                                            ? 'Java lessons are read-only — copy the code to try it in your own JDK.'
-                                            : '▶ Press "Run Code" to execute…'}
-                                    </span>
-                                ) : (
-                                    output.map((line, i) => (
-                                        <div
-                                            key={i}
-                                            className={`console-line console-${line.type}`}
-                                        >
-                                            {line.type === 'error' && (
-                                                <span className="console-line-icon">✕</span>
-                                            )}
-                                            {line.type === 'warn' && (
-                                                <span className="console-line-icon">⚠</span>
-                                            )}
-                                            {line.type === 'log' && (
-                                                <span className="console-line-icon">›</span>
-                                            )}
-                                            <span className="console-line-text">{line.text}</span>
-                                        </div>
-                                    ))
+
+                <div className="console-body" id="console-body">
+                    {consoleOpen &&
+                        (mode === 'preview' ? (
+                            <>
+                                {output.length > 0 && (
+                                    <div className="copy-feedback" role="status">
+                                        {output[output.length - 1].text}
+                                    </div>
                                 )}
-                            </div>
-                        </>
-                    ))}
+                                <CssPreview previewHtml={previewHtml ?? ''} css={previewCss} />
+                            </>
+                        ) : (
+                            <>
+                                {mode === 'run' && language === 'python' && (
+                                    <div className="stdin-box">
+                                        <label htmlFor="stdin-input">Input lines</label>
+                                        <textarea
+                                            id="stdin-input"
+                                            className="stdin-input"
+                                            rows={2}
+                                            value={inputText}
+                                            onChange={e => setInputText(e.target.value)}
+                                            placeholder="One line per input() call"
+                                        />
+                                    </div>
+                                )}
+                                <div
+                                    className="console-output"
+                                    ref={outputRef}
+                                    role="region"
+                                    aria-label="Console output"
+                                    tabIndex={0}
+                                >
+                                    {output.length === 0 ? (
+                                        <span className="console-placeholder">
+                                            {mode === 'readonly'
+                                                ? 'Java lessons are read-only — copy the code to try it in your own JDK.'
+                                                : '▶ Press "Run Code" to execute…'}
+                                        </span>
+                                    ) : (
+                                        output.map((line, i) => (
+                                            <div
+                                                key={i}
+                                                className={`console-line console-${line.type}`}
+                                            >
+                                                {line.type === 'error' && (
+                                                    <span
+                                                        className="console-line-icon"
+                                                        aria-hidden="true"
+                                                    >
+                                                        ✕
+                                                    </span>
+                                                )}
+                                                {line.type === 'warn' && (
+                                                    <span
+                                                        className="console-line-icon"
+                                                        aria-hidden="true"
+                                                    >
+                                                        ⚠
+                                                    </span>
+                                                )}
+                                                {line.type === 'log' && (
+                                                    <span
+                                                        className="console-line-icon"
+                                                        aria-hidden="true"
+                                                    >
+                                                        ›
+                                                    </span>
+                                                )}
+                                                <span className="console-line-text">
+                                                    {line.text}
+                                                </span>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </>
+                        ))}
+                </div>
+
+                <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                    {announcement}
+                </p>
             </div>
         </div>
     );

@@ -90,6 +90,22 @@ export function CodeEditor({
         onRunRef.current = onRun;
     });
 
+    // Capture-phase run shortcut: reliable on Android Chrome's EditContext,
+    // where CodeMirror's own Mod-Enter keymap does not see the event.
+    useEffect(() => {
+        const host = hostRef.current;
+        if (!host) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+            if (!onRunRef.current) return;
+            event.preventDefault();
+            event.stopPropagation();
+            onRunRef.current();
+        };
+        host.addEventListener('keydown', onKeyDown, true);
+        return () => host.removeEventListener('keydown', onKeyDown, true);
+    }, []);
+
     // Create the editor once (lazy imports).
     useEffect(() => {
         let disposed = false;
@@ -123,7 +139,19 @@ export function CodeEditor({
                         lineNumbers(),
                         highlightActiveLine(),
                         history(),
-                        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+                        keymap.of([
+                            ...defaultKeymap,
+                            ...historyKeymap,
+                            indentWithTab,
+                            {
+                                // WCAG 2.1.2: Tab indent must not trap focus.
+                                key: 'Escape',
+                                run: view => {
+                                    view.contentDOM.blur();
+                                    return true;
+                                },
+                            },
+                        ]),
                         Prec.highest(
                             keymap.of([
                                 {

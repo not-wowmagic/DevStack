@@ -11,6 +11,9 @@ export interface LessonPanelProps {
     isCompleted: boolean;
     hasNext: boolean;
     hasPrev: boolean;
+    /** Ticked guidance steps for this lesson (PR9/T87). */
+    checkedSteps?: string[];
+    onToggleStep?: (index: number) => void;
     /** Mobile tab semantics (`role=tabpanel`, `hidden`) from App (PR8/T79). */
     panelProps?: HTMLAttributes<HTMLElement>;
 }
@@ -24,6 +27,8 @@ function LessonPanel({
     isCompleted,
     hasNext,
     hasPrev,
+    checkedSteps = [],
+    onToggleStep,
     panelProps,
 }: LessonPanelProps) {
     const panelRef = useRef<HTMLElement>(null);
@@ -40,7 +45,7 @@ function LessonPanel({
     return (
         <section
             className="lesson-panel"
-            aria-label="Lesson content"
+            aria-labelledby="lesson-heading"
             ref={panelRef}
             {...panelProps}
         >
@@ -55,6 +60,7 @@ function LessonPanel({
                         strokeWidth="2"
                         width="12"
                         height="12"
+                        aria-hidden="true"
                     >
                         <polyline points="9 18 15 12 9 6" />
                     </svg>
@@ -62,7 +68,9 @@ function LessonPanel({
                 </nav>
 
                 {/* Heading */}
-                <h1 className="lesson-heading">{content.heading}</h1>
+                <h1 className="lesson-heading" id="lesson-heading">
+                    {content.heading}
+                </h1>
 
                 {/* Intro Paragraph */}
                 <p className="lesson-intro">{content.intro}</p>
@@ -77,12 +85,19 @@ function LessonPanel({
                 <h2 className="lesson-section-title">Your Task</h2>
                 <p className="lesson-task">{content.task}</p>
 
-                {/* Checklist */}
+                {/* Checklist: real checkboxes; ticks are guidance, not a gate. */}
                 <ul className="task-checklist">
                     {content.steps.map((step, i) => (
                         <li key={i} className="task-checklist-item">
-                            <span className="task-check" aria-hidden="true" />
-                            <span>{step}</span>
+                            <label className="task-check-row">
+                                <input
+                                    type="checkbox"
+                                    className="task-check"
+                                    checked={checkedSteps.includes(String(i))}
+                                    onChange={() => onToggleStep?.(i)}
+                                />
+                                <span>{step}</span>
+                            </label>
                         </li>
                     ))}
                 </ul>

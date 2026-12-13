@@ -29,13 +29,20 @@ function Sidebar({
     searchQuery,
 }: SidebarProps) {
     return (
-        <aside className="sidebar">
+        <aside className="sidebar" aria-label="Course">
             <div className="sidebar-header">
                 <p className="sidebar-course-label">Course Map</p>
                 <h2 className="sidebar-course-title">
                     {language.charAt(0).toUpperCase() + language.slice(1)} 101
                 </h2>
-                <div className="sidebar-progress">
+                <div
+                    className="sidebar-progress"
+                    role="progressbar"
+                    aria-label="Course progress"
+                    aria-valuemin={0}
+                    aria-valuemax={totalCount}
+                    aria-valuenow={completedCount}
+                >
                     <div
                         className="sidebar-progress-fill"
                         style={{
@@ -75,6 +82,7 @@ function Sidebar({
                                         strokeWidth="2.5"
                                         width="14"
                                         height="14"
+                                        aria-hidden="true"
                                     >
                                         <polyline points="20 6 9 17 4 12" />
                                     </svg>
@@ -86,7 +94,7 @@ function Sidebar({
                                         strokeWidth="2.5"
                                         width="14"
                                         height="14"
-                                        aria-label="Completed manually"
+                                        aria-hidden="true"
                                     >
                                         <circle cx="12" cy="12" r="8" />
                                     </svg>
@@ -95,7 +103,12 @@ function Sidebar({
                                 )}
                             </span>
                             <span className="sidebar-item-title">{lesson.title}</span>
-                            {isActive && <span className="sidebar-item-dot" />}
+                            {(isPassed || isManual) && (
+                                <span className="sr-only">
+                                    {isPassed ? ' (passed)' : ' (completed)'}
+                                </span>
+                            )}
+                            {isActive && <span className="sidebar-item-dot" aria-hidden="true" />}
                         </button>
                     );
                 })}
@@ -106,22 +119,8 @@ function Sidebar({
                 )}
             </nav>
 
-            <div className="sidebar-footer">
-                <button className="btn-sidebar-action" id="view-docs-btn">
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        width="16"
-                        height="16"
-                    >
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                    </svg>
-                    View Documentation
-                </button>
-            </div>
+            {/* PR12 mounts ProfilePanel here; nothing renders until then. */}
+            <div id="profile-panel-slot" />
         </aside>
     );
 }
