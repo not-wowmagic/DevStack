@@ -365,4 +365,42 @@ export const lessons: Lesson[] = [
         solution:
             'function getName(text) {\n  try {\n    return JSON.parse(text).name;\n  } catch {\n    return "Invalid";\n  }\n}\n\nconsole.log(getName(\'{"name":"DevStack"}\'));\nconsole.log(getName("not json"));',
     },
+    {
+        id: 'input',
+        title: '10. Reading Input',
+        icon: 'box',
+        content: {
+            heading: 'Reading Input',
+            intro: 'Programs become interactive when they read input. In DevStack, input() consumes one line from the Input lines panel in the console.',
+            concept:
+                'input() pauses conceptually and returns the next queued line as a string. Each call consumes exactly one line; add as many lines as you expect calls.',
+            task: 'Read a name with input(), then print Hello, <name>! using a template literal. The check supplies the line Ada.',
+            steps: [
+                'Call input() once and store the result',
+                'Put "Ada" in the Input lines panel when running yourself',
+                'Log `Hello, ${name}!`',
+            ],
+            example: 'const name = input();\n\nconsole.log(`Hello, ${name}!`);',
+            starterCode:
+                '// Read one line with input(), then log the greeting\nconst name = input();\n',
+            syntaxTable: [
+                { syntax: 'input()', description: 'Read the next queued input line' },
+                { syntax: 'const name = input()', description: 'Store the line in a variable' },
+                {
+                    syntax: '`Hello, ${name}!`',
+                    description: 'Insert the value into a template literal',
+                },
+                {
+                    syntax: 'Input lines panel',
+                    description: 'One line per input() call, below the editor',
+                },
+            ],
+        },
+        check: { stdin: ['Ada'], expectStdoutEquals: 'Hello, Ada!' },
+        hints: [
+            'Store input() in a variable; it returns the line as a string.',
+            'The check queues one line, Ada, so call input() exactly once.',
+        ],
+        solution: 'const name = input();\n\nconsole.log(`Hello, ${name}!`);',
+    },
 ];

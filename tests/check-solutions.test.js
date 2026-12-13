@@ -16,6 +16,7 @@ const NEAR_MISS = {
     'javascript/loops': 'for (let i = 0; i <= 4; i++) console.log(i);',
     'javascript/strings': 'console.log(`Hello, Ada!`);',
     'javascript/errors': 'console.log("DevStack");',
+    'javascript/input': 'console.log("Hello, DevStack!");',
 };
 
 const cases = [];

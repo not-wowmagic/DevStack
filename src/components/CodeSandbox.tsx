@@ -461,7 +461,7 @@ function CodeSandbox({
                             </>
                         ) : (
                             <>
-                                {mode === 'run' && language === 'python' && (
+                                {mode === 'run' && (
                                     <div className="stdin-box">
                                         <label htmlFor="stdin-input">Input lines</label>
                                         <textarea
