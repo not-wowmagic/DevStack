@@ -11,6 +11,10 @@ const steps = [
     { name: 'lint', cmd: [npm, 'run', 'lint'] },
     { name: 'test', cmd: [npm, 'run', 'test'] },
     { name: 'validate:curriculum', cmd: [npm, 'run', 'validate:curriculum'] },
+    {
+        name: 'verify:lesson-checks (real JS/TS/Python)',
+        cmd: [npm, 'run', 'verify:lesson-checks'],
+    },
     { name: 'build', cmd: [npm, 'run', 'build'] },
     {
         name: 'check-bundle (--budget HARD gate)',
