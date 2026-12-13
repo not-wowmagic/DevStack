@@ -19,6 +19,7 @@ const indexURL = pyodideDir;
 const NEAR_MISS = {
     'javascript/arrays': 'console.log("JavaScript");\nconsole.log("Python");',
     'javascript/conditionals': 'console.log("Fail");',
+    'javascript/loops': 'for (let i = 0; i <= 4; i++) console.log(i);',
     'python/variables': 'print("Name: DevStack")',
 };
 

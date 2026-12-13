@@ -263,4 +263,38 @@ export const lessons: Lesson[] = [
         solution:
             'const score = 72;\n\nif (score >= 60) {\n  console.log("Pass");\n} else {\n  console.log("Fail");\n}',
     },
+    {
+        id: 'loops',
+        title: '7. Loops',
+        icon: 'refresh',
+        content: {
+            heading: 'Loops',
+            intro: 'Loops repeat a block of code. A for loop is ideal when you know how many times to run, such as counting from 1 to 5.',
+            concept:
+                'A for loop has three parts: start (let i = 1), condition (i <= 5), and step (i++). The body runs while the condition is true.',
+            task: 'Use a for loop to print the numbers 1, 2, 3, 4 and 5, one per line.',
+            steps: [
+                'Start the counter at 1',
+                'Loop while the counter is <= 5',
+                'Increment with i++ and print each value',
+            ],
+            example: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}',
+            starterCode: '// Print 1 through 5 with a for loop\n',
+            syntaxTable: [
+                {
+                    syntax: 'for (start; condition; step)',
+                    description: 'Repeat while condition is true',
+                },
+                { syntax: 'i++', description: 'Increase i by one' },
+                { syntax: 'while (condition)', description: 'Repeat until the condition is false' },
+                { syntax: 'break', description: 'Leave the loop immediately' },
+            ],
+        },
+        check: { expectStdoutEquals: '1\n2\n3\n4\n5' },
+        hints: [
+            'Use for (let i = 1; i <= 5; i++).',
+            'Print i inside the braces; five lines are expected.',
+        ],
+        solution: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}',
+    },
 ];
