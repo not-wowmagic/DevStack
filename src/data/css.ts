@@ -157,4 +157,32 @@ export const lessons: Lesson[] = [
             ],
         },
     },
+    {
+        id: 'responsive',
+        title: '5. Responsive & Media Queries',
+        icon: 'refresh',
+        previewHtml: '<div class="box">Resize the preview</div>',
+        content: {
+            heading: 'Responsive & Media Queries',
+            intro: 'Media queries apply CSS only when a condition matches, such as a narrow viewport. They are how one layout adapts to phones and desktops.',
+            concept:
+                '@media (max-width: 600px) wraps rules that apply at 600px or narrower. The base rules stay for wider screens.',
+            task: 'Study the base blue box and the green mobile override. Narrow the preview below 600px to see the media query win.',
+            steps: [
+                'Write the base styles first',
+                'Add @media (max-width: 600px) with overrides',
+                'Keep mobile changes small and intentional',
+            ],
+            example:
+                '.box {\n  background: #3b82f6;\n}\n\n@media (max-width: 600px) {\n  .box {\n    background: #059669;\n  }\n}',
+            starterCode:
+                '.box {\n  background: #3b82f6;\n  color: white;\n  padding: 24px;\n  border-radius: 12px;\n}\n\n@media (max-width: 600px) {\n  .box {\n    background: #059669;\n    font-size: 14px;\n  }\n}',
+            syntaxTable: [
+                { syntax: '@media (max-width: 600px) { ... }', description: 'Apply below a width' },
+                { syntax: '@media (min-width: 768px) { ... }', description: 'Apply above a width' },
+                { syntax: 'max-width / min-width', description: 'Common breakpoint conditions' },
+                { syntax: 'orientation: portrait', description: 'Condition on orientation' },
+            ],
+        },
+    },
 ];
