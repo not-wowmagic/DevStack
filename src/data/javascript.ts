@@ -297,4 +297,38 @@ export const lessons: Lesson[] = [
         ],
         solution: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}',
     },
+    {
+        id: 'strings',
+        title: '8. Strings & Template Literals',
+        icon: 'book',
+        content: {
+            heading: 'Strings & Template Literals',
+            intro: 'Strings hold text. Template literals use backticks and ${} to insert values without clumsy concatenation.',
+            concept:
+                'A template literal is written with backticks: `${name}` inserts a variable. It keeps spaces and multi-line text readable.',
+            task: 'Given firstName = "Ada" and lastName = "Lovelace", print Hello, Ada Lovelace! using one template literal.',
+            steps: [
+                'Keep the two name variables',
+                'Write a backtick string containing ${firstName} and ${lastName}',
+                'Log the completed greeting',
+            ],
+            example:
+                'const firstName = "Ada";\nconst lastName = "Lovelace";\n\nconsole.log(`Hello, ${firstName} ${lastName}!`);',
+            starterCode:
+                'const firstName = "Ada";\nconst lastName = "Lovelace";\n\n// Log the greeting with a template literal\n',
+            syntaxTable: [
+                { syntax: '`text ${value}`', description: 'Template literal with interpolation' },
+                { syntax: '"text"', description: 'Double-quoted string' },
+                { syntax: 'text.length', description: 'Number of characters' },
+                { syntax: 'text.toUpperCase()', description: 'Uppercase copy of a string' },
+            ],
+        },
+        check: { expectStdoutEquals: 'Hello, Ada Lovelace!' },
+        hints: [
+            'Use backticks, not quotes: `Hello, ${firstName} ${lastName}!`.',
+            'Put a single space between the two interpolated names.',
+        ],
+        solution:
+            'const firstName = "Ada";\nconst lastName = "Lovelace";\n\nconsole.log(`Hello, ${firstName} ${lastName}!`);',
+    },
 ];
