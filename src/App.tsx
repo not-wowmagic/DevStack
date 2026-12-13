@@ -54,7 +54,6 @@ function App() {
     // session (not persisted) — the smallest state that keeps both panes
     // mounted so the editor draft and console output survive a tab switch.
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [drawerFocus, setDrawerFocus] = useState<'search' | 'close'>('close');
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [mobilePane, setMobilePane] = useState<MobilePane>('lesson');
     const isMobile = useMediaQuery('(max-width: 767px)');
@@ -199,6 +198,7 @@ function App() {
     }, []);
 
     const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+    const closePalette = useCallback(() => setPaletteOpen(false), []);
 
     // Crossing 900px while the modal is open must clear the state, otherwise
     // the hidden triggers keep aria-expanded=true and rotating back reopens
@@ -214,8 +214,7 @@ function App() {
         return () => media.removeEventListener('change', onChange);
     }, []);
 
-    const openDrawer = (focus: 'search' | 'close') => {
-        setDrawerFocus(focus);
+    const openDrawer = () => {
         setDrawerOpen(true);
     };
 
@@ -363,7 +362,7 @@ function App() {
                     }))
                 }
                 drawerOpen={drawerActive}
-                onOpenDrawer={() => openDrawer('close')}
+                onOpenDrawer={openDrawer}
                 onOpenPalette={openPalette}
                 paletteOpen={paletteOpen}
             />
@@ -474,7 +473,6 @@ function App() {
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
                     onClose={closeDrawer}
-                    initialFocus={drawerFocus}
                 >
                     <Sidebar
                         lessons={filteredLessons}
@@ -495,7 +493,7 @@ function App() {
                     languages={languages}
                     lastLesson={persisted.lastLesson}
                     onSelect={handlePaletteSelect}
-                    onClose={() => setPaletteOpen(false)}
+                    onClose={closePalette}
                 />
             )}
         </div>

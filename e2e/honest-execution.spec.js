@@ -148,6 +148,9 @@ test('java is readonly with badge and working copy, no run', async ({ page, cont
     await expect(page.locator('.mode-badge')).toContainText("Java doesn't run in the browser");
     await page.click('#copy-code-btn');
     await expect(page.locator('.console-output')).toContainText('Code copied to clipboard');
+    await expect(page.locator('.console-panel > .sr-only')).toContainText(
+        'Code copied to clipboard',
+    );
     expect(errors).toEqual([]);
 });
 

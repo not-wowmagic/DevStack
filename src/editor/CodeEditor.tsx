@@ -145,9 +145,16 @@ export function CodeEditor({
                             indentWithTab,
                             {
                                 // WCAG 2.1.2: Tab indent must not trap focus.
+                                // Move to a real control, never leave it on body.
                                 key: 'Escape',
                                 run: view => {
+                                    const root =
+                                        view.contentDOM.closest('.editor-window') ?? document;
+                                    const target = root.querySelector<HTMLElement>(
+                                        '#run-code-btn, #console-toggle',
+                                    );
                                     view.contentDOM.blur();
+                                    target?.focus();
                                     return true;
                                 },
                             },

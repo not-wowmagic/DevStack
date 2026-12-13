@@ -40,7 +40,7 @@ function Sidebar({
                     role="progressbar"
                     aria-label="Course progress"
                     aria-valuemin={0}
-                    aria-valuemax={totalCount}
+                    aria-valuemax={Math.max(totalCount, 1)}
                     aria-valuenow={completedCount}
                 >
                     <div

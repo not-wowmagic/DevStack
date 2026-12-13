@@ -163,12 +163,6 @@ function CommandPalette({ languages, lastLesson, onSelect, onClose }: CommandPal
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
             setActive(value => Math.max(value - 1, 0));
-        } else if (event.key === 'Home') {
-            event.preventDefault();
-            setActive(0);
-        } else if (event.key === 'End') {
-            event.preventDefault();
-            setActive(Math.max(results.length - 1, 0));
         } else if (event.key === 'Enter') {
             event.preventDefault();
             choose(activeOption);

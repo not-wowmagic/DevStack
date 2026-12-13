@@ -5,8 +5,6 @@ export interface MobileDrawerProps {
     searchQuery: string;
     onSearchChange: (query: string) => void;
     onClose: () => void;
-    /** Opened from the search affordance focuses search; from the menu, close. */
-    initialFocus?: 'search' | 'close';
     /** The lesson rail (Sidebar) rendered inside the drawer. */
     children: ReactNode;
 }
@@ -16,22 +14,15 @@ const FOCUSABLE =
 
 /**
  * MobileDrawer (PR8/T78): modal lesson navigation under 900px.
- * - Focus starts on `initialFocus` (Close from the menu button, Search from
- *   the search affordance) and returns to the connected, visible trigger on
- *   unmount.
+ * - Focus starts on Close and returns to the connected, visible trigger on
+ *   unmount. Search is the palette's job now, so this drawer focuses the list.
  * - Escape and an overlay click close it.
  * - Tab is trapped inside the panel; aria-modal hides the background from AT.
  * - The body already has `overflow: hidden`; the fixed overlay covers the only
  *   scroller (`.main-view`), which is `inert` while open, so nothing scrolls
  *   behind the drawer. Opening it never shifts the page.
  */
-function MobileDrawer({
-    searchQuery,
-    onSearchChange,
-    onClose,
-    initialFocus = 'close',
-    children,
-}: MobileDrawerProps) {
+function MobileDrawer({ searchQuery, onSearchChange, onClose, children }: MobileDrawerProps) {
     const panelRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
@@ -42,7 +33,7 @@ function MobileDrawer({
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        (initialFocus === 'search' ? searchRef.current : closeRef.current)?.focus();
+        closeRef.current?.focus();
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
@@ -80,7 +71,7 @@ function MobileDrawer({
             // The trigger may be display:none after a resize past 900px.
             if (previous?.isConnected && previous.offsetParent !== null) previous.focus();
         };
-    }, [onClose, initialFocus]);
+    }, [onClose]);
 
     return (
         <div

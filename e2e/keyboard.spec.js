@@ -97,6 +97,9 @@ test('desktop: skip link, tab order, palette jump, editor run, focus return', as
     //    a stable top-nav invoker: open the palette and jump to another lesson;
     //    focus returns to that invoker.
     await page.keyboard.press('Escape');
+    const afterEscape = await focus(page);
+    expect(afterEscape.isBody).toBe(false);
+    expect(['run-code-btn', 'console-toggle']).toContain(afterEscape.id);
     await tabUntil(page, info => info.id === 'search-palette-btn', 40, true);
     await page.keyboard.press('Control+K');
     await expect(page.locator('#palette-input')).toBeFocused();
@@ -160,6 +163,9 @@ test('phone: drawer by keyboard, tabs, editor run, palette and focus return', as
     await page.keyboard.press('Control+K');
     await expect(page.locator('#palette-input')).toHaveCount(0);
     await page.keyboard.press('Escape');
+    const afterEscape = await focus(page);
+    expect(afterEscape.isBody).toBe(false);
+    expect(['run-code-btn', 'console-toggle']).toContain(afterEscape.id);
     await tabUntil(page, info => info.id === 'mobile-search-btn', 40, true);
     await page.keyboard.press('Control+K');
     await expect(page.locator('#palette-input')).toBeFocused();

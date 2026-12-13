@@ -197,14 +197,17 @@ function CodeSandbox({
             await navigator.clipboard.writeText(code);
             setOutput([{ type: 'system', text: COPY.copied }]);
             onConsoleOpenChange(true);
+            // Preview mode has its own .copy-feedback status; run/read-only
+            // modes rely on the concise status region (S1).
+            if (mode !== 'preview') announce(COPY.copied);
         } catch {
-            setOutput([
-                { type: 'error', text: 'Error: clipboard unavailable in this browser context' },
-            ]);
+            const message = 'Error: clipboard unavailable in this browser context';
+            setOutput([{ type: 'error', text: message }]);
             setHasError(true);
             onConsoleOpenChange(true);
+            announce(message);
         }
-    }, [code, onConsoleOpenChange]);
+    }, [code, mode, onConsoleOpenChange, announce]);
 
     const clearOutput = () => {
         setOutput([]);
