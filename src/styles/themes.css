@@ -60,6 +60,8 @@
 
     /* Elevation */
     --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.2);
+    --shadow-drawer: 0 24px 48px rgb(15 23 42 / 0.28);
+    --color-overlay: rgb(15 23 42 / 0.45);
 
     /* CodeMirror syntax + chrome, consumed by editor/themes.ts */
     --cm-bg: #ffffff;
@@ -133,6 +135,8 @@
     --color-chrome-focus: #a8c9fd;
 
     --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-drawer: 0 24px 48px rgb(0 0 0 / 0.55);
+    --color-overlay: rgb(2 6 16 / 0.62);
 
     --cm-bg: #0d1526;
     --cm-text: #dbe6f6;

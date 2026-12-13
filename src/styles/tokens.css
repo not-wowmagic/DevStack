@@ -41,10 +41,24 @@
     --sidebar-w: 272px;
     --row-h: 40px;
     --console-header-h: 40px;
+    --tabs-h: 56px;
     --gutter: var(--space-5);
     --gutter-sm: var(--space-4);
+
+    /* CodeMirror type size: 16px on small screens stops iOS zoom-on-focus
+       (PR8/T82). The editor theme reads this token. */
+    --cm-font-size: 14px;
 
     /* Motion */
     --transition-fast: 120ms ease-out;
     --transition-base: 160ms ease-out;
+}
+
+/* Coarse pointers (touch) get 44px rows for the console header too, so the
+   collapsible header meets the touch target without overflowing the panel. */
+@media (pointer: coarse) {
+    :root {
+        --console-header-h: 44px;
+        --tabs-h: 60px;
+    }
 }

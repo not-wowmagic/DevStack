@@ -192,11 +192,20 @@
     height: var(--console-header-h);
 }
 
-/* Breakpoints: unchanged behaviour (PR8 owns the drawer). */
-@media (max-width: 1024px) {
+/* Breakpoints (PR8/T83) — three bands, one convention, each boundary width
+ * belongs to the larger band:
+ *   1024px and up  desktop: sidebar rail + lesson/editor side by side
+ *   900–1023px     tablet: sidebar becomes the drawer, panes stack
+ *   768–899px      large phone/small tablet: stacked panes, drawer nav
+ *   <=767px        phone: Lesson/Code segmented toggle, drawer nav
+ * Media queries use inclusive integer bounds (1023/899/767) so no rule pair
+ * can silently overlap or leave a gap at the boundary itself.
+ */
+@media (max-width: 1023px) {
     .main-view {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
+        grid-template-rows: auto auto;
+        align-content: start;
         overflow-y: auto;
     }
 
@@ -206,18 +215,42 @@
         padding: var(--gutter-sm);
     }
 
+    /* No fixed pane height: the sandbox is as tall as its content, with a
+       viewport-relative floor so the editor stays usable (T77). */
     .sandbox-pane {
-        height: 600px;
+        min-height: 60dvh;
+    }
+
+    .sandbox-pane .editor-window {
+        min-height: 35dvh;
     }
 }
 
-@media (max-width: 768px) {
-    :root {
-        --gutter: var(--space-4);
+/* Drawer band: the rail leaves the flow and the TopNav grows a menu button. */
+@media (max-width: 899px) {
+    .app-body > .sidebar {
+        display: none;
     }
 
-    .sidebar {
+    .nav-center {
         display: none;
+    }
+
+    .lang-label {
+        display: none;
+    }
+
+    .nav-left,
+    .nav-right {
+        gap: var(--space-2);
+    }
+}
+
+/* Phone band: one pane at a time behind a segmented toggle, console in flow. */
+@media (max-width: 767px) {
+    :root {
+        --gutter: var(--space-4);
+        --cm-font-size: 16px;
     }
 
     .top-nav {
@@ -229,29 +262,21 @@
         gap: var(--space-2);
     }
 
-    .nav-center,
-    .lang-label {
-        display: none;
-    }
-
     .logo-text {
         font-size: var(--text-base);
     }
 
-    .nav-right {
-        gap: var(--space-1);
-    }
-
-    /* Let the stacked column grow to its content instead of clipping the
-       lesson mid-paragraph under the sticky console. */
     .main-view {
-        grid-template-rows: auto auto;
-        align-content: start;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        align-content: initial;
     }
 
     .lesson-panel {
         padding: var(--gutter);
         overflow-y: visible;
+        border-bottom: none;
     }
 
     .lesson-heading {
@@ -263,30 +288,30 @@
         font-size: 0.9375rem;
     }
 
-    /* The stacked mobile layout gives the lesson panel all the row space, so
-       the sandbox must size to its own content (editor floor + console panel)
-       instead of inheriting 0 height or being capped at a vh guess. */
+    /* The active pane fills the viewport under the header and the toggle,
+       minus whatever the console panel needs; taller content scrolls. */
     .sandbox-pane {
-        /* editor floor 320 + console panel 200: the pane owns both boxes and
-           the page scrolls, so neither child is squeezed or clipped. */
-        height: auto;
-        min-height: 520px;
         flex: 0 0 auto;
+        min-height: calc(100dvh - var(--header-h) - var(--tabs-h));
     }
 
-    /* Scoped past components.css's `.editor-window { min-height: 0 }`, which
-       is imported later at equal specificity (the floor was inert). */
     .sandbox-pane .editor-window {
-        min-height: 320px;
+        min-height: 45dvh;
     }
 
-    /* The editor floor must not be paid for by shrinking the console: keep the
-       panel at its declared height and let the sandbox grow (sol-loop S15). */
+    /* T81: the console is a sibling in the Code pane's flow, never sticky
+       over the editor or the lesson text. */
     .console-panel {
-        height: 200px;
         flex: 0 0 auto;
-        position: sticky;
-        bottom: 0;
-        z-index: 50;
+        height: 200px;
+        position: static;
+    }
+}
+
+/* The mobile logo mark alone is enough under 600px; the full wordmark plus
+   five touch-sized controls would otherwise squeeze the header. */
+@media (max-width: 599px) {
+    .logo-text {
+        display: none;
     }
 }

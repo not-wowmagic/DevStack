@@ -9,6 +9,12 @@
     box-sizing: border-box;
 }
 
+/* `hidden` must beat component display rules (e.g. .sandbox-pane's flex) so
+   a pane taken out of flow is also out of the accessibility tree. */
+[hidden] {
+    display: none !important;
+}
+
 html {
     font-size: 100%;
 }

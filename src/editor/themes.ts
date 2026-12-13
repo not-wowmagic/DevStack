@@ -18,7 +18,7 @@ export const EDITOR_THEME_SPEC: ThemeSpec = {
     '.cm-content': {
         caretColor: 'var(--color-primary)',
         fontFamily: 'var(--font-mono)',
-        fontSize: '14px',
+        fontSize: 'var(--cm-font-size)',
         padding: '12px 0',
     },
     '.cm-cursor': { borderLeftColor: 'var(--color-primary)' },
