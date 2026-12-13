@@ -27,14 +27,14 @@ Python's runtime is about 12 MB and is not part of the first page load. The firs
 
 ## Keyboard
 
-| Keys                        | Action                                              |
-| --------------------------- | --------------------------------------------------- |
-| `Ctrl/Cmd-K`                | Open or close the lesson search palette             |
-| `Arrow Up/Down`, `Home/End` | Move through palette results                        |
-| `Enter`                     | Open the selected lesson                            |
-| `Esc`                       | Close the palette or drawer; leave the code editor  |
-| `Ctrl/Cmd-Enter`            | Run the current code                                |
-| `Tab` / `Shift-Tab`         | Indent / outdent inside the editor; `Esc` leaves it |
+| Keys                        | Action                                               |
+| --------------------------- | ---------------------------------------------------- |
+| `Ctrl/Cmd-K`                | Open the lesson search palette (not in a text field) |
+| `Arrow Up/Down`, `Home/End` | Move through palette results                         |
+| `Enter`                     | Open the selected lesson                             |
+| `Esc`                       | Close the palette or drawer; leave the code editor   |
+| `Ctrl/Cmd-Enter`            | Run the current code                                 |
+| `Tab` / `Shift-Tab`         | Indent / outdent inside the editor; `Esc` leaves it  |
 
 ## How to use it
 
