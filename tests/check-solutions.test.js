@@ -21,6 +21,7 @@ const NEAR_MISS = {
         'function greet(name: string): string { return "Hello, Dev!"; }\nconsole.log(greet("DevStack"));',
     'typescript/unions': 'console.log("number:5");',
     'typescript/typed-collections': 'console.log("Book:12");',
+    'typescript/generics': 'console.log("10");',
 };
 
 const cases = [];

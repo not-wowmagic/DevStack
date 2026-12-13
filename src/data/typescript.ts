@@ -197,4 +197,38 @@ export const lessons: Lesson[] = [
         solution:
             'interface Product {\n  name: string;\n  price: number;\n}\n\nconst products: Product[] = [\n  { name: "Book", price: 12 },\n  { name: "Pen", price: 2 },\n];\n\nconsole.log(products.map(p => p.name + ":" + p.price).join(", "));',
     },
+    {
+        id: 'generics',
+        title: '6. Generics Intro',
+        icon: 'box',
+        content: {
+            heading: 'Generics Intro',
+            intro: 'A generic function works with many types while keeping their relationship. <T> is a type parameter, filled in by the caller.',
+            concept:
+                'first<T>(items: T[]): T | undefined accepts any array and returns the same element type. TypeScript infers T from the argument.',
+            task: 'Write first<T>(items: T[]): T | undefined returning items[0]. Log first([10, 20]) then first(["a", "b"]).',
+            steps: [
+                'Add <T> before the parameter list',
+                'Type the parameter as T[] and the return as T | undefined',
+                'Return items[0] and log both calls',
+            ],
+            example:
+                'function first<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\nconsole.log(first([10, 20]));\nconsole.log(first(["a", "b"]));',
+            starterCode:
+                'function first<T>(items: T[]): T | undefined {\n  // Return the first item\n}\n\nconsole.log(first([10, 20]));\nconsole.log(first(["a", "b"]));',
+            syntaxTable: [
+                { syntax: 'function f<T>(x: T)', description: 'Generic type parameter' },
+                { syntax: 'T[]', description: 'Array of T' },
+                { syntax: 'T | undefined', description: 'The element or undefined' },
+                { syntax: 'first<number>(xs)', description: 'Explicit type argument' },
+            ],
+        },
+        check: { expectStdoutEquals: '10\na' },
+        hints: [
+            'Return items[0] from the generic function.',
+            'The calls infer number then string; two lines should print.',
+        ],
+        solution:
+            'function first<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\nconsole.log(first([10, 20]));\nconsole.log(first(["a", "b"]));',
+    },
 ];
