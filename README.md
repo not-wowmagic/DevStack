@@ -41,7 +41,7 @@ Tips:
 
 ## What You Will Learn
 
-**Python (7 lessons, good for beginners)**
+**Python (12 lessons, good for beginners)**
 
 1. Say hello with print
 2. Save info in variables and show it with text
@@ -50,28 +50,48 @@ Tips:
 5. Keep lists of items
 6. Keep labeled info with dictionaries
 7. Group data and actions with classes
+8. Make choices with if and else
+9. Clean up text with string methods
+10. Build lists with comprehensions
+11. Handle errors with try/except
+12. Use modules like math
 
-**JavaScript (5 lessons, the language of websites)**
+**JavaScript (10 lessons, the language of websites)**
 
 1. Say hello in the browser console
 2. Save info with let and const
 3. Group steps into functions
 4. Keep lists with arrays
 5. Group labeled info with objects
+6. Make choices with if and else
+7. Repeat steps with loops
+8. Build text with strings and template literals
+9. Handle errors with try/catch
+10. Read input from the console panel
 
-**TypeScript (2 lessons, JavaScript with types)**
+**TypeScript (6 lessons, JavaScript with types)**
 
 1. Add simple type labels to your values
 2. Describe the shape of your data with interfaces
+3. Declare function parameter and return types
+4. Combine types with unions and narrow them
+5. Type arrays of objects
+6. Write a first generic function
 
-**Java (1 lesson, popular for school and large apps)**
+**Java (3 lessons, popular for school and large apps)**
 
 1. Learn how a basic program is laid out and how to show text
+2. Read variables and their types
+3. Predict the output of conditionals and loops
 
-**CSS (2 lessons, for styling pages)**
+**CSS (6 lessons, for styling pages)**
 
 1. Change colors, fonts, and spacing
 2. Line up items on the page with flexbox
+3. Store values in CSS variables
+4. Lay out two-dimensional grids
+5. Adapt a layout with media queries
+6. Ease state changes with transitions
 
 Each lesson follows the same pattern: what it is, why it matters, a task to try, steps to follow, an example, starter code, and a short reference list.
 

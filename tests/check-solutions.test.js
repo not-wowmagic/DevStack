@@ -12,6 +12,16 @@ const runnableTracks = languages.filter(lang => lang.mode === 'run' && lang.id !
 
 const NEAR_MISS = {
     'javascript/arrays': 'console.log("JavaScript");\nconsole.log("Python");',
+    'javascript/conditionals': 'console.log("Fail");',
+    'javascript/loops': 'for (let i = 0; i <= 4; i++) console.log(i);',
+    'javascript/strings': 'console.log(`Hello, Ada!`);',
+    'javascript/errors': 'console.log("DevStack");',
+    'javascript/input': 'console.log("Hello, DevStack!");',
+    'typescript/functions':
+        'function greet(name: string): string { return "Hello, Dev!"; }\nconsole.log(greet("DevStack"));',
+    'typescript/unions': 'console.log("number:5");',
+    'typescript/typed-collections': 'console.log("Book:12");',
+    'typescript/generics': 'console.log("10");',
 };
 
 const cases = [];

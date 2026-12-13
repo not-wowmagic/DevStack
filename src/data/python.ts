@@ -287,4 +287,169 @@ export const lessons: Lesson[] = [
         solution:
             'class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\n    def drive(self):\n        print(f"{self.brand} is driving!")\n\nmy_car = Car("Tesla")\nmy_car.drive()',
     },
+    {
+        id: 'conditionals',
+        title: '8. Conditionals',
+        icon: 'list',
+        content: {
+            heading: 'Conditionals',
+            intro: 'Python chooses a path with if, elif and else. Indentation defines which lines belong to each branch.',
+            concept:
+                'A condition is any expression that evaluates to True or False. The colon opens a block, and consistent indentation keeps it together.',
+            task: 'For score = 72, print Pass when score is at least 60, otherwise print Fail.',
+            steps: [
+                'Compare score with 60 using >=',
+                'Print Pass in the if block',
+                'Print Fail in the else block',
+            ],
+            example: 'score = 72\n\nif score >= 60:\n    print("Pass")\nelse:\n    print("Fail")',
+            starterCode: 'score = 72\n\n# Print Pass when score is at least 60; otherwise Fail\n',
+            syntaxTable: [
+                { syntax: 'if condition:', description: 'Run an indented block when true' },
+                { syntax: 'elif condition:', description: 'Check another condition next' },
+                { syntax: 'else:', description: 'Fallback when nothing matched' },
+                { syntax: 'a >= b', description: 'Comparison returning True or False' },
+            ],
+        },
+        check: { expectStdoutEquals: 'Pass' },
+        hints: [
+            'Use if score >= 60: and indent the print by four spaces.',
+            'The else block prints Fail; only one line should appear.',
+        ],
+        solution: 'score = 72\n\nif score >= 60:\n    print("Pass")\nelse:\n    print("Fail")',
+    },
+    {
+        id: 'strings',
+        title: '9. String Methods',
+        icon: 'book',
+        content: {
+            heading: 'String Methods',
+            intro: 'Strings carry methods for common cleanup: strip removes surrounding whitespace, upper changes case, replace swaps text.',
+            concept:
+                'Methods return a new string; the original is unchanged. Chain them left to right to clean then format in one line.',
+            task: 'Given raw = "  DevStack  ", print DEVSTACK using strip() and upper() together.',
+            steps: [
+                'Call raw.strip() to remove the spaces',
+                'Chain .upper() for uppercase',
+                'Print the final string',
+            ],
+            example: 'raw = "  DevStack  "\nprint(raw.strip().upper())',
+            starterCode: 'raw = "  DevStack  "\n\n# Clean the spaces and print uppercase\n',
+            syntaxTable: [
+                { syntax: 'text.strip()', description: 'Remove leading/trailing whitespace' },
+                { syntax: 'text.upper()', description: 'Uppercase copy' },
+                { syntax: 'text.replace(a, b)', description: 'Replace one substring with another' },
+                { syntax: 'text.split(sep)', description: 'Split into a list' },
+            ],
+        },
+        check: { expectStdoutEquals: 'DEVSTACK' },
+        hints: [
+            'strip() first, then upper(); either order works for this example.',
+            'Print the chained result, not the original raw string.',
+        ],
+        solution: 'raw = "  DevStack  "\nprint(raw.strip().upper())',
+    },
+    {
+        id: 'comprehensions',
+        title: '10. Comprehensions',
+        icon: 'list',
+        content: {
+            heading: 'List Comprehensions',
+            intro: 'A list comprehension builds a list in one expression. It is the idiomatic Python way to transform or filter a sequence.',
+            concept:
+                'The shape is [expression for item in iterable if condition]. The optional if filters before the expression is evaluated.',
+            task: 'Given numbers = [1, 2, 3, 4], print their squares as a list using a comprehension.',
+            steps: [
+                'Write [n * n for n in numbers]',
+                'Keep the brackets so the result is a list',
+                'Print the resulting list',
+            ],
+            example: 'numbers = [1, 2, 3, 4]\nprint([n * n for n in numbers])',
+            starterCode:
+                'numbers = [1, 2, 3, 4]\n\n# Build and print the list of squares with a comprehension\n',
+            syntaxTable: [
+                { syntax: '[expr for x in items]', description: 'Transform every item' },
+                {
+                    syntax: '[expr for x in items if cond]',
+                    description: 'Filter while transforming',
+                },
+                { syntax: 'sum(items)', description: 'Add numeric items together' },
+                { syntax: 'range(n)', description: 'Numbers 0 through n-1' },
+            ],
+        },
+        check: { expectStdoutEquals: '[1, 4, 9, 16]' },
+        hints: [
+            'The expression is n * n inside the brackets.',
+            'Print the list itself; Python formats it with commas and spaces.',
+        ],
+        solution: 'numbers = [1, 2, 3, 4]\nprint([n * n for n in numbers])',
+    },
+    {
+        id: 'errors',
+        title: '11. Errors & try/except',
+        icon: 'gear',
+        content: {
+            heading: 'Errors & try/except',
+            intro: 'Invalid data is normal. try/except lets a function recover instead of crashing the whole program.',
+            concept:
+                'Run risky code in try. If a matching exception is raised, the except block runs; return a safe fallback from there.',
+            task: 'Write safe_int(text) returning int(text), or 0 when ValueError is raised. Print safe_int("42") and safe_int("x").',
+            steps: [
+                'Put int(text) inside try and return it',
+                'Catch ValueError specifically',
+                'Return 0 from the except block',
+            ],
+            example:
+                'def safe_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(safe_int("42"))\nprint(safe_int("x"))',
+            starterCode:
+                'def safe_int(text):\n    # Return int(text), or 0 when conversion fails\n    pass\n\nprint(safe_int("42"))\nprint(safe_int("x"))',
+            syntaxTable: [
+                { syntax: 'try:', description: 'Run code that may raise' },
+                { syntax: 'except ValueError:', description: 'Handle a specific exception' },
+                { syntax: 'raise ValueError("msg")', description: 'Raise deliberately' },
+                {
+                    syntax: 'int(text)',
+                    description: 'Convert text, raises ValueError when invalid',
+                },
+            ],
+        },
+        check: { expectStdoutEquals: '42\n0' },
+        hints: [
+            'Return int(text) inside try.',
+            'Catch ValueError and return 0; two lines should print.',
+        ],
+        solution:
+            'def safe_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(safe_int("42"))\nprint(safe_int("x"))',
+    },
+    {
+        id: 'modules',
+        title: '12. Modules',
+        icon: 'building',
+        content: {
+            heading: 'Modules',
+            intro: 'A module is a ready-made toolkit. import math gives access to functions like sqrt and factorial without writing them yourself.',
+            concept:
+                'Import a module once, then call its functions with dot notation: math.sqrt(81). The standard library ships with Python.',
+            task: 'Import math, then print math.sqrt(81) and math.factorial(5), one per line.',
+            steps: [
+                'Write import math at the top',
+                'Print math.sqrt(81)',
+                'Print math.factorial(5)',
+            ],
+            example: 'import math\n\nprint(math.sqrt(81))\nprint(math.factorial(5))',
+            starterCode: '# Import math, then print sqrt(81) and factorial(5)\n',
+            syntaxTable: [
+                { syntax: 'import math', description: 'Load the math module' },
+                { syntax: 'math.sqrt(x)', description: 'Square root (returns a float)' },
+                { syntax: 'math.factorial(n)', description: 'Product of 1..n' },
+                { syntax: 'from math import sqrt', description: 'Import one function directly' },
+            ],
+        },
+        check: { expectStdoutEquals: '9.0\n120' },
+        hints: [
+            'Use import math, not from math import *.',
+            'sqrt returns a float, so the first line is 9.0; factorial(5) is 120.',
+        ],
+        solution: 'import math\n\nprint(math.sqrt(81))\nprint(math.factorial(5))',
+    },
 ];

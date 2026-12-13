@@ -18,6 +18,21 @@ const indexURL = pyodideDir;
 // fragments): a plausible partial answer must fail.
 const NEAR_MISS = {
     'javascript/arrays': 'console.log("JavaScript");\nconsole.log("Python");',
+    'javascript/conditionals': 'console.log("Fail");',
+    'javascript/loops': 'for (let i = 0; i <= 4; i++) console.log(i);',
+    'javascript/strings': 'console.log(`Hello, Ada!`);',
+    'javascript/errors': 'console.log("DevStack");',
+    'javascript/input': 'console.log("Hello, DevStack!");',
+    'typescript/functions':
+        'function greet(name: string): string { return "Hello, Dev!"; }\nconsole.log(greet("DevStack"));',
+    'typescript/unions': 'console.log("number:5");',
+    'typescript/typed-collections': 'console.log("Book:12");',
+    'typescript/generics': 'console.log("10");',
+    'python/conditionals': 'print("Fail")',
+    'python/strings': 'print("  DevStack  ")',
+    'python/comprehensions': 'print([1, 4, 9])',
+    'python/errors': 'print(42)',
+    'python/modules': 'print(9.0)',
     'python/variables': 'print("Name: DevStack")',
 };
 

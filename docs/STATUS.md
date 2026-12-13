@@ -256,6 +256,39 @@ Every run-mode row was also executed with an unrelated program (must FAIL); the 
 
 Normalization contract: CRLF/CR -> LF; trailing spaces/tabs on every line trimmed; trailing blank lines removed; leading indentation preserved; no final newline. Contains fragments are normalized the same way and must each appear anywhere in the actual text.
 
+## PR11 - curriculum parity (37 lessons)
+
+Branch: `feat/pr11-curriculum-parity` off `origin/main` @ `484fbc1` (PR10 merge).
+
+| ID   | Lesson                       | Mode     | Evidence                                                                                |
+| ---- | ---------------------------- | -------- | --------------------------------------------------------------------------------------- |
+| T104 | javascript/conditionals      | run      | if/else equals check (Pass), hints, solution/example, Fail near-miss                    |
+| T105 | javascript/loops             | run      | for-loop 1–5 equals check, off-by-one near-miss                                         |
+| T106 | javascript/strings           | run      | template literal equals check, missing-name near-miss                                   |
+| T107 | javascript/errors            | run      | try/catch JSON equals check, single-line near-miss                                      |
+| T108 | javascript/input             | run      | input() with CheckSpec.stdin ["Ada"], Input lines panel now shown for all run languages |
+| T109 | python/conditionals          | run      | if/else Pass check, Fail near-miss                                                      |
+| T110 | python/strings               | run      | strip/upper equals check, untrimmed near-miss                                           |
+| T111 | python/comprehensions        | run      | list comprehension exact list check, short-list near-miss                               |
+| T112 | python/errors                | run      | try/except ValueError 42/0 check, single-line near-miss                                 |
+| T113 | python/modules               | run      | import math sqrt/factorial check, single-value near-miss                                |
+| T114 | typescript/functions         | run      | typed return equals check, wrong-greeting near-miss                                     |
+| T115 | typescript/unions            | run      | string \| number narrowing check, single-branch near-miss                               |
+| T116 | typescript/typed-collections | run      | Product[] map/join check, single-product near-miss                                      |
+| T117 | typescript/generics          | run      | first<T> number/string check, single-line near-miss                                     |
+| T118 | css/variables                | preview  | styled card preview marker (background rgb(59,130,246))                                 |
+| T119 | css/grid                     | preview  | display:grid + two computed tracks marker                                               |
+| T120 | css/responsive               | preview  | media query marker: blue at 700px, green below 600px                                    |
+| T121 | css/transitions              | preview  | 0.2s transition + resting blue marker (no animation dependence)                         |
+| T122 | java/variables               | readonly | answer reveal (Ada is 25 / Price: 9.99), no check                                       |
+| T123 | java/control-flow            | readonly | answer reveal (1 is odd / 2 is even / 3 is odd), no check                               |
+
+Counts: JavaScript 5→10, Python 7→12, TypeScript 2→6, CSS 2→6, Java 1→3; **17→37**. `validate:curriculum PASS (5 tracks, 37 lessons)`, `verify:lesson-checks PASS (28 lessons)` (JS 10 + Python 12 + TS 6), all solutions and examples PASS, generic wrong and every new-lesson near-miss FAIL. Unit tests 99; Playwright 170 collected (169 pass + 1 intentional skip); axe 48/48 zero critical/serious (new python/comprehensions representative added); initial budgets PASS JS 85,670 / CSS 6,384.
+
+Per-track chunk gzip (PR10 → PR11): javascript 2,346 → 4,378; python 2,783 → 4,642; css 1,153 → 2,726; typescript 1,000 → 2,585; java 648 → 1,533. Tracks stay lazy; initial JS moved 2 B and CSS 0 B.
+
+Method: lessons were drafted sequentially (no fan-out used) from the existing per-track exemplars, then each was schema-validated, executed through the Node/Pyodide harness and built before its own commit. Test corrections were limited to CSS-preview timing (srcdoc reload), the palette result count now that "arrays" also matches TypeScript typed collections, moving the last-Python completion route to modules, and waiting for the check button after "Use solution" instead of a fixed delay; no lesson content was rejected and no ticket was skipped.
+
 ## Metrics
 
 Baseline (AUDIT.md, pre-PR1): JS gzip 60,057 B · CSS gzip 2,677 B · HTML gzip
@@ -330,6 +363,14 @@ with checks/hints/solutions (still lazy per track) - unit tests 90 passed -
 Playwright 150 collected: 149 passed + 1 intentional skip - axe 44/44 zero
 critical/serious - `verify:lesson-checks PASS (14 lessons)` real JS/TS/Python -
 budgets PASS (JS 85,668 <= 120,000 / CSS 6,384 <= 20,000).
+
+After PR11 (measured in-branch): initial JS gzip 85,670 B (PR10 85,668,
++2 B) - CSS gzip 6,384 B (unchanged) - tracks 17 -> 37 lessons and every
+track lazy: javascript 4,378 B / python 4,642 / css 2,726 / typescript 2,585 /
+java 1,533 gzip - unit tests 99 passed - Playwright 170 collected: 169 passed +
+1 intentional skip - axe 48/48 zero critical/serious - validator 37 lessons /
+0 errors - `verify:lesson-checks PASS (28 lessons)` real JS/TS/Python -
+budgets PASS (JS 85,670 <= 120,000 / CSS 6,384 <= 20,000).
 
 ## Push auth - resolved (2026-12-13)
 

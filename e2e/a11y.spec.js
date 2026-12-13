@@ -55,6 +55,12 @@ const cases = [
     { name: 'run 390', width: 390, height: 844, route: '/#/javascript/variables' },
     { name: 'css preview 1440', width: 1440, height: 900, route: '/#/css/intro' },
     { name: 'java readonly 1440', width: 1440, height: 900, route: '/#/java/intro' },
+    {
+        name: 'new lesson 1440',
+        width: 1440,
+        height: 900,
+        route: '/#/python/comprehensions',
+    },
     { name: 'drawer 390', width: 390, height: 844, route: '/#/python/intro', state: 'drawer' },
     { name: 'palette 1440', width: 1440, height: 900, route: '/#/python/intro', state: 'palette' },
     { name: 'palette 390', width: 390, height: 844, route: '/#/python/intro', state: 'palette' },
@@ -122,9 +128,11 @@ for (const testCase of cases) {
                     await page.click('#solution-btn');
                     await page.click('#solution-confirm-btn');
                     await page.click('#use-solution-btn');
-                    await page.waitForTimeout(200);
+                    await expect(page.locator('#check-btn')).toBeEnabled();
                     await page.click('#check-btn');
-                    await expect(page.locator('.check-result.pass')).toBeVisible();
+                    await expect(page.locator('.check-result.pass')).toBeVisible({
+                        timeout: 15000,
+                    });
                 } else {
                     await expect(page.locator('.check-result.fail')).toBeVisible();
                     if (testCase.state === 'check-hints') {
@@ -134,6 +142,11 @@ for (const testCase of cases) {
                         await expect(page.locator('.check-confirm-title')).toBeVisible();
                     }
                 }
+            }
+
+            if (testCase.route.includes('/css/')) {
+                await expect(page.frameLocator('iframe.css-preview').locator('body')).toBeVisible();
+                await page.waitForTimeout(600);
             }
 
             await scan(page, `${testCase.name} ${theme}`);
