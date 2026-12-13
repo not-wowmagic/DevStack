@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchLessons } from '../src/lib/search';
+import { searchAllLessons, searchLessons } from '../src/lib/search';
 import { loadLessons } from '../src/data/index';
 
 // PR3/T30+T31: ranked search over title > heading > task > rest
@@ -66,5 +66,28 @@ describe('searchLessons ranking', () => {
         const python = await loadLessons('python');
         expect(searchLessons(python, 'variables').map(l => l.id)).toEqual(['variables']);
         expect(searchLessons(python, 'welcome to python').map(l => l.id)).toEqual(['intro']);
+    });
+});
+
+describe('searchAllLessons (PR9/T88 palette)', () => {
+    const index = [
+        ...fixture.map(lesson => ({ langId: 'javascript', langLabel: 'JavaScript', lesson })),
+        { langId: 'python', langLabel: 'Python', lesson: { ...fixture[2], id: 'py-3' } },
+    ];
+
+    it('ranks across tracks and reports the matched field', () => {
+        const results = searchAllLessons(index, 'zeta');
+        expect(results[0]).toMatchObject({
+            langId: 'javascript',
+            langLabel: 'JavaScript',
+            field: 'title',
+        });
+        expect(results.map(r => r.lesson.id)).toEqual(['3', 'py-3', '2', '4', '1', '5', '6']);
+    });
+
+    it('returns [] for an empty query and keeps track order on ties', () => {
+        expect(searchAllLessons(index, '  ')).toEqual([]);
+        const ties = searchAllLessons(index, 'zeta step');
+        expect(ties.map(r => r.lesson.id)).toEqual(['5']);
     });
 });
