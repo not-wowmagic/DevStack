@@ -68,6 +68,31 @@ Use the repository's PR sections:
 
 Production is **https://dev-stack-mocha.vercel.app/**. Preview deployments are protection-gated; the post-merge production probe is the decisive deploy check.
 
+## Manual screen-reader pass (NVDA / VoiceOver)
+
+Run this before a release on a real browser + screen reader. Automation cannot replace it. Each step should be heard, not just visible.
+
+1. **Skip link:** load the app, press `Tab` once. The screen reader announces a skip link; `Enter` moves focus to the main content.
+2. **Landmarks:** navigate by landmarks/regions. One `main`, the course `aside` and the lesson navigation are announced with meaningful names.
+3. **Drawer:** at a narrow width open the menu with `#menu-toggle`. It announces as a dialog (`aria-modal`), focus moves inside, `Esc` closes it and announces the collapsed trigger (`aria-expanded="false"`).
+4. **Lesson list:** move through the course list; the current lesson exposes `aria-current="page"` and passed/manual state is announced in text, not colour alone.
+5. **Editor:** focus the code editor. It announces the language, the editing role and the Escape hint ("Press Escape to leave the editor"). Escape lands on a real control, not the body.
+6. **Run:** press Run (or `Ctrl/Cmd-Enter`). The run button state and the concise `role=status` result summary are announced; no full console dump is read as live.
+7. **Check:** pass and fail both announce. On a fail, the expected/actual diff is reachable by normal reading and the missing fragments are announced.
+8. **Hints:** each hint reveal announces the new hint and moves focus to it; hints never penalise.
+9. **Palette:** `Ctrl/Cmd-K` opens it, arrows/Home/End move, `Enter` opens a lesson, `Esc` closes and focus returns to the invoker. The combobox exposes the active option.
+10. **Theme:** the toggle announces the current state and the new state after activation (`aria-pressed`).
+11. **Profile:** the XP progressbar announces the level and numeric values (`aria-valuemin/max/now`), and locked badges expose their requirement text.
+12. **Reset:** the two-step confirm announces the consequence text before the actions; the safe action is first; cancelling returns focus to the trigger.
+
+**Status: PENDING — an AI agent cannot operate NVDA or VoiceOver. Automated coverage only (axe + keyboard e2e). No human pass or completion date is claimed.**
+
+Automated commands that run today: `npm run test:a11y` (zero critical/serious), `npx playwright test e2e/keyboard.spec.js` (keyboard/focus path), and `npm run e2e:full-regression` (lesson flows).
+
+| Date       | Browser + SR version   | Steps passed | Notes                                                         |
+| ---------- | ---------------------- | ------------ | ------------------------------------------------------------- |
+| 2026-12-13 | PENDING (no human run) | None         | Automated coverage only (axe + keyboard e2e); commands above. |
+
 ## Scheduled and production workflows
 
 - `.github/workflows/weekly.yml` runs the full pipeline every Monday 06:00 UTC and on demand, including the standalone full lesson regression.

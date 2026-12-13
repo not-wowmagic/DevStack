@@ -2,6 +2,12 @@
 
 Every pull request, its tickets, merge commit and anything skipped. The baseline audit is [docs/AUDIT.md](docs/AUDIT.md); durable decisions are [docs/DECISIONS.md](docs/DECISIONS.md). `docs/STATUS.md` was folded into this file in PR13 and deleted.
 
+## PR #18 - follow-up hardening (PR14)
+
+- Fixed the two recorded 390px document overflow extremes: `javascript/input` 27px and `typescript/interfaces` 23px hidden vertical overflow. Root cause was the absolutely-positioned `#check-announcer` escaping the mobile main-view scroller; `.check-panel` is now positioned. Horizontal overflow was already 0 before and after (scrollWidth 390 / clientWidth 390). A new e2e assertion covers both axes and both deep links at 390, and the limitation entry is removed.
+- Added a practical manual NVDA/VoiceOver checklist to `CONTRIBUTING.md` with an honest PENDING record (automated coverage only: axe + keyboard e2e), and a DECISIONS line that the human pass is user-side.
+- Merge SHA: this pull request (#18); see GitHub for the merge commit.
+
 ## PR #17 - final polish, docs, proof (T132-T140 + CD5/CD6)
 
 - **T132 bundle:** lazy-loaded the command palette (2,001 B gzip) and the import/export transfer module (1,193 B gzip) off the initial path; initial JS 89,510 -> **87,804 B gzip**, CSS 6,807 -> 6,871 B. Remaining growth vs T01 (60,057 B) is React 19 + the state/profile layer, while the Monaco/CDN/font ship was removed.
@@ -10,7 +16,7 @@ Every pull request, its tickets, merge commit and anything skipped. The baseline
 - **T135 README:** rewritten to the shipped reality - modes per track (JS run, TS strip-then-run, lazy Pyodide, CSS preview, Java read-only), keyboard shortcuts, local dev, structure, static/local-only storage.
 - **T136 docs:** this CHANGELOG replaced `docs/STATUS.md` (deleted); `CONTRIBUTING.md` rewritten for the real gates and required checks; `DECISIONS.md` trimmed to durable ADRs.
 - **T137 full regression:** `e2e/full-regression.spec.js` and `npm run e2e:full-regression` - 28/28 runnable solutions pass their real checks, all 6 CSS previews render their markers, all 3 Java reveals work (desktop; 30.8 s in CI, 13.7 s warm locally).
-- **T138 screenshots:** 28 final images under `docs/pr13-screenshots/` (1440/390 x light/dark x JS/Python/CSS, profile, palette, check fail/pass), captured viewport-only. Visual review fixed the 390px profile slot (46vh -> 42vh under 900px), hid a closed badge shelf that still added hidden overflow, and contained the absolutely-positioned sr-only CSS guard so CSS lessons no longer add 432px/693px of blank document scroll. A new e2e assertion pins `scrollHeight === innerHeight` at 1440 and 390. No blocking alignment defects; a 23-27px document overflow remains on two long mobile lessons, recorded in limitations.
+- **T138 screenshots:** 28 final images under `docs/pr13-screenshots/` (1440/390 x light/dark x JS/Python/CSS, profile, palette, check fail/pass), captured viewport-only. Visual review fixed the 390px profile slot (46vh -> 42vh under 900px), hid a closed badge shelf that still added hidden overflow, and contained the absolutely-positioned sr-only CSS guard so CSS lessons no longer add 432px/693px of blank document scroll. A new e2e assertion pins `scrollHeight === innerHeight` at 1440 and 390. No blocking alignment defects (the two remaining 23-27px mobile cases were fixed in PR #18).
 - **T139 dependencies + audit:** `npm audit` **0 vulnerabilities**; the audit job is no longer report-only and is a required check. Required checks are now `verify`, `build`, `e2e`, `axe`, `audit` (API evidence in DECISIONS).
 - **T140 final report:** the PR body carries the section 14 baseline-vs-final table and the complete PR list.
 - **CD5:** `.github/workflows/weekly.yml` - Monday 06:00 UTC + `workflow_dispatch`, reuses the full CI workflow and runs the standalone full regression; a red run writes a fixing-note summary.
@@ -93,4 +99,4 @@ The JS growth is React 19 plus the state, checks, profile and gamification layer
 - No ticket has been skipped across PR5-PR17.
 - The two T01 findings above were stale, not skipped work.
 - `SKIP_CI_LOCAL` was never used. If it is, the pre-push hook requires a dated `SKIP_CI_LOCAL=1` justification line in this file.
-- Known limitations: Java is read-only (no browser JVM); Python needs the bundled Pyodide runtime and a first-run download; TypeScript checks output only; import validates before applying and is capped; hash routes are not server-indexable beyond the root; at 390px, `javascript/input` and `typescript/interfaces` add 23-27px of document overflow (pre-existing, no content/control clipped).
+- Known limitations: Java is read-only (no browser JVM); Python needs the bundled Pyodide runtime and a first-run download; TypeScript checks output only; import validates before applying and is capped; hash routes are not server-indexable beyond the root. The former 390px overflow on `javascript/input` and `typescript/interfaces` is fixed in PR #18.
