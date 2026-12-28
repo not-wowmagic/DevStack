@@ -78,12 +78,21 @@ test('palette: recents, cross-track search, arrows and Enter', async ({ page }) 
         'aria-activedescendant',
         'palette-option-0',
     );
-    // Plain Home/End must keep editing the query text.
+    // Plain Home/End must keep editing the query text and must not move the
+    // active list option.
     await page.fill('#palette-input', 'arrays');
     await page.keyboard.press('Home');
     expect(await page.locator('#palette-input').evaluate(el => el.selectionStart)).toBe(0);
+    await expect(page.locator('#palette-input')).toHaveAttribute(
+        'aria-activedescendant',
+        'palette-option-0',
+    );
     await page.keyboard.press('End');
     expect(await page.locator('#palette-input').evaluate(el => el.selectionStart)).toBe(6);
+    await expect(page.locator('#palette-input')).toHaveAttribute(
+        'aria-activedescendant',
+        'palette-option-0',
+    );
 });
 
 test('palette: empty state, result count, Esc restores the trigger', async ({ page }) => {

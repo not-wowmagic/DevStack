@@ -80,7 +80,7 @@ Run this before tagging a release, on a real browser + screen reader, by the mai
 6. **Run:** press Run (or `Ctrl/Cmd-Enter`). The run button state and the concise `role=status` result summary are announced; no full console dump is read as live.
 7. **Check:** pass and fail both announce a concise result. On a fail, the expected/actual diff and any missing fragments are reachable by normal reading in the check panel (the diff itself is static text, not a live region).
 8. **Hints:** each hint reveal announces the new hint and moves focus to it; hints never penalise.
-9. **Palette:** `Ctrl/Cmd-K` opens it, arrows move one step and `Alt+Home`/`Alt+End` jump to the first/last result (plain `Home`/`End` keep moving the text caret), `Enter` opens a lesson, `Esc` closes and focus returns to the invoker. The combobox exposes the active option via `aria-activedescendant`.
+9. **Palette:** `Ctrl/Cmd-K` opens it, arrows move one step and `Alt+Home`/`Alt+End` jump to the first/last result (plain `Home`/`End` keep moving the text caret), `Enter` opens a lesson, `Esc` closes and focus returns to the invoker. The combobox exposes the active option via `aria-activedescendant`. Confirm the Alt jump works in the browser used for the pass (Safari/WebKit is not in the automated matrix); if the browser navigates home instead, use arrows and note it.
 10. **Theme:** the toggle announces the current state and the new state after activation (`aria-pressed`).
 11. **Profile:** the XP progressbar announces the level and numeric values (`aria-valuemin/max/now`), and locked badges expose their requirement text.
 12. **Reset:** the two-step confirm announces the consequence text before the actions; the safe action is first; cancelling returns focus to the trigger.
