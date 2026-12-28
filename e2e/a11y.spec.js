@@ -60,6 +60,14 @@ const cases = [
         state: 'editor-long',
     },
     { name: 'run 390', width: 390, height: 844, route: '/#/javascript/variables' },
+    // PR15: a long single code line must not create a scrollable <pre> at the
+    // phone width (axe scrollable-region-focusable).
+    {
+        name: 'interfaces 390',
+        width: 390,
+        height: 844,
+        route: '/#/typescript/interfaces',
+    },
     { name: 'css preview 1440', width: 1440, height: 900, route: '/#/css/intro' },
     { name: 'java readonly 1440', width: 1440, height: 900, route: '/#/java/intro' },
     {

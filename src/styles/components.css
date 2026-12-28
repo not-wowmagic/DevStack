@@ -359,7 +359,11 @@
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     line-height: 1.55;
-    overflow-x: auto;
+    /* PR15: wrap instead of scrolling. A horizontally scrollable <pre> is a
+       keyboard-inaccessible scroll region (axe scrollable-region-focusable)
+       when a single code line is wider than the 390px lesson column. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .syntax-table-wrapper {
