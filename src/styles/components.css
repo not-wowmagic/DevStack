@@ -1249,6 +1249,7 @@
 
 /* -------------------------------------------------- Check / hints / solution */
 .check-panel {
+    position: relative;
     margin: var(--space-6) 0;
     padding: var(--space-4);
     background: var(--color-subtle);

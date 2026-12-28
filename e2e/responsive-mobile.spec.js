@@ -361,3 +361,25 @@ test('coarse pointers: header, drawer and pane controls meet the 44px target', a
     expect(searchFont).toBe('16px');
     expect(errors).toEqual([]);
 });
+
+test('390: input and interfaces lessons add no hidden document overflow', async ({ page }) => {
+    // PR14: the check announcer is absolutely positioned; without a
+    // positioned check panel it escaped the mobile main-view scroller and
+    // added 23-27px of document overflow. Assert both axes and the containers.
+    const errors = collectErrors(page);
+    for (const route of ['/#/javascript/input', '/#/typescript/interfaces']) {
+        await gotoPhone(page, route);
+        const metrics = await page.evaluate(() => ({
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+            scrollHeight: document.documentElement.scrollHeight,
+            innerHeight: window.innerHeight,
+        }));
+        expect(metrics.scrollWidth, `${route} horizontal overflow`).toBeLessThanOrEqual(
+            metrics.clientWidth,
+        );
+        expect(metrics.scrollHeight, `${route} hidden vertical overflow`).toBe(metrics.innerHeight);
+        await expectNoHorizontalOverflow(page, route);
+    }
+    expect(errors).toEqual([]);
+});

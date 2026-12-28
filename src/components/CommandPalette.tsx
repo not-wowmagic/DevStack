@@ -163,6 +163,15 @@ function CommandPalette({ languages, lastLesson, onSelect, onClose }: CommandPal
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
             setActive(value => Math.max(value - 1, 0));
+        } else if (event.altKey && event.key === 'Home') {
+            // APG listbox: the first/last jump is optional and must not take
+            // over the browser's text editing, so it sits on Alt+Home/End and
+            // plain Home/End keep moving the caret in this combobox input.
+            event.preventDefault();
+            setActive(0);
+        } else if (event.altKey && event.key === 'End') {
+            event.preventDefault();
+            setActive(Math.max(results.length - 1, 0));
         } else if (event.key === 'Enter') {
             event.preventDefault();
             choose(activeOption);
