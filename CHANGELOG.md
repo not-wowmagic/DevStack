@@ -104,5 +104,5 @@ The JS growth is React 19 plus the state, checks, profile and gamification layer
 ## PR #21 - code example wrapping at phone width (PR15)
 
 - The lesson "Example" `<pre>` scrolled horizontally when a code line was wider than the phone lesson column (measured at 390: content 401px in a 356px box). A horizontally scrollable `<pre>` with no tab stop is the axe `scrollable-region-focusable` serious violation; production probing found it on `typescript/interfaces`. Fixed by wrapping long lines (`white-space: pre-wrap` + `overflow-wrap: anywhere`) instead of scrolling, so the code stays fully visible at 390 and 1440.
-- Axe matrix gains `interfaces 390` (light+dark), taking the suite to 64 scans, and the production probe is now clean on that route.
-- Merge SHA: this pull request (#21); see GitHub for the merge commit.
+- Axe matrix gains `interfaces 390` (light+dark), taking the suite to 64 scans, and the e2e suite asserts every `.lesson-panel pre` has `scrollWidth <= clientWidth` at 390, so the property is pinned independently of lesson content.
+- Trade-off: a wrapped continuation line resumes at column 0 with no hanging-indent cue, so an indented statement can read as a top-level line. Plain CSS cannot hang the indent; the code stays complete and readable, which is the trade accepted here.

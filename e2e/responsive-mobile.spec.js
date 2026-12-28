@@ -380,6 +380,20 @@ test('390: input and interfaces lessons add no hidden document overflow', async 
         );
         expect(metrics.scrollHeight, `${route} hidden vertical overflow`).toBe(metrics.innerHeight);
         await expectNoHorizontalOverflow(page, route);
+        // PR15: lesson example code must always wrap rather than scroll. This
+        // pins the property itself, not the content of one particular lesson.
+        const pres = await page.locator('.lesson-panel pre').evaluateAll(nodes =>
+            nodes.map(node => ({
+                scrollWidth: node.scrollWidth,
+                clientWidth: node.clientWidth,
+            })),
+        );
+        expect(pres.length, `${route} has an example block`).toBeGreaterThan(0);
+        for (const box of pres) {
+            expect(box.scrollWidth, `${route} pre scrolls horizontally`).toBeLessThanOrEqual(
+                box.clientWidth,
+            );
+        }
     }
     expect(errors).toEqual([]);
 });
