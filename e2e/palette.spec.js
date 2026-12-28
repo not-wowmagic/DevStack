@@ -64,6 +64,19 @@ test('palette: recents, cross-track search, arrows and Enter', async ({ page }) 
         .nth(1)
         .getAttribute('aria-selected');
     expect(secondSelected).toBe('true');
+
+    // PR14: Home/End jump to the first and last option (APG combobox).
+    await page.keyboard.press('End');
+    const lastIndex = (await page.locator('.palette-option').count()) - 1;
+    await expect(page.locator('#palette-input')).toHaveAttribute(
+        'aria-activedescendant',
+        `palette-option-${lastIndex}`,
+    );
+    await page.keyboard.press('Home');
+    await expect(page.locator('#palette-input')).toHaveAttribute(
+        'aria-activedescendant',
+        'palette-option-0',
+    );
 });
 
 test('palette: empty state, result count, Esc restores the trigger', async ({ page }) => {
