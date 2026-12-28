@@ -65,18 +65,25 @@ test('palette: recents, cross-track search, arrows and Enter', async ({ page }) 
         .getAttribute('aria-selected');
     expect(secondSelected).toBe('true');
 
-    // PR14: Home/End jump to the first and last option (APG combobox).
-    await page.keyboard.press('End');
+    // PR14: Alt+Home/End jump to the first/last option (APG listbox, optional).
+    // Plain Home/End stay native so the caret still moves in this text input.
+    await page.keyboard.press('Alt+End');
     const lastIndex = (await page.locator('.palette-option').count()) - 1;
     await expect(page.locator('#palette-input')).toHaveAttribute(
         'aria-activedescendant',
         `palette-option-${lastIndex}`,
     );
-    await page.keyboard.press('Home');
+    await page.keyboard.press('Alt+Home');
     await expect(page.locator('#palette-input')).toHaveAttribute(
         'aria-activedescendant',
         'palette-option-0',
     );
+    // Plain Home/End must keep editing the query text.
+    await page.fill('#palette-input', 'arrays');
+    await page.keyboard.press('Home');
+    expect(await page.locator('#palette-input').evaluate(el => el.selectionStart)).toBe(0);
+    await page.keyboard.press('End');
+    expect(await page.locator('#palette-input').evaluate(el => el.selectionStart)).toBe(6);
 });
 
 test('palette: empty state, result count, Esc restores the trigger', async ({ page }) => {
