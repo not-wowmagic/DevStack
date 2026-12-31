@@ -397,3 +397,68 @@ test('390: input and interfaces lessons add no hidden document overflow', async 
     }
     expect(errors).toEqual([]);
 });
+
+test('concept callout has no left accent strip', async ({ page }) => {
+    // PR16: the CONCEPT card's blue border-left read as a stray vertical bar
+    // at the column edge (3px wide, 100px tall at 1440 and 151px at 390).
+    // The accent was removed outright; the tinted background marks the card.
+    const errors = collectErrors(page);
+    for (const size of [
+        { width: 1440, height: 900 },
+        { width: 390, height: 844 },
+    ]) {
+        for (const theme of ['light', 'dark']) {
+            await page.setViewportSize(size);
+            await page.goto('/#/python/intro');
+            await expect(page.locator('.lesson-heading')).toBeVisible();
+            const current = await page.evaluate(() => document.documentElement.dataset.theme);
+            if (current !== theme) await page.click('#theme-toggle');
+            await page.waitForFunction(t => document.documentElement.dataset.theme === t, theme);
+
+            const callout = page.locator('.lesson-callout.concept');
+            await expect(callout).toBeVisible();
+            const measured = await callout.evaluate(el => {
+                const cs = getComputedStyle(el);
+                const rgb = c => {
+                    const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+                    return m ? [+m[1], +m[2], +m[3]] : null;
+                };
+                const left = rgb(cs.borderLeftColor);
+                const blueLeft =
+                    parseFloat(cs.borderLeftWidth) > 0 &&
+                    left &&
+                    left[2] > 150 &&
+                    left[2] - left[0] > 40;
+                return {
+                    leftWidth: parseFloat(cs.borderLeftWidth),
+                    rightWidth: parseFloat(cs.borderRightWidth),
+                    topWidth: parseFloat(cs.borderTopWidth),
+                    bottomWidth: parseFloat(cs.borderBottomWidth),
+                    blueLeft,
+                    background: cs.backgroundColor,
+                    radius: cs.borderRadius,
+                    clientWidth: el.clientWidth,
+                    scrollWidth: el.scrollWidth,
+                };
+            });
+            const label = `${size.width} ${theme}`;
+            expect(measured.leftWidth, `${label}: left accent width`).toBe(0);
+            expect(measured.blueLeft, `${label}: blue left accent`).toBe(false);
+            // No replacement ring on any other side.
+            for (const side of ['rightWidth', 'topWidth', 'bottomWidth']) {
+                expect(measured[side], `${label}: ${side}`).toBe(0);
+            }
+            // The card must still read as a card: the primary tint, the large
+            // radius, and no overflow. Compare against the panel behind it so
+            // a plain white card cannot pass.
+            const panelBg = await page
+                .locator('.lesson-panel-inner')
+                .evaluate(el => getComputedStyle(el).backgroundColor);
+            expect(measured.background, `${label}: tinted background`).not.toBe(panelBg);
+            expect(measured.background, `${label}: not transparent`).not.toBe('rgba(0, 0, 0, 0)');
+            expect(measured.radius, `${label}: large radius`).toBe('12px');
+            expect(measured.clientWidth, `${label}: no overflow`).toBe(measured.scrollWidth);
+        }
+    }
+    expect(errors).toEqual([]);
+});
