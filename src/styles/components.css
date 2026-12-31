@@ -289,7 +289,11 @@
 
 .lesson-callout.concept {
     background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-    border-left: 3px solid var(--color-primary);
+    /* PR16: the blue left accent strip read as a stray mark, so it is gone.
+       The tinted background alone marks the card. The removed border width
+       moves into padding so text stays on the same x as before. */
+    border-left: 0;
+    padding-left: calc(var(--space-4) + 3px);
 }
 
 .callout-label {
